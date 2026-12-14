@@ -148,13 +148,11 @@ impl<'a, M: ModelBase> DiagramView<'a, M> {
             .propagators
             .iter()
             .enumerate()
-            .filter_map(move |(i, prop)| {
-                if prop.momentum[loop_index] != 0 {
-                    Some(self.propagator(i))
-                } else {
-                    None
-                }
-            });
+            .filter_map(
+                move |(i, prop)| {
+                    if prop.momentum[loop_index] != 0 { Some(self.propagator(i)) } else { None }
+                },
+            );
     }
 
     /// Get the number of propagators which are part of loop `index`.
@@ -222,6 +220,10 @@ impl<'a, M: ModelBase> DiagramView<'a, M> {
         S: PartialEq<str> + Ord,
     {
         return self.vertices().filter(|v| v.match_particles(particles.iter())).count();
+    }
+
+    pub fn model(&self) -> &'a M {
+        self.model
     }
 
     #[cfg(any(feature = "check_momenta", test, debug_assertions))]
@@ -520,7 +522,8 @@ impl<M: ModelBase> std::fmt::Display for LegView<'_, M> {
         if self.leg_index >= self.diagram.diagram.incoming_legs.len() {
             write!(
                 f,
-                "{}[{} -> ], p = {},",
+                "{}: {}[{} -> ], p = {},",
+                self.leg_index,
                 self.particle().name(),
                 self.leg.vertex,
                 self.momentum_str()
@@ -528,7 +531,8 @@ impl<M: ModelBase> std::fmt::Display for LegView<'_, M> {
         } else {
             write!(
                 f,
-                "{}[-> {}], p = {},",
+                "{}: {}[-> {}], p = {},",
+                self.leg_index,
                 self.particle().name(),
                 self.leg.vertex,
                 self.momentum_str()
@@ -864,12 +868,7 @@ where
 
 impl<M: ModelBase> std::fmt::Display for VertexView<'_, M> {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
-        write!(
-            f,
-            "{}[ {}: ",
-            self.index,
-            self.model.vertex(self.vertex.interaction).name()
-        )?;
+        write!(f, "{}[ {}: ", self.index, self.model.vertex(self.vertex.interaction).name())?;
         for p in self.model.vertex(self.vertex.interaction).particles().iter() {
             write!(f, "{} ", p.as_ref())?;
         }

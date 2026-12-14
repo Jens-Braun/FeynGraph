@@ -150,11 +150,7 @@ impl Draw for Topology {
             canvas.push_label(
                 i.to_string(),
                 *x,
-                if i < self.n_external() / 2 {
-                    Anchor::Right
-                } else {
-                    Anchor::Left
-                },
+                if i < self.n_external() / 2 { Anchor::Right } else { Anchor::Left },
                 true,
             );
         }
@@ -200,8 +196,8 @@ impl DrawGrid for TopologyContainer {
         let n_rows = n_topos.div_ceil(n_cols);
         let mut grid = CanvasGrid::<B>::new(n_cols, n_rows);
         for (i, topo_id) in topologies.iter().enumerate() {
-            grid.draw_title(i / n_cols, i % n_cols, &format!("T{}", topo_id));
-            self[*topo_id].draw(grid.canvas(i / n_cols, i % n_cols));
+            grid.draw_title(i % n_cols, i / n_cols, &format!("T{}", topo_id));
+            self[*topo_id].draw(grid.canvas(i % n_cols, i / n_cols));
         }
         return grid.finish();
     }
@@ -236,8 +232,8 @@ impl DrawGrid for TopologyContainer {
         let n_rows = n_topos.div_ceil(n_cols);
         let mut grid = CanvasGrid::<B>::new(n_cols, n_rows);
         for (i, topo_id) in (min..=max).enumerate() {
-            grid.draw_title(i / n_cols, i % n_cols, &format!("T{}", topo_id));
-            self[topo_id].draw(grid.canvas(i / n_cols, i % n_cols));
+            grid.draw_title(i % n_cols, i / n_cols, &format!("T{}", topo_id));
+            self[topo_id].draw(grid.canvas(i % n_cols, i / n_cols));
         }
         return grid.finish();
     }
@@ -255,18 +251,8 @@ where
             let l = self.incoming().next().unwrap();
             let x1 = &layout[0];
             let x2 = &layout[1];
-            canvas.push_label(
-                format!("{}({})", B::particle_name(l.particle()), 0),
-                *x1,
-                Anchor::Right,
-                true,
-            );
-            canvas.push_label(
-                format!("{}({})", B::particle_name(l.particle()), 1),
-                *x1,
-                Anchor::Right,
-                true,
-            );
+            canvas.push_label(format!("{}({})", B::particle_name(l.particle()), 0), *x1, Anchor::Right, true);
+            canvas.push_label(format!("{}({})", B::particle_name(l.particle()), 1), *x1, Anchor::Right, true);
             if l.particle().is_anti() {
                 canvas.push_path(
                     *x2,
@@ -434,9 +420,9 @@ where
         let n_rows = n_diags.div_ceil(n_cols);
         let mut grid = CanvasGrid::<B>::new(n_cols, n_rows);
         for (i, diag_id) in diagrams.iter().enumerate() {
-            grid.draw_title(i / n_cols, i % n_cols, &format!("D{}", diagrams[i]));
+            grid.draw_title(i % n_cols, i / n_cols, &format!("D{}", diagrams[i]));
             DiagramView::new(&self.model(), &self[*diag_id], &self.momentum_labels())
-                .draw(grid.canvas(i / n_cols, i % n_cols));
+                .draw(grid.canvas(i % n_cols, i / n_cols));
         }
         return grid.finish();
     }
@@ -471,9 +457,9 @@ where
         let n_rows = n_diags.div_ceil(n_cols);
         let mut grid = CanvasGrid::<B>::new(n_cols, n_rows);
         for (i, diag_id) in (min..=max).enumerate() {
-            grid.draw_title(i / n_cols, i % n_cols, &format!("D{}", diag_id));
+            grid.draw_title(i % n_cols, i / n_cols, &format!("D{}", diag_id));
             DiagramView::new(&self.model(), &self[diag_id], &self.momentum_labels())
-                .draw(grid.canvas(i / n_cols, i % n_cols));
+                .draw(grid.canvas(i % n_cols, i / n_cols));
         }
         return grid.finish();
     }

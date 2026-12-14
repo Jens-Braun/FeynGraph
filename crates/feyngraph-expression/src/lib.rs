@@ -5,7 +5,8 @@ mod replace;
 mod split;
 mod translation;
 
-pub use translation::{Dictionary, Translator};
+pub use replace::{ReplaceIndices, ShiftNegative};
+pub use translation::{Dictionary, LaTeXTranslator, Translator};
 
 pub trait ExpressionAtom: PartialEq + PartialOrd + Clone {}
 

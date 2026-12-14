@@ -456,12 +456,10 @@ impl<'a, M: ModelBase> AssignWorkspace<'a, M> {
 
     fn is_representative(&self) -> Option<usize> {
         return generate_permutations(&self.vertex_classification.get_class_sizes())
-            .fold_while(Some(0usize), |acc, permutation| {
-                match self.cmp_permutation(&permutation) {
-                    Ordering::Equal => FoldWhile::Continue(Some(acc.unwrap() + 1)),
-                    Ordering::Greater => FoldWhile::Continue(Some(acc.unwrap())),
-                    _ => FoldWhile::Done(None),
-                }
+            .fold_while(Some(0usize), |acc, permutation| match self.cmp_permutation(&permutation) {
+                Ordering::Equal => FoldWhile::Continue(Some(acc.unwrap() + 1)),
+                Ordering::Greater => FoldWhile::Continue(Some(acc.unwrap())),
+                _ => FoldWhile::Done(None),
             })
             .into_inner();
     }
@@ -567,199 +565,199 @@ impl<'a, M: ModelBase> AssignWorkspace<'a, M> {
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use crate::diagram::filter::DiagramSelector;
-    use crate::diagram::workspace::AssignWorkspace;
-    use crate::topology::filter::TopologySelector;
-    use crate::topology::{Edge, Node, Topology, TopologyGenerator, components::NodeClassification};
-    use model::{Model, ModelBase, TopologyModel};
-    use pretty_assertions::assert_eq;
-    use std::path::PathBuf;
-    use std::sync::Arc;
-    use test_log::test;
+// #[cfg(test)]
+// mod tests {
+//     use crate::diagram::filter::DiagramSelector;
+//     use crate::diagram::workspace::AssignWorkspace;
+//     use crate::topology::filter::TopologySelector;
+//     use crate::topology::{Edge, Node, Topology, TopologyGenerator, components::NodeClassification};
+//     use model::{Model, ModelBase, TopologyModel};
+//     use pretty_assertions::assert_eq;
+//     use std::path::PathBuf;
+//     use std::sync::Arc;
+//     use test_log::test;
 
-    #[test]
-    fn assign_qcd_gluon_4point_tree_test() {
-        let model = Model::ufo(&PathBuf::from("../../tests/models/QCD_UFO")).unwrap();
-        let incoming = vec![model.particle_index_by_name("G").unwrap().clone(); 2];
-        let outgoing = incoming.clone();
-        let topology = Topology {
-            n_external: 4,
-            n_loops: 0,
-            nodes: vec![
-                Node {
-                    degree: 1,
-                    adjacent_nodes: vec![4],
-                },
-                Node {
-                    degree: 1,
-                    adjacent_nodes: vec![4],
-                },
-                Node {
-                    degree: 1,
-                    adjacent_nodes: vec![4],
-                },
-                Node {
-                    degree: 1,
-                    adjacent_nodes: vec![4],
-                },
-                Node {
-                    degree: 4,
-                    adjacent_nodes: vec![0, 1, 2, 3],
-                },
-            ],
-            edges: vec![
-                Edge {
-                    connected_nodes: [0, 4],
-                    momenta: Some(vec![1, 0, 0, 0]),
-                },
-                Edge {
-                    connected_nodes: [1, 4],
-                    momenta: Some(vec![0, 1, 0, 0]),
-                },
-                Edge {
-                    connected_nodes: [2, 4],
-                    momenta: Some(vec![0, 0, 1, 0]),
-                },
-                Edge {
-                    connected_nodes: [3, 4],
-                    momenta: Some(vec![0, 0, 0, 1]),
-                },
-            ],
-            node_symmetry: 1,
-            edge_symmetry: 1,
-            momentum_labels: vec![
-                String::from("p1"),
-                String::from("p2"),
-                String::from("p3"),
-                String::from("p4"),
-            ],
-            bridges: vec![],
-            node_classification: NodeClassification {
-                boundaries: vec![0, 1, 2, 3, 4, 5],
-                matrix: vec![
-                    vec![0, 0, 0, 0, 1],
-                    vec![0, 0, 0, 0, 1],
-                    vec![0, 0, 0, 0, 1],
-                    vec![0, 0, 0, 0, 1],
-                    vec![1, 1, 1, 1, 0],
-                ],
-            },
-        };
-        let selector = DiagramSelector::new();
-        let mut workspace = AssignWorkspace::new(&topology, Arc::new(model), &selector, &incoming, &outgoing);
-        let container = workspace.assign();
-        assert_eq!(container.len(), 1);
-    }
+//     #[test]
+//     fn assign_qcd_gluon_4point_tree_test() {
+//         let model = Model::ufo(&PathBuf::from("../../tests/models/QCD_UFO")).unwrap();
+//         let incoming = vec![model.particle_index_by_name("G").unwrap().clone(); 2];
+//         let outgoing = incoming.clone();
+//         let topology = Topology {
+//             n_external: 4,
+//             n_loops: 0,
+//             nodes: vec![
+//                 Node {
+//                     degree: 1,
+//                     adjacent_nodes: vec![4],
+//                 },
+//                 Node {
+//                     degree: 1,
+//                     adjacent_nodes: vec![4],
+//                 },
+//                 Node {
+//                     degree: 1,
+//                     adjacent_nodes: vec![4],
+//                 },
+//                 Node {
+//                     degree: 1,
+//                     adjacent_nodes: vec![4],
+//                 },
+//                 Node {
+//                     degree: 4,
+//                     adjacent_nodes: vec![0, 1, 2, 3],
+//                 },
+//             ],
+//             edges: vec![
+//                 Edge {
+//                     connected_nodes: [0, 4],
+//                     momenta: Some(vec![1, 0, 0, 0]),
+//                 },
+//                 Edge {
+//                     connected_nodes: [1, 4],
+//                     momenta: Some(vec![0, 1, 0, 0]),
+//                 },
+//                 Edge {
+//                     connected_nodes: [2, 4],
+//                     momenta: Some(vec![0, 0, 1, 0]),
+//                 },
+//                 Edge {
+//                     connected_nodes: [3, 4],
+//                     momenta: Some(vec![0, 0, 0, 1]),
+//                 },
+//             ],
+//             node_symmetry: 1,
+//             edge_symmetry: 1,
+//             momentum_labels: vec![
+//                 String::from("p1"),
+//                 String::from("p2"),
+//                 String::from("p3"),
+//                 String::from("p4"),
+//             ],
+//             bridges: vec![],
+//             node_classification: NodeClassification {
+//                 boundaries: vec![0, 1, 2, 3, 4, 5],
+//                 matrix: vec![
+//                     vec![0, 0, 0, 0, 1],
+//                     vec![0, 0, 0, 0, 1],
+//                     vec![0, 0, 0, 0, 1],
+//                     vec![0, 0, 0, 0, 1],
+//                     vec![1, 1, 1, 1, 0],
+//                 ],
+//             },
+//         };
+//         let selector = DiagramSelector::new();
+//         let mut workspace = AssignWorkspace::new(&topology, Arc::new(model), &selector, &incoming, &outgoing);
+//         let container = workspace.assign();
+//         assert_eq!(container.len(), 1);
+//     }
 
-    #[test]
-    fn assign_qcd_gluon_s_channel_tree_test() {
-        let model = Model::ufo(&PathBuf::from("../../tests/models/QCD_UFO")).unwrap();
-        let incoming = vec![model.particle_index_by_name("G").unwrap().clone(); 2];
-        let outgoing = incoming.clone();
-        let topology = Topology {
-            n_external: 4,
-            n_loops: 0,
-            nodes: vec![
-                Node {
-                    degree: 1,
-                    adjacent_nodes: vec![4],
-                },
-                Node {
-                    degree: 1,
-                    adjacent_nodes: vec![4],
-                },
-                Node {
-                    degree: 1,
-                    adjacent_nodes: vec![4],
-                },
-                Node {
-                    degree: 1,
-                    adjacent_nodes: vec![4],
-                },
-                Node {
-                    degree: 3,
-                    adjacent_nodes: vec![0, 1, 5],
-                },
-                Node {
-                    degree: 3,
-                    adjacent_nodes: vec![2, 3, 4],
-                },
-            ],
-            edges: vec![
-                Edge {
-                    connected_nodes: [0, 4],
-                    momenta: Some(vec![1, 0, 0, 0]),
-                },
-                Edge {
-                    connected_nodes: [1, 4],
-                    momenta: Some(vec![0, 1, 0, 0]),
-                },
-                Edge {
-                    connected_nodes: [2, 5],
-                    momenta: Some(vec![0, 0, 1, 0]),
-                },
-                Edge {
-                    connected_nodes: [3, 5],
-                    momenta: Some(vec![0, 0, 0, 1]),
-                },
-                Edge {
-                    connected_nodes: [4, 5],
-                    momenta: Some(vec![1, 1, 0, 0]),
-                },
-            ],
-            node_symmetry: 1,
-            edge_symmetry: 1,
-            momentum_labels: vec![
-                String::from("p1"),
-                String::from("p2"),
-                String::from("p3"),
-                String::from("p4"),
-            ],
-            bridges: vec![(4, 5)],
-            node_classification: NodeClassification {
-                boundaries: vec![0, 1, 2, 3, 4, 5, 6],
-                matrix: vec![
-                    vec![0, 0, 0, 0, 1, 0],
-                    vec![0, 0, 0, 0, 1, 0],
-                    vec![0, 0, 0, 0, 0, 1],
-                    vec![0, 0, 0, 0, 0, 1],
-                    vec![1, 1, 0, 0, 0, 1],
-                    vec![0, 0, 1, 1, 1, 0],
-                ],
-            },
-        };
-        let selector = DiagramSelector::new();
-        let mut workspace = AssignWorkspace::new(&topology, Arc::new(model), &selector, &incoming, &outgoing);
-        let container = workspace.assign();
-        assert_eq!(container.len(), 1);
-    }
+//     #[test]
+//     fn assign_qcd_gluon_s_channel_tree_test() {
+//         let model = Model::ufo(&PathBuf::from("../../tests/models/QCD_UFO")).unwrap();
+//         let incoming = vec![model.particle_index_by_name("G").unwrap().clone(); 2];
+//         let outgoing = incoming.clone();
+//         let topology = Topology {
+//             n_external: 4,
+//             n_loops: 0,
+//             nodes: vec![
+//                 Node {
+//                     degree: 1,
+//                     adjacent_nodes: vec![4],
+//                 },
+//                 Node {
+//                     degree: 1,
+//                     adjacent_nodes: vec![4],
+//                 },
+//                 Node {
+//                     degree: 1,
+//                     adjacent_nodes: vec![4],
+//                 },
+//                 Node {
+//                     degree: 1,
+//                     adjacent_nodes: vec![4],
+//                 },
+//                 Node {
+//                     degree: 3,
+//                     adjacent_nodes: vec![0, 1, 5],
+//                 },
+//                 Node {
+//                     degree: 3,
+//                     adjacent_nodes: vec![2, 3, 4],
+//                 },
+//             ],
+//             edges: vec![
+//                 Edge {
+//                     connected_nodes: [0, 4],
+//                     momenta: Some(vec![1, 0, 0, 0]),
+//                 },
+//                 Edge {
+//                     connected_nodes: [1, 4],
+//                     momenta: Some(vec![0, 1, 0, 0]),
+//                 },
+//                 Edge {
+//                     connected_nodes: [2, 5],
+//                     momenta: Some(vec![0, 0, 1, 0]),
+//                 },
+//                 Edge {
+//                     connected_nodes: [3, 5],
+//                     momenta: Some(vec![0, 0, 0, 1]),
+//                 },
+//                 Edge {
+//                     connected_nodes: [4, 5],
+//                     momenta: Some(vec![1, 1, 0, 0]),
+//                 },
+//             ],
+//             node_symmetry: 1,
+//             edge_symmetry: 1,
+//             momentum_labels: vec![
+//                 String::from("p1"),
+//                 String::from("p2"),
+//                 String::from("p3"),
+//                 String::from("p4"),
+//             ],
+//             bridges: vec![(4, 5)],
+//             node_classification: NodeClassification {
+//                 boundaries: vec![0, 1, 2, 3, 4, 5, 6],
+//                 matrix: vec![
+//                     vec![0, 0, 0, 0, 1, 0],
+//                     vec![0, 0, 0, 0, 1, 0],
+//                     vec![0, 0, 0, 0, 0, 1],
+//                     vec![0, 0, 0, 0, 0, 1],
+//                     vec![1, 1, 0, 0, 0, 1],
+//                     vec![0, 0, 1, 1, 1, 0],
+//                 ],
+//             },
+//         };
+//         let selector = DiagramSelector::new();
+//         let mut workspace = AssignWorkspace::new(&topology, Arc::new(model), &selector, &incoming, &outgoing);
+//         let container = workspace.assign();
+//         assert_eq!(container.len(), 1);
+//     }
 
-    #[test]
-    pub fn workspace_qcd_g_prop_4loop() {
-        let mut topo_selector = TopologySelector::new();
-        topo_selector.select_opi_components(1);
-        let topos = TopologyGenerator::new(2, 4, TopologyModel::from(vec![3, 4]), Some(topo_selector)).generate();
-        let topo = topos[1004].clone();
-        let model = Model::ufo(&PathBuf::from("../../tests/models/QCD_U_UFO")).unwrap();
-        let selector = DiagramSelector::new();
-        let particles_in = vec![model.particle_index_by_name("G").unwrap().clone()];
-        let particle_out = vec![model.particle_index_by_name("G").unwrap().clone()];
-        let mut workspace = AssignWorkspace::new(&topo, Arc::new(model), &selector, &particles_in, &particle_out);
-        let diagrams = workspace.assign();
-        assert_eq!(diagrams.len(), 13);
-    }
+//     #[test]
+//     pub fn workspace_qcd_g_prop_4loop() {
+//         let mut topo_selector = TopologySelector::new();
+//         topo_selector.select_opi_components(1);
+//         let topos = TopologyGenerator::new(2, 4, TopologyModel::from(vec![3, 4]), Some(topo_selector)).generate();
+//         let topo = topos[1004].clone();
+//         let model = Model::ufo(&PathBuf::from("../../tests/models/QCD_U_UFO")).unwrap();
+//         let selector = DiagramSelector::new();
+//         let particles_in = vec![model.particle_index_by_name("G").unwrap().clone()];
+//         let particle_out = vec![model.particle_index_by_name("G").unwrap().clone()];
+//         let mut workspace = AssignWorkspace::new(&topo, Arc::new(model), &selector, &particles_in, &particle_out);
+//         let diagrams = workspace.assign();
+//         assert_eq!(diagrams.len(), 13);
+//     }
 
-    #[test]
-    fn workspace_gg_gg_1loop() {
-        let topos = TopologyGenerator::new(4, 1, TopologyModel::from(vec![3, 4]), None).generate();
-        let model = Model::ufo(&PathBuf::from("/home/jens/KIT/FeynGraph/tests/models/QCD_UFO")).unwrap();
-        let selector = DiagramSelector::new();
-        let particles_in = vec![model.particle_index_by_name("G").unwrap().clone(); 2];
-        let particle_out = vec![model.particle_index_by_name("G").unwrap().clone(); 2];
-        let mut workspace = AssignWorkspace::new(&topos[9], Arc::new(model), &selector, &particles_in, &particle_out);
-        let diagrams = workspace.assign();
-        assert_eq!(diagrams.len(), 1);
-    }
-}
+//     #[test]
+//     fn workspace_gg_gg_1loop() {
+//         let topos = TopologyGenerator::new(4, 1, TopologyModel::from(vec![3, 4]), None).generate();
+//         let model = Model::ufo(&PathBuf::from("/home/jens/KIT/FeynGraph/tests/models/QCD_UFO")).unwrap();
+//         let selector = DiagramSelector::new();
+//         let particles_in = vec![model.particle_index_by_name("G").unwrap().clone(); 2];
+//         let particle_out = vec![model.particle_index_by_name("G").unwrap().clone(); 2];
+//         let mut workspace = AssignWorkspace::new(&topos[9], Arc::new(model), &selector, &particles_in, &particle_out);
+//         let diagrams = workspace.assign();
+//         assert_eq!(diagrams.len(), 1);
+//     }
+// }

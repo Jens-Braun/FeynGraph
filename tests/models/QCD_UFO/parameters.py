@@ -4,10 +4,10 @@
 
 
 
-from object_library import all_parameters, Parameter
+from .object_library import all_parameters, Parameter
 
 
-from function_library import complexconjugate, re, im, csc, sec, acsc, asec, cot
+from .function_library import complexconjugate, re, im, csc, sec, acsc, asec, cot
 
 # This is a default parameter object representing 0.
 ZERO = Parameter(name = 'ZERO',
@@ -29,7 +29,7 @@ MU = Parameter(name = 'MU',
                nature = 'external',
                type = 'real',
                value = 1.2,
-               texname = 'M',
+               texname = 'm_u',
                lhablock = 'MASS',
                lhacode = [ 9000001 ])
 
@@ -37,7 +37,7 @@ MC = Parameter(name = 'MC',
                nature = 'external',
                type = 'real',
                value = 5.7,
-               texname = '\\text{MC}',
+               texname = 'm_c',
                lhablock = 'MASS',
                lhacode = [ 9000002 ])
 
@@ -45,7 +45,7 @@ MT = Parameter(name = 'MT',
                nature = 'external',
                type = 'real',
                value = 20.4,
-               texname = '\\text{MT}',
+               texname = 'm_t',
                lhablock = 'MASS',
                lhacode = [ 9000003 ])
 
@@ -53,7 +53,7 @@ WC = Parameter(name = 'WC',
                nature = 'external',
                type = 'real',
                value = 8,
-               texname = '\\text{WC}',
+               texname = r'\Gamma_c',
                lhablock = 'DECAY',
                lhacode = [ 9000002 ])
 
@@ -61,7 +61,7 @@ WT = Parameter(name = 'WT',
                nature = 'external',
                type = 'real',
                value = 120,
-               texname = '\\text{WT}',
+               texname = r'\Gamma_t',
                lhablock = 'DECAY',
                lhacode = [ 9000003 ])
 

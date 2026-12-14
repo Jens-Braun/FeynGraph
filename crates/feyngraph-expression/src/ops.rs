@@ -108,7 +108,7 @@ impl<A: ExpressionAtom> MulAssign for Expression<A> {
                 **x = Expression::Inverse(Box::new(std::mem::replace(x.as_mut(), Expression::IConst(0)) * *y));
             }
             (x, y) => {
-                *x = Expression::Sum(vec![std::mem::replace(x, Expression::IConst(0)), y]);
+                *x = Expression::Product(vec![std::mem::replace(x, Expression::IConst(0)), y]);
             }
         };
     }

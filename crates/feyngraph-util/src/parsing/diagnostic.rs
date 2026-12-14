@@ -1,30 +1,34 @@
 use ariadne::{Color, Fmt, Label, Report, ReportKind, Source};
+use expression::ExpressionAtom;
 use std::{
     fmt::{Debug, Display},
     ops::{Deref, Range},
 };
 
-pub struct DiagnosticContainer<T> {
-    result: Option<T>,
-    sink: DiagnosticSink,
-    name: String,
-    input: String,
+#[derive(Debug)]
+pub struct DiagnosticContext {
+    pub name: String,
+    pub input: String,
+    pub sink: DiagnosticSink,
 }
 
-impl<T> DiagnosticContainer<T> {
-    pub fn new(result: Option<T>, sink: DiagnosticSink, name: impl Into<String>, input: impl Into<String>) -> Self {
+impl DiagnosticContext {
+    pub fn new(name: impl Into<String>, input: impl Into<String>, sink: DiagnosticSink) -> Self {
         Self {
-            result,
-            sink,
             name: name.into(),
             input: input.into(),
+            sink,
         }
     }
-    pub fn get(self) -> Option<T> {
-        self.result
-    }
-    pub fn is_some(&self) -> bool {
-        self.result.is_some()
+    pub fn single(name: impl Into<String>, input: impl Into<String>, diagnostic: impl Diagnostic + 'static) -> Self {
+        Self {
+            name: name.into(),
+            input: input.into(),
+            sink: DiagnosticSink {
+                diagnostics: vec![Box::new(diagnostic) as Box<dyn Diagnostic>],
+                checkpoint: None,
+            },
+        }
     }
     pub fn emit(&self) -> std::io::Result<()> {
         self.sink.emit(&self.name, &self.input)
@@ -34,6 +38,47 @@ impl<T> DiagnosticContainer<T> {
     }
     pub fn emit_warn(&self) -> std::io::Result<()> {
         self.sink.emit_warn(&self.name, &self.input)
+    }
+}
+
+pub struct DiagnosticContainer<T> {
+    result: Option<T>,
+    pub diagnostics: Vec<DiagnosticContext>,
+}
+
+impl<T> DiagnosticContainer<T> {
+    pub fn new(result: Option<T>, diagnostics: Vec<DiagnosticContext>) -> Self {
+        Self { result, diagnostics }
+    }
+    pub fn single(result: Option<T>, sink: DiagnosticSink, name: impl Into<String>, input: impl Into<String>) -> Self {
+        Self {
+            result,
+            diagnostics: vec![DiagnosticContext::new(name.into(), input.into(), sink)],
+        }
+    }
+    pub fn unwrap(self) -> T {
+        if self.result.is_none() {
+            self.emit_err().unwrap();
+        }
+        self.result.unwrap()
+    }
+    pub fn get(self) -> Option<T> {
+        self.result
+    }
+    pub fn split(self) -> (Option<T>, Vec<DiagnosticContext>) {
+        (self.result, self.diagnostics)
+    }
+    pub fn is_some(&self) -> bool {
+        self.result.is_some()
+    }
+    pub fn emit(&self) -> std::io::Result<()> {
+        self.diagnostics.iter().map(|d| d.emit()).collect()
+    }
+    pub fn emit_err(&self) -> std::io::Result<()> {
+        self.diagnostics.iter().map(|d| d.emit_err()).collect()
+    }
+    pub fn emit_warn(&self) -> std::io::Result<()> {
+        self.diagnostics.iter().map(|d| d.emit_warn()).collect()
     }
 }
 
@@ -59,12 +104,18 @@ pub trait Diagnostic: Debug {
         Kind::Error
     }
 
-    fn try_merge_expected(&mut self, span: &Range<usize>, expected: &[String]) -> bool;
-    fn expected(&self) -> Option<(&Range<usize>, &[String])>;
+    fn try_merge_expected(&mut self, _span: &Range<usize>, _expected: &[String]) -> bool {
+        false
+    }
+
+    fn expected(&self) -> Option<(&Range<usize>, &[String])> {
+        None
+    }
 }
 
+#[derive(Debug)]
 pub struct DiagnosticSink {
-    diagnostics: Vec<Box<dyn Diagnostic>>,
+    pub diagnostics: Vec<Box<dyn Diagnostic>>,
     checkpoint: Option<usize>,
 }
 
@@ -137,7 +188,7 @@ impl DiagnosticSink {
     }
 }
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct Spanned<T> {
     pub inner: T,
     pub span: Range<usize>,
@@ -147,20 +198,42 @@ impl<T> Spanned<T> {
     pub fn tup(&self) -> (Range<usize>, &T) {
         (self.span.clone(), &self.inner)
     }
-}
 
-impl<T> From<(T, Range<usize>)> for Spanned<T> {
-    fn from(value: (T, Range<usize>)) -> Self {
-        Self {
-            inner: value.0,
-            span: value.1,
+    pub fn map<U>(self, f: impl FnOnce(T) -> U) -> Spanned<U> {
+        Spanned {
+            span: self.span,
+            inner: f(self.inner),
         }
     }
 }
 
-impl<T, U: PartialEq<T>> PartialEq<U> for Spanned<T> {
-    fn eq(&self, other: &U) -> bool {
+impl<T> From<(T, Range<usize>)> for Spanned<T> {
+    fn from(value: (T, Range<usize>)) -> Self {
+        Self { inner: value.0, span: value.1 }
+    }
+}
+
+impl<T: PartialEq> PartialEq<T> for Spanned<T> {
+    fn eq(&self, other: &T) -> bool {
         other.eq(&self.inner)
+    }
+}
+
+impl<T: PartialEq> PartialEq for Spanned<T> {
+    fn eq(&self, other: &Spanned<T>) -> bool {
+        other.inner.eq(&self.inner)
+    }
+}
+
+impl<T: PartialOrd> PartialOrd<T> for Spanned<T> {
+    fn partial_cmp(&self, other: &T) -> Option<std::cmp::Ordering> {
+        self.inner.partial_cmp(other)
+    }
+}
+
+impl<T: PartialOrd> PartialOrd for Spanned<T> {
+    fn partial_cmp(&self, other: &Spanned<T>) -> Option<std::cmp::Ordering> {
+        self.inner.partial_cmp(&other.inner)
     }
 }
 
@@ -171,6 +244,8 @@ impl<T> Deref for Spanned<T> {
         &self.inner
     }
 }
+
+impl<T: ExpressionAtom> ExpressionAtom for Spanned<T> {}
 
 // -------------------- Errors --------------------
 
@@ -335,21 +410,14 @@ impl Diagnostic for InvalidInt {
     fn build<'a>(&self, name: &'a str) -> Report<'static, (&'a str, Range<usize>)> {
         Report::build(ReportKind::Error, (name, self.span.clone()))
             .with_code(3)
-            .with_message("Expected integer")
+            .with_message("Invalid integer")
             .with_label(
                 Label::new((name, self.span.clone()))
-                    .with_message("Unable to interpret this expression as integer")
+                    .with_message("Expected this input to be an integer")
                     .with_color(Color::Red),
             )
             .with_help(format!("The expected format is {}", "[+-]?[0-9]+".fg(Color::Cyan)))
             .finish()
-    }
-
-    fn try_merge_expected(&mut self, _span: &Range<usize>, _expected: &[String]) -> bool {
-        false
-    }
-    fn expected(&self) -> Option<(&Range<usize>, &[String])> {
-        None
     }
 }
 
@@ -368,10 +436,10 @@ impl Diagnostic for InvalidFloat {
     fn build<'a>(&self, name: &'a str) -> Report<'static, (&'a str, Range<usize>)> {
         Report::build(ReportKind::Error, (name, self.span.clone()))
             .with_code(4)
-            .with_message("Expected float")
+            .with_message("Invalid float")
             .with_label(
                 Label::new((name, self.span.clone()))
-                    .with_message("Unable to interpret this expression as float")
+                    .with_message("Expected this input to be a float")
                     .with_color(Color::Red),
             )
             .with_help(format!(
@@ -379,13 +447,6 @@ impl Diagnostic for InvalidFloat {
                 "[+-]?[0-9]*.[0-9]*([eE][0-9]+)".fg(Color::Cyan)
             ))
             .finish()
-    }
-
-    fn try_merge_expected(&mut self, _span: &Range<usize>, _expected: &[String]) -> bool {
-        false
-    }
-    fn expected(&self) -> Option<(&Range<usize>, &[String])> {
-        None
     }
 }
 
@@ -403,24 +464,14 @@ impl InvalidString {
 impl Diagnostic for InvalidString {
     fn build<'a>(&self, name: &'a str) -> Report<'static, (&'a str, Range<usize>)> {
         Report::build(ReportKind::Error, (name, self.span.clone()))
-            .with_code(4)
-            .with_message("Expected string")
+            .with_code(5)
+            .with_message("Invalid string")
             .with_label(
                 Label::new((name, self.span.clone()))
-                    .with_message("Unable to interpret this expression as valid string")
+                    .with_message("Expected this input to be a string")
                     .with_color(Color::Red),
             )
-            .with_help(format!(
-                "The expected format is {}",
-                r#"("[^"]*")|('[^']*')"#.fg(Color::Cyan)
-            ))
+            .with_help(format!("The expected format is {}", r#"("[^"]*")|('[^']*')"#.fg(Color::Cyan)))
             .finish()
-    }
-
-    fn try_merge_expected(&mut self, _span: &Range<usize>, _expected: &[String]) -> bool {
-        false
-    }
-    fn expected(&self) -> Option<(&Range<usize>, &[String])> {
-        None
     }
 }

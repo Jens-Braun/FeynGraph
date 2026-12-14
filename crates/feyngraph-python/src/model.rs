@@ -1,10 +1,8 @@
 use std::{path::PathBuf, sync::Arc};
 
-use feyngraph_model::{
-    LineStyle, ModelBase, ModelError, ParticleBase, ParticleColor, ParticleDraw, UFOModel, UFOParticle, UFOVertex,
-    VertexBase,
-};
+use feyngraph_model::{LineStyle, ModelBase, ModelError, ParticleBase, ParticleColor, ParticleDraw, VertexBase};
 use feyngraph_qgraf::{ConstValue, QGRAFModel, QGRAFParticle, QGRAFVertex};
+use feyngraph_ufo::{ParseMethod, UFOModel, components::Particle as UFOParticle, components::Vertex as UFOVertex};
 use util::{HashMap, IndexMap};
 
 use pyo3::{
@@ -27,6 +25,7 @@ pub enum ModelKind {
 #[derive(Debug, Clone)]
 #[pyclass(from_py_object)]
 #[pyo3(name = "Model")]
+#[pyo3(subclass)]
 pub struct PyModel {
     kind: ModelKind,
     // Common
@@ -35,7 +34,7 @@ pub struct PyModel {
     couplings: Vec<String>,
 
     // UFO
-    splittings: Option<HashMap<String, HashMap<String, Vec<(usize, usize)>>>>,
+    splittings: Option<HashMap<String, HashMap<String, Vec<usize>>>>,
 
     // QGRAF
     supports_sign: bool,
@@ -74,8 +73,17 @@ impl PyModel {
     }
 
     #[staticmethod]
-    fn new_ufo(path: PathBuf) -> PyResult<Self> {
-        Ok(UFOModel::parse(&path).map_err(|e| PyModelError::from(e))?.into())
+    #[pyo3(signature = (path, quiet = false))]
+    fn new_ufo(path: PathBuf, quiet: bool) -> PyResult<Self> {
+        let m = UFOModel::read(&path, ParseMethod::CPython)?;
+        if !quiet {
+            m.emit()?;
+        }
+        if m.is_some() {
+            Ok(m.get().unwrap().into())
+        } else {
+            Err(PySyntaxError::new_err("Invalid QGRAF model"))
+        }
     }
 
     #[staticmethod]
@@ -87,7 +95,7 @@ impl PyModel {
         self.kind
     }
 
-    fn splittings(&self) -> PyResult<HashMap<String, HashMap<String, Vec<(usize, usize)>>>> {
+    fn splittings(&self) -> PyResult<HashMap<String, HashMap<String, Vec<usize>>>> {
         if let Some(v) = &self.splittings {
             Ok(v.clone())
         } else {
@@ -99,9 +107,7 @@ impl PyModel {
         if let Some(custom) = self.custom.as_ref() {
             Ok(custom.clone_ref(py))
         } else {
-            Err(PySyntaxError::new_err(
-                "Custom objects only exist in custom model types",
-            ))
+            Err(PySyntaxError::new_err("Custom objects only exist in custom model types"))
         }
     }
 
@@ -227,7 +233,7 @@ impl From<UFOModel> for PyModel {
             particles,
             vertices,
             couplings,
-            splittings: Some(value.splittings().clone()),
+            splittings: Some(value.splittings.clone()),
             supports_sign: value.supports_sign(),
             custom: None,
         }
@@ -271,6 +277,7 @@ impl PyModel {
 #[derive(Debug, Clone)]
 #[pyclass(skip_from_py_object)]
 #[pyo3(name = "Particle")]
+#[pyo3(subclass)]
 pub struct PyParticle {
     kind: ModelKind,
     // Common
@@ -304,9 +311,7 @@ impl PyParticle {
         if let Some(k) = &self.keywords {
             Ok(k.clone())
         } else {
-            Err(PySyntaxError::new_err(
-                "Generic keywords are only available in QGRAF models",
-            ))
+            Err(PySyntaxError::new_err("Generic keywords are only available in QGRAF models"))
         }
     }
 
@@ -314,9 +319,7 @@ impl PyParticle {
         if let Some(v) = &self.constants {
             Ok(v.iter().map(|(k, v)| (k.clone(), const_to_py(py, v))).collect())
         } else {
-            Err(PySyntaxError::new_err(
-                "Generic constants are only available in QGRAF models",
-            ))
+            Err(PySyntaxError::new_err("Generic constants are only available in QGRAF models"))
         }
     }
 
@@ -324,9 +327,7 @@ impl PyParticle {
         if let Some(custom) = self.custom.as_ref() {
             Ok(custom.clone_ref(py))
         } else {
-            Err(PySyntaxError::new_err(
-                "Custom objects only exist in custom model types",
-            ))
+            Err(PySyntaxError::new_err("Custom objects only exist in custom model types"))
         }
     }
 
@@ -370,11 +371,7 @@ impl PyParticle {
     }
 
     fn display_name(&self) -> &str {
-        if let Some(s) = &self.display_name {
-            s
-        } else {
-            &self.name
-        }
+        if let Some(s) = &self.display_name { s } else { &self.name }
     }
 
     fn linestyle(&self) -> String {
@@ -410,19 +407,11 @@ impl ParticleBase for PyParticle {
 
 impl ParticleDraw for PyParticle {
     fn display_name(&self) -> &str {
-        if let Some(s) = &self.display_name {
-            s
-        } else {
-            &self.name
-        }
+        if let Some(s) = &self.display_name { s } else { &self.name }
     }
 
     fn linestyle(&self) -> LineStyle {
-        if let Some(ls) = self.linestyle {
-            ls
-        } else {
-            LineStyle::None
-        }
+        if let Some(ls) = self.linestyle { ls } else { LineStyle::None }
     }
 }
 
@@ -468,7 +457,7 @@ impl From<UFOParticle> for PyParticle {
             fermi: value.fermi,
             self_anti: value.self_anti,
             display_name: Some(value.texname),
-            linestyle: Some(value.linestyle),
+            linestyle: Some(value.line),
             spin: value.spin,
             color: Some(value.color),
             keywords: None,
@@ -518,6 +507,7 @@ impl PyParticle {
 #[derive(Debug, Clone)]
 #[pyclass(skip_from_py_object)]
 #[pyo3(name = "Interaction")]
+#[pyo3(subclass)]
 pub struct PyInteraction {
     kind: ModelKind,
     // Common
@@ -543,9 +533,7 @@ impl PyInteraction {
         if let Some(v) = &self.constants {
             Ok(v.iter().map(|(k, v)| (k.clone(), const_to_py(py, v))).collect())
         } else {
-            Err(PySyntaxError::new_err(
-                "Generic constants are only available in QGRAF models",
-            ))
+            Err(PySyntaxError::new_err("Generic constants are only available in QGRAF models"))
         }
     }
 
@@ -553,9 +541,7 @@ impl PyInteraction {
         if let Some(custom) = self.custom.as_ref() {
             Ok(custom.clone_ref(py))
         } else {
-            Err(PySyntaxError::new_err(
-                "Custom objects only exist in custom model types",
-            ))
+            Err(PySyntaxError::new_err("Custom objects only exist in custom model types"))
         }
     }
 

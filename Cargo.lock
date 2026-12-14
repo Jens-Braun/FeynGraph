@@ -327,6 +327,7 @@ dependencies = [
  "feyngraph-drawing",
  "feyngraph-model",
  "feyngraph-qgraf",
+ "feyngraph-ufo",
  "itertools 0.15.0",
  "paste",
  "pretty_assertions",
@@ -344,6 +345,7 @@ dependencies = [
  "feyngraph-core",
  "feyngraph-expression",
  "feyngraph-model",
+ "feyngraph-ufo",
  "feyngraph-util",
 ]
 
@@ -355,6 +357,7 @@ dependencies = [
  "criterion",
  "either",
  "feyngraph-model",
+ "feyngraph-ufo",
  "indexmap",
  "itertools 0.15.0",
  "log",
@@ -375,6 +378,7 @@ dependencies = [
  "either",
  "feyngraph-core",
  "feyngraph-model",
+ "feyngraph-ufo",
  "feyngraph-util",
  "itertools 0.15.0",
  "pretty_assertions",
@@ -399,6 +403,7 @@ dependencies = [
  "log",
  "peg",
  "pretty_assertions",
+ "serde",
  "test-log",
 ]
 
@@ -408,10 +413,13 @@ version = "0.0.1"
 dependencies = [
  "approx",
  "either",
+ "feyngraph-amplitude",
  "feyngraph-core",
  "feyngraph-drawing",
+ "feyngraph-expression",
  "feyngraph-model",
  "feyngraph-qgraf",
+ "feyngraph-ufo",
  "feyngraph-util",
  "indexmap",
  "itertools 0.15.0",
@@ -439,10 +447,29 @@ dependencies = [
 ]
 
 [[package]]
+name = "feyngraph-ufo"
+version = "0.0.1"
+dependencies = [
+ "ariadne",
+ "feyngraph-expression",
+ "feyngraph-model",
+ "feyngraph-util",
+ "itertools 0.15.0",
+ "log",
+ "logos",
+ "num-complex",
+ "pretty_assertions",
+ "pyo3",
+ "serde",
+ "test-log",
+]
+
+[[package]]
 name = "feyngraph-util"
 version = "0.0.1"
 dependencies = [
  "ariadne",
+ "feyngraph-expression",
  "indexmap",
  "logos",
  "rustc-hash",
@@ -503,6 +530,8 @@ checksum = "d466e9454f08e4a911e14806c24e16fba1b4c121d1ea474396f396069cf949d9"
 dependencies = [
  "equivalent",
  "hashbrown",
+ "serde",
+ "serde_core",
 ]
 
 [[package]]
@@ -625,6 +654,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "num-complex"
+version = "0.4.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "73f88a1307638156682bada9d7604135552957b7818057dcef22705b4d509495"
+dependencies = [
+ "num-traits",
+ "serde",
+]
+
+[[package]]
 name = "num-traits"
 version = "0.2.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -735,6 +774,7 @@ dependencies = [
  "indexmap",
  "inventory",
  "libc",
+ "num-complex",
  "once_cell",
  "portable-atomic",
  "pyo3-build-config",

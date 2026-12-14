@@ -32,13 +32,6 @@ impl Diagnostic for InvalidIdent {
             ))
             .finish()
     }
-
-    fn try_merge_expected(&mut self, _span: &Range<usize>, _expected: &[String]) -> bool {
-        false
-    }
-    fn expected(&self) -> Option<(&Range<usize>, &[String])> {
-        None
-    }
 }
 
 #[derive(Debug)]
@@ -69,13 +62,6 @@ impl Diagnostic for UnclosedList {
                     .with_color(Color::Red),
             )
             .finish()
-    }
-
-    fn try_merge_expected(&mut self, _span: &Range<usize>, _expected: &[String]) -> bool {
-        false
-    }
-    fn expected(&self) -> Option<(&Range<usize>, &[String])> {
-        None
     }
 }
 
@@ -110,13 +96,6 @@ impl Diagnostic for UnclosedStatement {
             )
             .finish()
     }
-
-    fn try_merge_expected(&mut self, _span: &Range<usize>, _expected: &[String]) -> bool {
-        false
-    }
-    fn expected(&self) -> Option<(&Range<usize>, &[String])> {
-        None
-    }
 }
 
 #[derive(Debug)]
@@ -144,13 +123,6 @@ impl Diagnostic for InvalidThird {
                 "The third argument of a statement must be ±(1) to signal a field definition or an identifier to signal a vertex"
             )
             .finish()
-    }
-
-    fn try_merge_expected(&mut self, _span: &Range<usize>, _expected: &[String]) -> bool {
-        false
-    }
-    fn expected(&self) -> Option<(&Range<usize>, &[String])> {
-        None
     }
 }
 
@@ -181,13 +153,6 @@ impl Diagnostic for UndefinedParticle {
             )
             .with_help("All particles of a vertex must be defined before the vertex")
             .finish()
-    }
-
-    fn try_merge_expected(&mut self, _span: &Range<usize>, _expected: &[String]) -> bool {
-        false
-    }
-    fn expected(&self) -> Option<(&Range<usize>, &[String])> {
-        None
     }
 }
 
@@ -221,12 +186,6 @@ impl Diagnostic for UnknownStatement {
     fn kind(&self) -> util::parsing::diagnostic::Kind {
         util::parsing::diagnostic::Kind::Warning
     }
-    fn try_merge_expected(&mut self, _span: &Range<usize>, _expected: &[String]) -> bool {
-        false
-    }
-    fn expected(&self) -> Option<(&Range<usize>, &[String])> {
-        None
-    }
 }
 
 #[derive(Debug)]
@@ -256,11 +215,5 @@ impl Diagnostic for IntConversion {
 
     fn kind(&self) -> util::parsing::diagnostic::Kind {
         util::parsing::diagnostic::Kind::Warning
-    }
-    fn try_merge_expected(&mut self, _span: &Range<usize>, _expected: &[String]) -> bool {
-        false
-    }
-    fn expected(&self) -> Option<(&Range<usize>, &[String])> {
-        None
     }
 }

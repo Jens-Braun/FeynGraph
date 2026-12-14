@@ -136,9 +136,7 @@ impl<M: ModelBase> DiagramLayout<'_, M> {
             let start = (start + n_ext as isize) as usize;
             distance += 1;
             if start >= self.diag.incoming_legs.len() {
-                to_visit = Some(vec![
-                    self.diag.outgoing_legs[start - self.diag.incoming_legs.len()].vertex,
-                ])
+                to_visit = Some(vec![self.diag.outgoing_legs[start - self.diag.incoming_legs.len()].vertex])
             } else {
                 to_visit = Some(vec![self.diag.incoming_legs[start].vertex])
             }
@@ -446,13 +444,7 @@ fn construct_LZ(Z: &[Vec2D], alpha: &Matrix) -> Matrix {
     let beta = (0..Z.len())
         .map(|i| {
             (0..Z.len())
-                .map(|j| {
-                    if i == j {
-                        0.
-                    } else {
-                        -alpha[i][j] / (Z[i] - Z[j]).sq_norm().sqrt()
-                    }
-                })
+                .map(|j| if i == j { 0. } else { -alpha[i][j] / (Z[i] - Z[j]).sq_norm().sqrt() })
                 .collect_vec()
         })
         .collect_vec();
@@ -471,9 +463,7 @@ fn construct_LZ(Z: &[Vec2D], alpha: &Matrix) -> Matrix {
 
 /// Solve the linear system $Ax = b$ to the given precision $\varepsilon$ with the BiCGSTAB algorithm
 fn linear_solve(A: &Matrix, b: &Vector, x0: Option<Vector>, eps: Option<f64>) -> Vector {
-    let mut x = x0.unwrap_or(Vector {
-        inner: vec![0.; A.dim.1],
-    });
+    let mut x = x0.unwrap_or(Vector { inner: vec![0.; A.dim.1] });
     if b.inner.iter().all(|x| *x == 0.0) {
         return x;
     }
@@ -527,8 +517,9 @@ mod tests {
         diagram::{Leg, Propagator, Vertex},
         topology::TopologyGenerator,
     };
-    use model::{TopologyModel, UFOModel};
+    use model::TopologyModel;
     use pretty_assertions::assert_eq;
+    use ufo::UFOModel;
 
     #[test]
     fn linear_solve_test() {
@@ -736,10 +727,7 @@ mod tests {
             sign: 1,
             model: PhantomData::<UFOModel>,
         };
-        let mut layout = DiagramLayout {
-            diag: &diag,
-            distances: None,
-        };
+        let mut layout = DiagramLayout { diag: &diag, distances: None };
         layout.calculate_distances();
         let d_ref = vec![
             vec![0, 2, 3, 3, 1, 2],

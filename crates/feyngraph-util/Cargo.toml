@@ -9,9 +9,13 @@ name = "feyngraph-util"
 repository.workspace = true
 version = "0.0.1"
 
+[features]
+serde = ["indexmap/serde"]
+
 [dependencies]
+expression = { package = "feyngraph-expression", path = "../feyngraph-expression/" }
 indexmap = { workspace = true }
 rustc-hash = { workspace = true }
 ariadne = { workspace = true }
 unicode-ident = { workspace = true }
-logos = { workspace = true }
+logos = { workspace = true , features = ["std"]}

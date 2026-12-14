@@ -28,8 +28,9 @@ pub mod model {
         LineStyle, Model, ModelBase, ModelError, ParticleBase, ParticleColor, ParticleDraw, VertexBase,
     };
 
+    #[cfg(feature = "ufo")]
     pub mod ufo {
-        pub use feyngraph_model::{UFOModel, UFOParticle, UFOVertex};
+        pub use feyngraph_ufo::{ParseMethod, UFOModel, components::*};
     }
 
     #[cfg(feature = "qgraf")]

@@ -10,6 +10,7 @@ use model::{PyInteraction, PyModel, PyParticle};
 
 use crate::diagrams::{PyDiagramContainer, PyDiagramGenerator, PyDiagramSelector};
 
+pub(crate) mod amplitude;
 pub(crate) mod diagrams;
 #[cfg(feature = "drawing")]
 pub(crate) mod drawing;
@@ -50,6 +51,12 @@ mod feyngraph {
     mod drawing {
         #[pymodule_export]
         use crate::drawing::{PyColor, PyDecoration, PyDecorationKind, PyPathStyle, PyStroke, PyTheme};
+    }
+
+    #[pymodule]
+    mod amplitude {
+        #[pymodule_export]
+        use crate::amplitude::{PyAmplitude, construct_amplitude};
     }
 }
 

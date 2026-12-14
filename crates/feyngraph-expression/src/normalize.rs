@@ -166,14 +166,14 @@ impl<A: ExpressionAtom> Expression<A> {
                     }
                     // Move remaining expressions and do final sort
                     result.append(&mut norm_exprs);
-                    result.sort_unstable_by(|x, y| x.cmp(y));
 
-                    match expr_buf.normalize() {
+                    let result = match expr_buf.normalize() {
                         Self::Sum(exprs) => {
                             Self::Sum(exprs.into_iter().map(|e| e * Self::Product(result.clone())).collect())
                         }
                         x => x * Self::Product(result),
-                    }
+                    };
+                    result.normalize()
                 } else {
                     // Nothing to expand
                     // Move remaining expressions and do final sort

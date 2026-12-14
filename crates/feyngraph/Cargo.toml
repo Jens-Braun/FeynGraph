@@ -18,6 +18,7 @@ feyngraph-core = {path = "../feyngraph-core"}
 feyngraph-drawing = {path = "../feyngraph-drawing", optional = true}
 feyngraph-model = { path = "../feyngraph-model" }
 feyngraph-qgraf = { path = "../feyngraph-qgraf", optional = true }
+feyngraph-ufo = { path = "../feyngraph-ufo", optional = true }
 
 [dev-dependencies]
 rayon = { workspace = true }
@@ -32,10 +33,27 @@ criterion = { workspace = true }
 pretty_assertions = { workspace = true }
 
 [features]
-default = ["rayon"]
+default = ["rayon", "drawing", "qgraf", "ufo"]
 rayon = ["feyngraph-core/rayon"]
 drawing = ["dep:feyngraph-drawing"]
 qgraf = ["dep:feyngraph-qgraf"]
+ufo = ["dep:feyngraph-ufo"]
+
+[[test]]
+name = "diagrams"
+required-features = ["ufo"]
+
+[[example]]
+name = "gg_gg_tree"
+required-features = ["drawing", "ufo"]
+
+[[example]]
+name = "gg_ggg_2loop"
+required-features = ["ufo"]
+
+[[example]]
+name = "gg_gggg_2loop"
+required-features = ["ufo"]
 
 [[bench]]
 name = "topologies"
@@ -44,14 +62,12 @@ harness = false
 [[bench]]
 name = "diagrams"
 harness = false
+required-features = ["ufo"]
 
 [[bench]]
 name = "gg_ggg_2loop"
 harness = false
+required-features = ["ufo"]
 
 [package.metadata.docs.rs]
 rustdoc-args = ["--html-in-header", "./src/docs-header.html"]
-
-[[example]]
-name = "gg_gg_tree"
-required-features = ["drawing"]

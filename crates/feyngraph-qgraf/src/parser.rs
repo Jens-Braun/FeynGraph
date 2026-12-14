@@ -36,7 +36,7 @@ impl<'s> QGRAFParser<'s> {
             conversion_warning: true,
         };
 
-        DiagnosticContainer::new(parser.model().map(|()| parser.model), parser.sink, name, src)
+        DiagnosticContainer::single(parser.model().map(|()| parser.model), parser.sink, name, src)
     }
 
     fn model(&mut self) -> Option<()> {
@@ -153,7 +153,7 @@ impl<'s> QGRAFParser<'s> {
                 kw_success = false;
             }
         }
-        let keywords = keywords.into_iter().map(|s| s.to_owned()).collect();
+        let keywords = keywords.into_iter().map(|s| s.to_string()).collect();
         match self.lex.peek_report_list(&["';'", "']'"], &mut self.sink)?.tup() {
             (_, Ok(Token::Semicolon)) => {
                 let _ = self.lex.next();
@@ -204,7 +204,7 @@ impl<'s> QGRAFParser<'s> {
                     self.model
                         .push_vertex(
                             format!("V_{}", self.model.n_vertices()),
-                            buf.into_iter().map(|s| s.to_owned()).collect(),
+                            buf.into_iter().map(|s| s.to_string()).collect(),
                             HashMap::default(),
                             HashMap::default(),
                         )
@@ -239,7 +239,7 @@ impl<'s> QGRAFParser<'s> {
             self.model
                 .push_vertex(
                     format!("V_{}", self.model.n_vertices()),
-                    buf.into_iter().map(|s| s.to_owned()).collect(),
+                    buf.into_iter().map(|s| s.to_string()).collect(),
                     couplings,
                     constants,
                 )
@@ -491,13 +491,7 @@ impl<'s> QGRAFParser<'s> {
                     let Spanned { span, inner } = self.lex.next().unwrap();
                     let s = inner.unwrap().ident();
                     if self.lex.peek_sep()
-                        || matches!(
-                            self.lex.peek(),
-                            None | Some(Spanned {
-                                inner: Ok(Token::Eq),
-                                ..
-                            })
-                        )
+                        || matches!(self.lex.peek(), None | Some(Spanned { inner: Ok(Token::Eq), .. }))
                     {
                         return Some(Spanned { inner: s, span });
                     } else {
@@ -560,8 +554,7 @@ impl<'s> QGRAFParser<'s> {
         match self.lex.peek() {
             None
             | Some(Spanned {
-                inner: Ok(Token::BrackClose),
-                ..
+                inner: Ok(Token::BrackClose), ..
             }) => return None,
             _ => return Some(()),
         }

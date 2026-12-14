@@ -34,8 +34,8 @@ impl<B: Backend> CanvasGrid<B> {
         let theme = Theme::get_global();
         self.backend.draw_label(Label {
             pos: Vec2D {
-                x: ((1. + 2. * theme.border_size) * row as f64 + theme.border_size + 0.5) * B::BASE_SIZE_X,
-                y: (col as f64 * (1. + theme.title_size + theme.border_size) + 0.7 * theme.title_size) * B::BASE_SIZE_Y,
+                x: ((1. + 2. * theme.border_size) * col as f64 + theme.border_size + 0.5) * B::BASE_SIZE_X,
+                y: (row as f64 * (1. + theme.title_size + theme.border_size) + 0.7 * theme.title_size) * B::BASE_SIZE_Y,
             },
             rotate: 0.,
             anchor: Anchor::Center,
@@ -51,8 +51,8 @@ impl<B: Backend> CanvasGrid<B> {
         Canvas {
             backend: &mut self.backend,
             origin: Vec2D::from([
-                ((1. + 2. * theme.border_size) * row as f64 + theme.border_size) * B::BASE_SIZE_X,
-                (theme.title_size + col as f64 * (1. + theme.title_size + theme.border_size)) * B::BASE_SIZE_Y,
+                ((1. + 2. * theme.border_size) * col as f64 + theme.border_size) * B::BASE_SIZE_X,
+                (theme.title_size + row as f64 * (1. + theme.title_size + theme.border_size)) * B::BASE_SIZE_Y,
             ]),
             labels: Vec::new(),
             paths: Vec::new(),

@@ -14,7 +14,7 @@ ariadne = { workspace = true }
 util = { package = "feyngraph-util", path = "../feyngraph-util" }
 model = { package = "feyngraph-model", path = "../feyngraph-model" }
 log = { workspace = true }
-logos = { workspace = true }
+logos = { workspace = true , features = ["export_derive"]}
 
 [dev-dependencies]
 test-log ={ workspace = true }

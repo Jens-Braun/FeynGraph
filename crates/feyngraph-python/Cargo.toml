@@ -15,10 +15,13 @@ doc = false
 name = "feyngraph"
 
 [dependencies]
+amplitude = { package = "feyngraph-amplitude", path = "../feyngraph-amplitude" }
 drawing = { package = "feyngraph-drawing", path = "../feyngraph-drawing", optional = true }
+expression = { package = "feyngraph-expression", path = "../feyngraph-expression" }
 feyngraph-core = { path = "../feyngraph-core", features = ["_internal_api", "rayon"] }
 feyngraph-model = { path = "../feyngraph-model" }
 feyngraph-qgraf = { path = "../feyngraph-qgraf" }
+feyngraph-ufo = { path = "../feyngraph-ufo", features = ["cpython"] }
 util = { package = "feyngraph-util", path = "../feyngraph-util" }
 
 either = { workspace = true }

@@ -14,3 +14,6 @@ expression = { package = "feyngraph-expression", path = "../feyngraph-expression
 feyngraph-core = { path = "../feyngraph-core" }
 model = { package = "feyngraph-model", path = "../feyngraph-model" }
 util = { package = "feyngraph-util", path = "../feyngraph-util" }
+
+[dev-dependencies]
+ufo = { package = "feyngraph-ufo", path = "../feyngraph-ufo" , features = ["cpython"] }

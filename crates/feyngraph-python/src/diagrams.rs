@@ -90,13 +90,7 @@ impl PyLeg {
             .vertex(self.leg.vertex)
             .propagators_ordered()
             .iter()
-            .position(|p| {
-                if let either::Left(l) = p {
-                    l.id() == self.leg_index
-                } else {
-                    false
-                }
-            })
+            .position(|p| if let either::Left(l) = p { l.id() == self.leg_index } else { false })
             .unwrap();
     }
 
@@ -738,13 +732,11 @@ impl PyDiagram {
             .propagators
             .iter()
             .enumerate()
-            .filter_map(|(i, prop)| {
-                if prop.momentum[loop_index] != 0 {
-                    Some(self.propagator(i))
-                } else {
-                    None
-                }
-            })
+            .filter_map(
+                |(i, prop)| {
+                    if prop.momentum[loop_index] != 0 { Some(self.propagator(i)) } else { None }
+                },
+            )
             .collect_vec();
     }
 
@@ -928,7 +920,7 @@ impl PyDiagramSelector {
 #[derive(Clone)]
 #[pyclass(skip_from_py_object)]
 #[pyo3(name = "DiagramContainer")]
-pub(crate) struct PyDiagramContainer(Arc<DiagramContainer<PyModel>>);
+pub(crate) struct PyDiagramContainer(pub(crate) Arc<DiagramContainer<PyModel>>);
 
 #[pymethods]
 impl PyDiagramContainer {
@@ -1027,8 +1019,6 @@ impl PyDiagramGenerator {
         model: PyModel,
         selector: Option<PyDiagramSelector>,
     ) -> Result<PyDiagramGenerator, PyModelError> {
-        let incoming = incoming.iter().map(String::as_ref).collect_vec();
-        let outgoing = outgoing.iter().map(String::as_ref).collect_vec();
         return if let Some(selector) = selector {
             Ok(Self(DiagramGenerator::new(
                 &incoming,

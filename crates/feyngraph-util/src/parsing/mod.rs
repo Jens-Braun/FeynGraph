@@ -4,7 +4,7 @@ use logos::{Lexer, Logos};
 
 pub mod diagnostic;
 
-pub use diagnostic::{DiagnosticSink, InvalidFloat, InvalidInt, Spanned, UnexpectedEOF};
+pub use diagnostic::{DiagnosticSink, InvalidFloat, InvalidInt, Spanned, UnexpectedEOF, UnexpectedInput};
 
 /// Wrapped Logos lexer which produces `Spanned<Token>` values and allows single-token peeking
 pub struct PSLexer<'source, Token: Logos<'source>> {
@@ -92,6 +92,63 @@ impl<'source, Token: Logos<'source> + Sep> PSLexer<'source, Token> {
                 _ => return false,
             },
             _ => return true,
+        }
+    }
+}
+
+pub trait Skip {
+    fn skip(&self) -> bool;
+}
+
+impl<'source, Token: Logos<'source> + Skip> PSLexer<'source, Token> {
+    pub fn peek_skip(&mut self) -> Option<&Spanned<Result<Token, Token::Error>>> {
+        if self.cache.is_none()
+            || self
+                .cache
+                .as_ref()
+                .is_some_and(|c| c.as_ref().is_some_and(|tok| tok.as_ref().is_ok_and(|tok| tok.skip())))
+        {
+            loop {
+                let tok = self.inner.next();
+                if let Some(Ok(ref tok)) = tok
+                    && tok.skip()
+                {
+                    continue;
+                }
+                self.cache = Some(tok.map(|tok| (tok, self.inner.span()).into()));
+                break;
+            }
+        }
+        self.cache.as_ref().unwrap().as_ref()
+    }
+
+    pub fn peek_report_skip(
+        &mut self,
+        expect: &'static str,
+        sink: &mut DiagnosticSink,
+    ) -> Option<&Spanned<Result<Token, Token::Error>>> {
+        let span = self.span();
+        match self.peek_skip() {
+            None => {
+                sink.push(UnexpectedEOF::expected(expect, span));
+                return None;
+            }
+            tok @ Some(_) => return tok,
+        }
+    }
+
+    pub fn peek_report_list_skip(
+        &mut self,
+        expect: &[impl Display],
+        sink: &mut DiagnosticSink,
+    ) -> Option<&Spanned<Result<Token, Token::Error>>> {
+        let span = self.span();
+        match self.peek_skip() {
+            None => {
+                sink.push(UnexpectedEOF::expected_list(expect, span));
+                return None;
+            }
+            tok @ Some(_) => return tok,
         }
     }
 }

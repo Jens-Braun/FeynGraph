@@ -6,6 +6,7 @@ use log::warn;
 ///
 /// This property is used for drawing propagators.
 #[derive(PartialEq, Debug, Hash, Clone, Eq, Copy)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum LineStyle {
     Dashed,
     Dotted,
@@ -50,6 +51,22 @@ impl Display for LineStyle {
             LineStyle::Swavy => write!(f, "swavy"),
             LineStyle::Double => write!(f, "double"),
             LineStyle::None => write!(f, "none"),
+        }
+    }
+}
+
+impl LineStyle {
+    pub fn from_spin_color(spin: i64, color: i64, self_anti: bool) -> Self {
+        match (spin, color) {
+            (0, _) => LineStyle::Dashed,
+            (1, _) if !self_anti => LineStyle::Straight,
+            (1, 1) => LineStyle::Swavy,
+            (1, _) => LineStyle::Scurly,
+            (2, 1) => LineStyle::Wavy,
+            (2, _) => LineStyle::Curly,
+            (4, _) => LineStyle::Double,
+            (-2, _) => LineStyle::Dotted,
+            _ => LineStyle::None,
         }
     }
 }

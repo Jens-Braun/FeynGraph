@@ -8,14 +8,16 @@ pub enum Direction {
     Outgoing,
 }
 
-pub trait AnalyticModel: ModelBase<Particle: AnalyticParticle<Self::Atom>, Vertex: AnalyticVertex<Self::Atom>> {
+pub trait AnalyticModel:
+    ModelBase<Particle: AnalyticParticle<Self::Atom>, Vertex: AnalyticVertex<Self::Atom, Self>>
+{
     type Atom: ExpressionAtom + AmplitudeAtom;
 }
 
 pub trait AnalyticParticle<A: ExpressionAtom> {
     fn propagator_numerator(
         &self,
-        global_ray_indices: [usize; 2],
+        global_ray_indices: [i64; 2],
         momentum: Expression<A>,
         internal_offset: &mut i64,
     ) -> Expression<A>;
@@ -23,8 +25,8 @@ pub trait AnalyticParticle<A: ExpressionAtom> {
     fn external_spinor(&self, leg_index: usize, direction: Direction, internal_offset: &mut i64) -> Expression<A>;
 }
 
-pub trait AnalyticVertex<A: ExpressionAtom> {
-    fn structure(&self, global_ray_indices: &[usize], internal_offset: &mut i64) -> Expression<A>;
+pub trait AnalyticVertex<A: ExpressionAtom, C: ?Sized> {
+    fn structure(&self, global_ray_indices: &[i64], internal_offset: &mut i64, context: &C) -> Expression<A>;
 }
 
 pub trait AmplitudeAtom: ExpressionAtom {

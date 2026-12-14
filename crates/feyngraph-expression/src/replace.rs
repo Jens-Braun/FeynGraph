@@ -92,3 +92,47 @@ impl<A: ExpressionAtom> Expression<A> {
         }
     }
 }
+
+pub trait ReplaceIndices: ExpressionAtom {
+    fn replace_indices(&mut self, queries: &[i64], targets: &[i64]);
+}
+
+impl<A: ReplaceIndices> Expression<A> {
+    pub fn replace_indices(&mut self, queries: &[i64], targets: &[i64]) {
+        match self {
+            Self::IConst(_) | Self::FConst(_) => (),
+            Self::Atom(a) => a.replace_indices(queries, targets),
+            Self::Inverse(expr) => expr.replace_indices(queries, targets),
+            Self::Power(x, e) => {
+                x.replace_indices(queries, targets);
+                e.replace_indices(queries, targets);
+            }
+            Self::Sum(exprs) | Self::Product(exprs) | Self::Function { exprs, .. } => {
+                exprs.iter_mut().for_each(|e| e.replace_indices(queries, targets));
+            }
+        }
+    }
+}
+
+pub trait ShiftNegative: ExpressionAtom {
+    fn shift_negative(&mut self, offset: i64) -> i64;
+}
+
+impl<A: ShiftNegative> Expression<A> {
+    pub fn shift_negative(&mut self, offset: i64) -> i64 {
+        let mut shift = 0;
+        match self {
+            Self::IConst(_) | Self::FConst(_) => (),
+            Self::Atom(a) => shift += a.shift_negative(offset),
+            Self::Inverse(expr) => shift += expr.shift_negative(offset),
+            Self::Power(x, e) => {
+                shift += x.shift_negative(offset);
+                shift += e.shift_negative(offset);
+            }
+            Self::Sum(exprs) | Self::Product(exprs) | Self::Function { exprs, .. } => {
+                shift += exprs.iter_mut().map(|e| e.shift_negative(offset)).sum::<i64>();
+            }
+        }
+        shift
+    }
+}

@@ -9,6 +9,9 @@ keywords.workspace = true
 license.workspace = true
 repository.workspace = true
 
+[features]
+serde = ["dep:serde"]
+
 [dependencies]
 ariadne = { workspace = true }
 util = { package = "feyngraph-util", path = "../feyngraph-util" }
@@ -16,6 +19,7 @@ expression = { package = "feyngraph-expression", path = "../feyngraph-expression
 itertools = { workspace = true }
 peg = { workspace = true }
 log = { workspace = true }
+serde = { workspace = true, optional = true }
 
 [dev-dependencies]
 test-log ={ workspace = true }
