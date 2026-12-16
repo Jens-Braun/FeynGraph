@@ -740,74 +740,74 @@ impl<M: ModelBase> DiagramGenerator<M> {
     }
 }
 
-// #[cfg(test)]
-// mod tests {
-//     use super::*;
-//     use crate::topology::filter::TopologySelector;
-//     use pretty_assertions::assert_eq;
-//     use std::path::PathBuf;
-//     use std::sync::Arc;
-//     use test_log::test;
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::topology::filter::TopologySelector;
+    use model::SimpleModel;
+    use pretty_assertions::assert_eq;
+    use std::sync::Arc;
+    use test_log::test;
 
-//     #[test]
-//     pub fn diagram_generator_qcd_g_prop_opi_3loop() {
-//         let model = Model::ufo(&PathBuf::from("../../tests/models/QCD_UFO")).unwrap();
-//         let mut selector = DiagramSelector::new();
-//         selector.select_opi_components(1);
-//         let particles_in = ["G"];
-//         let particle_out = ["G"];
-//         let generator = DiagramGenerator::new(&particles_in, &particle_out, 3, model, Some(selector)).unwrap();
-//         let diagrams = generator.generate();
-//         assert_eq!(diagrams.len(), 479);
-//     }
+    #[test]
+    pub fn diagram_generator_qcd_g_prop_opi_3loop() {
+        let model = Model::from_base(SimpleModel::qcd());
+        let mut selector = DiagramSelector::new();
+        selector.select_opi_components(1);
+        let particles_in = ["g"];
+        let particle_out = ["g"];
+        let generator = DiagramGenerator::new(&particles_in, &particle_out, 3, model, Some(selector)).unwrap();
+        let diagrams = generator.generate();
+        assert_eq!(diagrams.len(), 479);
+    }
 
-//     #[test]
-//     pub fn diagram_generator_qcd_g_prop_no_self_loops_3loop() {
-//         let model = Model::ufo(&PathBuf::from("../../tests/models/QCD_UFO")).unwrap();
-//         let mut topo_selector = TopologySelector::new();
-//         topo_selector.add_custom_function(Arc::new(|topo: &Topology| -> bool {
-//             !topo
-//                 .edges_iter()
-//                 .any(|edge| edge.connected_nodes[0] == edge.connected_nodes[1])
-//         }));
-//         let topo_generator = TopologyGenerator::new(2, 3, (&model).into(), Some(topo_selector));
-//         let topologies = topo_generator.generate();
-//         let selector = DiagramSelector::new();
-//         let particles_in = ["G"];
-//         let particle_out = ["G"];
-//         let generator = DiagramGenerator::new(&particles_in, &particle_out, 3, model, Some(selector)).unwrap();
-//         let diagrams = generator.assign_topologies(&topologies).unwrap();
-//         assert_eq!(diagrams.len(), 951);
-//     }
+    #[test]
+    pub fn diagram_generator_qcd_g_prop_no_self_loops_3loop() {
+        let model = Model::from_base(SimpleModel::qcd());
+        let mut topo_selector = TopologySelector::new();
+        topo_selector.add_custom_function(Arc::new(|topo: &Topology| -> bool {
+            !topo
+                .edges_iter()
+                .any(|edge| edge.connected_nodes[0] == edge.connected_nodes[1])
+        }));
+        let topo_generator = TopologyGenerator::new(2, 3, (&model).into(), Some(topo_selector));
+        let topologies = topo_generator.generate();
+        let selector = DiagramSelector::new();
+        let particles_in = ["g"];
+        let particle_out = ["g"];
+        let generator = DiagramGenerator::new(&particles_in, &particle_out, 3, model, Some(selector)).unwrap();
+        let diagrams = generator.assign_topologies(&topologies).unwrap();
+        assert_eq!(diagrams.len(), 951);
+    }
 
-//     #[test]
-//     pub fn diagram_generator_sign_test() {
-//         let model = Model::ufo(&PathBuf::from("../../tests/models/QCD_UFO")).unwrap();
-//         let particles_in = ["u", "u"];
-//         let particle_out = ["u", "u"];
-//         let generator = DiagramGenerator::new(&particles_in, &particle_out, 0, model, None).unwrap();
-//         let diags = generator.generate();
-//         assert_eq!(diags.len(), 2);
-//         assert_eq!(diags.view(0).sign(), -diags.view(1).sign());
-//     }
+    #[test]
+    pub fn diagram_generator_sign_test() {
+        let model = Model::from_base(SimpleModel::qcd());
+        let particles_in = ["u", "u"];
+        let particle_out = ["u", "u"];
+        let generator = DiagramGenerator::new(&particles_in, &particle_out, 0, model, None).unwrap();
+        let diags = generator.generate();
+        assert_eq!(diags.len(), 2);
+        assert_eq!(diags.view(0).sign(), -diags.view(1).sign());
+    }
 
-//     #[test]
-//     fn diagram_generator_sign_1l_test() {
-//         let model = Model::ufo(&PathBuf::from("../../tests/models/QCD_UFO")).unwrap();
-//         let mut topo_selector = TopologySelector::new();
-//         topo_selector.add_custom_function(Arc::new(|topo: &Topology| -> bool {
-//             !topo
-//                 .edges_iter()
-//                 .any(|edge| edge.connected_nodes[0] == edge.connected_nodes[1])
-//         }));
-//         let topo_generator = TopologyGenerator::new(4, 1, (&model).into(), Some(topo_selector));
-//         let topologies = topo_generator.generate();
-//         let selector = DiagramSelector::new();
-//         let particles_in = ["G", "G"];
-//         let particle_out = ["u", "u~"];
-//         let generator = DiagramGenerator::new(&particles_in, &particle_out, 1, model, Some(selector)).unwrap();
-//         let diagrams = generator.assign_topology(&topologies[33]).unwrap();
-//         println!("{}", &topologies[33]);
-//         assert_eq!(diagrams.len(), 4);
-//     }
-// }
+    #[test]
+    fn diagram_generator_sign_1l_test() {
+        let model = Model::from_base(SimpleModel::qcd());
+        let mut topo_selector = TopologySelector::new();
+        topo_selector.add_custom_function(Arc::new(|topo: &Topology| -> bool {
+            !topo
+                .edges_iter()
+                .any(|edge| edge.connected_nodes[0] == edge.connected_nodes[1])
+        }));
+        let topo_generator = TopologyGenerator::new(4, 1, (&model).into(), Some(topo_selector));
+        let topologies = topo_generator.generate();
+        let selector = DiagramSelector::new();
+        let particles_in = ["g", "g"];
+        let particle_out = ["u", "u~"];
+        let generator = DiagramGenerator::new(&particles_in, &particle_out, 1, model, Some(selector)).unwrap();
+        let diagrams = generator.assign_topology(&topologies[33]).unwrap();
+        println!("{}", &topologies[33]);
+        assert_eq!(diagrams.len(), 4);
+    }
+}

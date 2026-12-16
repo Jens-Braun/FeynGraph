@@ -37,15 +37,15 @@ impl QGRAFParticle {
         }
     }
 
-    pub fn into_anti(&self) -> Self {
+    pub fn into_anti(self) -> Self {
         Self {
-            name: self.anti_name.clone(),
-            anti_name: self.name.clone(),
+            name: self.anti_name,
+            anti_name: self.name,
             id: if self.self_anti { self.id } else { -self.id },
             fermi: self.fermi,
             self_anti: self.self_anti,
-            optional_keywords: self.optional_keywords.clone(),
-            constants: self.constants.clone(),
+            optional_keywords: self.optional_keywords,
+            constants: self.constants,
         }
     }
 }

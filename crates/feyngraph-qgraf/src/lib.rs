@@ -1,7 +1,7 @@
 use std::path::Path;
 
 use log::warn;
-use model::{ModelBase, ModelError, ParticleBase};
+use model::{ModelBase, ModelError};
 use util::{HashMap, IndexMap, parsing::diagnostic::DiagnosticContainer};
 
 pub use particle::QGRAFParticle;
@@ -67,81 +67,24 @@ impl QGRAFModel {
         optional_keywords: Vec<String>,
         constants: HashMap<String, ConstValue>,
     ) {
-        let id = self.particles.len();
+        let id = self.particles.values().map(|p| p.id.abs()).max().unwrap_or(0) + 1;
         let name = name.into();
         let anti_name = anti_name.into();
-        let p = QGRAFParticle::new(
-            name.clone(),
-            anti_name.clone(),
-            id as i64,
-            fermi,
-            optional_keywords,
-            constants,
-        );
-        let mut orphaned = None;
-        if p.self_anti {
-            match self.particles.insert(name.clone().into(), p) {
-                None => (),
-                Some(p_old) => {
-                    warn!("Particle `{}` already present in model, replacing.", &name);
-                    if !p_old.self_anti {
-                        let p_index = self.particles.get_index_of(&p_old.name).unwrap();
-                        orphaned = Some(vec![
-                            self.particle_index_by_name(self.particle(p_index).anti_name()).unwrap(),
-                        ]);
-                    }
-                }
-            }
-        } else {
-            match self.particles.insert(name.clone().into(), p.clone()) {
-                None => match self.particles.insert(anti_name.clone().into(), p.into_anti()) {
-                    None => (),
-                    Some(anti_old) => {
-                        warn!("Particle `{}` already present in model, replacing.", &anti_name);
-                        let anti_index = self.particles.get_index_of(&anti_old.name).unwrap();
-                        if !anti_old.self_anti {
-                            orphaned = Some(vec![
-                                self.particle_index_by_name(self.particle(anti_index).anti_name())
-                                    .unwrap(),
-                            ]);
-                        }
-                    }
-                },
-                Some(p_old) => {
-                    warn!("Particle `{}` already present in model, replacing.", &name);
-                    let p_index = self.particles.get_index_of(&p_old.name).unwrap();
-                    match self.particles.insert(anti_name.clone().into(), p.into_anti()) {
-                        None => {
-                            if !p_old.self_anti {
-                                orphaned = Some(vec![
-                                    self.particle_index_by_name(self.particle(p_index).anti_name()).unwrap(),
-                                ]);
-                            }
-                        }
-                        Some(anti_old) => {
-                            warn!("Particle `{}` already present in model, replacing.", &anti_name);
-                            let anti_index = self.particles.get_index_of(&anti_old.name).unwrap();
-                            let p_anti = self.particle_index_by_name(self.particle(p_index).anti_name()).unwrap();
-                            if p_anti != anti_index {
-                                orphaned = Some(vec![
-                                    p_anti,
-                                    self.particle_index_by_name(self.particle(anti_index).anti_name())
-                                        .unwrap(),
-                                ]);
-                            }
-                        }
-                    }
-                }
-            }
+        let p = QGRAFParticle::new(name.clone(), anti_name.clone(), id, fermi, optional_keywords, constants);
+        let anti = (!p.self_anti).then(|| p.clone().into_anti());
+        let mut replaced = Vec::new();
+        replaced.extend(self.particles.insert(name.clone(), p));
+        if let Some(anti) = anti {
+            replaced.extend(self.particles.insert(anti_name.clone(), anti));
         }
-        if let Some(mut orphans) = orphaned {
-            orphans.sort();
-            for orphan in orphans.iter().rev() {
-                warn!(
-                    "Particle `{}` orphaned due to replacement, removing.",
-                    self.particles[*orphan].name
-                );
-                self.particles.shift_remove_index(*orphan);
+        for old in replaced {
+            warn!("Particle `{}` already present in model, replacing.", old.name);
+            if !old.self_anti
+                && old.anti_name != name
+                && old.anti_name != anti_name
+                && self.particles.shift_remove(&old.anti_name).is_some()
+            {
+                warn!("Particle `{}` orphaned due to replacement, removing.", old.anti_name);
             }
         }
     }

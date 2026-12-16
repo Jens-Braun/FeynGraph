@@ -15,10 +15,10 @@ use std::sync::Arc;
 /// # Examples
 /// ```rust
 /// # use feyngraph_core::DiagramSelector;
-/// # use model::UFOModel;
+/// # use model::SimpleModel;
 /// // The `UFOModel` type annotation is inferred automatically when the selector is used and can therefore
 /// // be removed in almost all cases
-/// let mut s = DiagramSelector::<UFOModel>::new();
+/// let mut s = DiagramSelector::<SimpleModel>::new();
 /// s.select_on_shell();
 /// s.select_self_loops(0);
 /// s.select_coupling_power("NP", 1);
@@ -337,10 +337,7 @@ impl<M> std::fmt::Debug for DiagramSelector<M> {
             .field("on_shell", &self.on_shell)
             .field("coupling_powers", &self.coupling_powers)
             .field("propagator_counts", &self.propagator_counts)
-            .field(
-                "custom_functions",
-                &format!("{} custom functions", self.custom_functions.len()),
-            )
+            .field("custom_functions", &format!("{} custom functions", self.custom_functions.len()))
             .field(
                 "topology_functions",
                 &format!("{} custom topology functions", self.topology_functions.len()),

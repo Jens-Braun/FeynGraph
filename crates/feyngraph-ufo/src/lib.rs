@@ -11,7 +11,7 @@ mod parser;
 mod serde_util;
 
 use expression::Expression;
-use model::{LineStyle, ModelBase, ModelError, ParticleBase};
+use model::{LineStyle, ModelBase, ModelError};
 use util::{
     HashMap, IndexMap,
     parsing::diagnostic::{DiagnosticContainer, DiagnosticContext},
@@ -56,6 +56,7 @@ pub struct UFOModel {
     pub ct_vertices: IndexMap<String, CTVertex>,
 
     pub splittings: HashMap<String, HashMap<String, Vec<usize>>>,
+    supports_sign: bool,
 }
 
 impl UFOModel {
@@ -70,6 +71,7 @@ impl UFOModel {
             ct_parameters: HashMap::default(),
             ct_vertices: IndexMap::default(),
             splittings: HashMap::default(),
+            supports_sign: true,
         }
     }
 
@@ -116,70 +118,22 @@ impl UFOModel {
             goldstone,
             propagator: propagator.map(|p| p.into()),
             self_anti: self_anti,
-            fermi: spin % 2 == 0,
+            fermi: if spin >= 0 { spin % 2 == 0 } else { true },
         };
-        let mut orphaned = None;
-        if p.self_anti {
-            match self.particles.insert(name.clone().into(), p) {
-                None => (),
-                Some(p_old) => {
-                    warn!("Particle `{}` already present in model, replacing.", &name);
-                    if !p_old.self_anti {
-                        let p_index = self.particles.get_index_of(&p_old.name).unwrap();
-                        orphaned = Some(vec![self.particle_index_by_name(self.particle(p_index).anti_name()).unwrap()]);
-                    }
-                }
-            }
-        } else {
-            match self.particles.insert(name.clone().into(), p.clone()) {
-                None => match self.particles.insert(anti_name.clone().into(), p.into_anti()) {
-                    None => (),
-                    Some(anti_old) => {
-                        warn!("Particle `{}` already present in model, replacing.", &anti_name);
-                        let anti_index = self.particles.get_index_of(&anti_old.name).unwrap();
-                        if !anti_old.self_anti {
-                            orphaned = Some(vec![
-                                self.particle_index_by_name(self.particle(anti_index).anti_name())
-                                    .unwrap(),
-                            ]);
-                        }
-                    }
-                },
-                Some(p_old) => {
-                    warn!("Particle `{}` already present in model, replacing.", &name);
-                    let p_index = self.particles.get_index_of(&p_old.name).unwrap();
-                    match self.particles.insert(anti_name.clone().into(), p.into_anti()) {
-                        None => {
-                            if !p_old.self_anti {
-                                orphaned = Some(vec![
-                                    self.particle_index_by_name(self.particle(p_index).anti_name()).unwrap(),
-                                ]);
-                            }
-                        }
-                        Some(anti_old) => {
-                            warn!("Particle `{}` already present in model, replacing.", &anti_name);
-                            let anti_index = self.particles.get_index_of(&anti_old.name).unwrap();
-                            let p_anti = self.particle_index_by_name(self.particle(p_index).anti_name()).unwrap();
-                            if p_anti != anti_index {
-                                orphaned = Some(vec![
-                                    p_anti,
-                                    self.particle_index_by_name(self.particle(anti_index).anti_name())
-                                        .unwrap(),
-                                ]);
-                            }
-                        }
-                    }
-                }
-            }
+        let anti = (!p.self_anti).then(|| p.clone().into_anti());
+        let mut replaced = Vec::new();
+        replaced.extend(self.particles.insert(name.clone(), p));
+        if let Some(anti) = anti {
+            replaced.extend(self.particles.insert(anti_name.clone(), anti));
         }
-        if let Some(mut orphans) = orphaned {
-            orphans.sort();
-            for orphan in orphans.iter().rev() {
-                warn!(
-                    "Particle `{}` orphaned due to replacement, removing.",
-                    self.particles[*orphan].name
-                );
-                self.particles.shift_remove_index(*orphan);
+        for old in replaced {
+            warn!("Particle `{}` already present in model, replacing.", old.name);
+            if !old.self_anti
+                && old.anti_name != name
+                && old.anti_name != anti_name
+                && self.particles.shift_remove(&old.anti_name).is_some()
+            {
+                warn!("Particle `{}` orphaned due to replacement, removing.", old.anti_name);
             }
         }
     }
@@ -231,8 +185,29 @@ impl UFOModel {
                     }
                 })
                 .collect();
-            let spin_map = if let Some(l) = reduced_lorentz.first() {
-                self.lorentz.get(l).unwrap().spin_map.clone()
+            let spin_map = if let Some(l) = reduced_lorentz.first()
+                && let Some(lor) = self.lorentz.get(l)
+            {
+                match lor.spins.iter().filter(|s| **s == -1).count() {
+                    0 => lor.spin_map.clone(),
+                    2 => {
+                        let mut pos = lor.spins.iter().positions(|s| *s == -1);
+                        let i = pos.next().unwrap();
+                        let j = pos.next().unwrap();
+                        let mut map = vec![-1; lor.spins.len()];
+                        map[i] = j as i64;
+                        map[j] = i as i64;
+                        map
+                    }
+                    _ => {
+                        self.supports_sign = false;
+                        warn!(
+                            "Vertex `{}` has more than two ghosts attached, which is currently unsupported by FeynGraph. All diagram signs will be zero.",
+                            &name
+                        );
+                        Vec::new()
+                    }
+                }
             } else {
                 Vec::new()
             };
@@ -648,7 +623,7 @@ impl ModelBase for UFOModel {
     }
 
     fn supports_sign(&self) -> bool {
-        true
+        self.supports_sign
     }
 }
 

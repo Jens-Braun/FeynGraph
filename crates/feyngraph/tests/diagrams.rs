@@ -3,13 +3,15 @@ use feyngraph::{
     diagram::{DiagramGenerator, DiagramSelector},
     model::{
         Model, ModelBase, ParticleBase,
-        ufo::{ParseMethod, Particle as UFOParticle, UFOModel},
+        simple::SimpleModel,
+        ufo::{ParseMethod, UFOModel},
     },
     topology::{TopologyGenerator, TopologyModel},
 };
+use feyngraph_model::LineStyle;
 use itertools::Itertools;
 use paste::paste;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::sync::Arc;
 use tempfile::NamedTempFile;
 mod common;
@@ -186,27 +188,21 @@ fn diags_SMEFT_epem_epem_loops_2() {
 
 #[test]
 fn diags_SM_uu_uug_loops_1() {
-    let mut path = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-    path.push("../../tests/models/Standard_Model_UFO");
-    let model = Model::from_base(UFOModel::read(&path, ParseMethod::default()).unwrap().unwrap());
+    let model = Model::sm();
     let diag_gen = DiagramGenerator::new(&["u"; 2], &["u", "u", "g"], 1, model, None).unwrap();
     diag_gen.generate();
 }
 
 #[test]
 fn diags_SM_g_g_loops_0() {
-    let mut path = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-    path.push("../../tests/models/Standard_Model_UFO");
-    let model = Model::from_base(UFOModel::read(&path, ParseMethod::default()).unwrap().unwrap());
+    let model = Model::sm();
     let diag_gen = DiagramGenerator::new(&["g"], &["g"], 0, model, None).unwrap();
     assert_eq!(diag_gen.generate().len(), 1);
 }
 
 #[test]
 fn diags_QCD_gauge_vacuum_diagrams_loops_4() {
-    let mut path = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-    path.push("../../tests/models/Standard_Model_UFO");
-    let model = Model::from_base(UFOModel::read(&path, ParseMethod::default()).unwrap().unwrap());
+    let model = Model::sm();
     let mut s = DiagramSelector::new();
     s.select_coupling_power("QED", 0);
     s.add_topology_function(Arc::new(|topo| -> bool {
@@ -216,7 +212,7 @@ fn diags_QCD_gauge_vacuum_diagrams_loops_4() {
     }));
     s.add_custom_function(Arc::new(|d| {
         !d.propagators().any(|p| {
-            let p: &UFOParticle = p.particle();
+            let p: &feyngraph::model::simple::Particle = p.particle();
             p.id().abs() <= 6
         })
     }));
@@ -228,9 +224,7 @@ fn diags_QCD_gauge_vacuum_diagrams_loops_4() {
 
 #[test]
 fn diags_SM_bg_hb_loops_1_sign() {
-    let mut path = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-    path.push("../../tests/models/Standard_Model_UFO");
-    let model = Model::from_base(UFOModel::read(&path, ParseMethod::default()).unwrap().unwrap());
+    let model = Model::sm();
     let mut s = DiagramSelector::new();
     s.select_on_shell();
     s.select_self_loops(0);
@@ -250,22 +244,22 @@ fn diags_SM_bg_hb_loops_1_sign() {
     }
 }
 
-// #[test]
-// fn diags_QCD_g_gg_loops_1_sign() {
-//     let mut m = UFOModel::empty();
-//     m.push_particle(21, "g", "g", 3, 8, "ZERO", "ZERO", "g", "g", 0., true, false, None);
-//     m.push_particle(2, "u", "u~", 2, 3, "ZERO", "ZERO", "u", "u~", 2. / 3., true, false, None);
-//     m.push_vertex(
-//         "uug",
-//         vec!["u", "u~", "g"],
-//         vec![1, 0, 0],
-//         FxHashMap::from_iter([("QCD", 1usize)].into_iter()),
-//     )
-//     .unwrap();
-//     let diag_gen = DiagramGenerator::new(&["g"], &["g", "g"], 1, Model::from_base(m), None).unwrap();
-//     let diags = diag_gen.generate();
-//     assert_eq!(diags.len(), 2);
-//     for d in diags.views() {
-//         assert_eq!(d.sign(), -1);
-//     }
-// }
+#[test]
+fn diags_QCD_g_gg_loops_1_sign() {
+    let mut m = SimpleModel::empty();
+    m.push_particle("g", "g", false, LineStyle::Curly);
+    m.push_particle("u", "u~", true, LineStyle::Straight);
+    m.push_vertex(
+        "uug",
+        vec!["u".to_owned(), "u~".to_owned(), "g".to_owned()],
+        rustc_hash::FxHashMap::from_iter([("QCD".to_owned(), 1usize)].into_iter()),
+        &[1, 0, 0],
+    )
+    .unwrap();
+    let diag_gen = DiagramGenerator::new(&["g"], &["g", "g"], 1, Model::from_base(m), None).unwrap();
+    let diags = diag_gen.generate();
+    assert_eq!(diags.len(), 2);
+    for d in diags.views() {
+        assert_eq!(d.sign(), -1);
+    }
+}

@@ -2,10 +2,42 @@ pub mod parsing;
 pub mod unicode;
 
 use indexmap::IndexMap as OriginalIndexMap;
-use rustc_hash::{FxBuildHasher, FxHashMap};
+#[doc(hidden)]
+pub use rustc_hash::FxBuildHasher;
+use rustc_hash::FxHashMap;
 
 pub type IndexMap<K, V> = OriginalIndexMap<K, V, FxBuildHasher>;
 pub type HashMap<K, V> = FxHashMap<K, V>;
+
+#[macro_export]
+macro_rules! indexmap {
+    () => { $crate::IndexMap::default() };
+    ($($key:expr => $value:expr),+ $(,)?) => {{
+        let mut map = $crate::IndexMap::with_capacity_and_hasher(
+            const { <[()]>::len(&[$({ stringify!($key); }),*]) },
+            $crate::FxBuildHasher
+        );
+        $(
+            map.insert($key, $value);
+        )+
+        map
+    }};
+}
+
+#[macro_export]
+macro_rules! map {
+    () => { $crate::HashMap::default() };
+    ($($key:expr => $value:expr),+ $(,)?) => {{
+        let mut map = $crate::HashMap::with_capacity_and_hasher(
+            const { <[()]>::len(&[$({ stringify!($key); }),*]) },
+            $crate::FxBuildHasher
+        );
+        $(
+            map.insert($key, $value);
+        )+
+        map
+    }};
+}
 
 /// Contract all internal (negative) indices in a list of connected indices and build a connection map.
 /// The `i`-th entry of the connection map contains the index `j` to which index `i` is connected. For indices

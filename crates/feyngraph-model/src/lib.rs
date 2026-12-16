@@ -3,18 +3,17 @@ use std::{
     error::Error,
     fmt::{Debug, Display},
     ops::Deref,
-    path::Path,
 };
 
 use util::{HashMap, IndexMap};
 
 pub mod analytic;
 mod particle;
-// mod ufo;
+mod simple;
 mod vertex;
 
 pub use particle::{LineStyle, ParticleBase, ParticleColor, ParticleDraw};
-// pub use ufo::{UFOModel, UFOParticle, UFOVertex};
+pub use simple::{SimpleModel, SimpleParticle, SimpleVertex};
 pub use vertex::VertexBase;
 
 #[derive(Debug)]
@@ -139,15 +138,15 @@ pub struct Model<M> {
     anti_map: Vec<usize>,
 }
 
-// impl Model<UFOModel> {
-//     pub fn ufo(path: &Path) -> Result<Self, ModelError> {
-//         Ok(Self::from_base(UFOModel::parse(path)?))
-//     }
+impl Model<SimpleModel> {
+    pub fn qcd() -> Self {
+        Self::from_base(SimpleModel::qcd())
+    }
 
-//     pub fn sm() -> Self {
-//         Self::from_base(UFOModel::sm())
-//     }
-// }
+    pub fn sm() -> Self {
+        Self::from_base(SimpleModel::sm())
+    }
+}
 
 impl<M: ModelBase> Model<M> {
     pub fn from_base(base: M) -> Self {

@@ -28,6 +28,10 @@ pub mod model {
         LineStyle, Model, ModelBase, ModelError, ParticleBase, ParticleColor, ParticleDraw, VertexBase,
     };
 
+    pub mod simple {
+        pub use feyngraph_model::{SimpleModel, SimpleParticle as Particle, SimpleVertex as Vertex};
+    }
+
     #[cfg(feature = "ufo")]
     pub mod ufo {
         pub use feyngraph_ufo::{ParseMethod, UFOModel, components::*};
