@@ -1,7 +1,24 @@
 use itertools::Itertools;
-use std::f64;
+use std::{
+    f64,
+    ops::{Bound, RangeBounds},
+};
 
 use super::{components::Segment, math::Vec2D, style::Theme};
+
+pub(crate) fn range_indices(range: impl RangeBounds<usize>, len: usize) -> Vec<usize> {
+    let start = match range.start_bound() {
+        Bound::Included(n) => *n,
+        Bound::Excluded(n) => *n + 1,
+        Bound::Unbounded => 0,
+    };
+    let end = match range.end_bound() {
+        Bound::Included(n) => *n + 1,
+        Bound::Excluded(n) => *n,
+        Bound::Unbounded => len,
+    };
+    (start..end).collect()
+}
 
 pub(crate) fn multi_path(x1: Vec2D, x2: Vec2D, n: usize) -> Vec<Segment> {
     let mut paths = Vec::with_capacity(n);

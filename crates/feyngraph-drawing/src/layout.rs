@@ -224,7 +224,7 @@ impl<M: ModelBase> Layout for DiagramLayout<'_, M> {
         let d = self.distances.as_ref().unwrap();
         let class_distances = d
             .iter()
-            .map(|row| *row.iter().take(self.diag.n_in()).min().unwrap_or(&0))
+            .map(|row| *row.iter().take(self.diag.n_in().max(1)).min().unwrap_or(&0))
             .collect_vec();
         let mut class_members = vec![Vec::new(); *class_distances.iter().max().unwrap() + 1];
         for (i, d) in class_distances.iter().enumerate() {
@@ -349,6 +349,10 @@ pub(crate) trait Layout {
                 break;
             }
             prev_stress = current_stress;
+        }
+
+        if self.n_in() == 0 || self.n_out() == 0 {
+            return NodeLayout { node_positions: X };
         }
 
         // Move origin to average position of incoming nodes $\vec{r}_\mathrm{in}$ and align connection vector of

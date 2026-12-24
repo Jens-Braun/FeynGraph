@@ -1,7 +1,7 @@
 use either::Either;
 use itertools::Itertools;
 use layout::Layout;
-use std::ops::{Bound, RangeBounds};
+use std::ops::RangeBounds;
 use std::path::Path;
 
 use canvas::{Canvas, CanvasGrid};
@@ -188,7 +188,7 @@ impl DrawGrid for TopologyContainer {
         let n_topos = topologies.len();
         let n_cols = if let Some(n_cols) = n_cols {
             n_cols
-        } else if n_topos < 4 {
+        } else if n_topos < 4 && n_topos > 0 {
             n_topos
         } else {
             4
@@ -205,37 +205,7 @@ impl DrawGrid for TopologyContainer {
     /// Draw the topologies with indices in `range` in SVG format on a single canvas. If specified, the
     /// grid will have `n_cols` topologies per row, otherwise four.
     fn draw_range<B: Backend>(&self, range: impl RangeBounds<usize>, n_cols: Option<usize>) -> B::Output {
-        let min = match range.start_bound() {
-            Bound::Included(n) => *n,
-            Bound::Excluded(n) if *n > 0 => *n - 1,
-            _ => 0,
-        };
-        let max = match range.end_bound() {
-            Bound::Included(n) => *n,
-            Bound::Excluded(n) => {
-                if *n > 0 {
-                    *n - 1
-                } else {
-                    0
-                }
-            }
-            Bound::Unbounded => self.len(),
-        };
-        let n_topos = max - min;
-        let n_cols = if let Some(n_cols) = n_cols {
-            n_cols
-        } else if n_topos < 4 {
-            n_topos
-        } else {
-            4
-        };
-        let n_rows = n_topos.div_ceil(n_cols);
-        let mut grid = CanvasGrid::<B>::new(n_cols, n_rows);
-        for (i, topo_id) in (min..=max).enumerate() {
-            grid.draw_title(i % n_cols, i / n_cols, &format!("T{}", topo_id));
-            self[topo_id].draw(grid.canvas(i % n_cols, i / n_cols));
-        }
-        return grid.finish();
+        self.draw::<B>(&util::range_indices(range, self.len()), n_cols)
     }
 }
 
@@ -252,7 +222,7 @@ where
             let x1 = &layout[0];
             let x2 = &layout[1];
             canvas.push_label(format!("{}({})", B::particle_name(l.particle()), 0), *x1, Anchor::Right, true);
-            canvas.push_label(format!("{}({})", B::particle_name(l.particle()), 1), *x1, Anchor::Right, true);
+            canvas.push_label(format!("{}({})", B::particle_name(l.particle()), 1), *x2, Anchor::Left, true);
             if l.particle().is_anti() {
                 canvas.push_path(
                     *x2,
@@ -430,37 +400,6 @@ where
     /// Draw the diagrams with indices in `range` in the given format on a single canvas. If specified, the
     /// grid will have `n_cols` diagrams per row, otherwise four.
     fn draw_range<B: Backend>(&self, range: impl RangeBounds<usize>, n_cols: Option<usize>) -> B::Output {
-        let min = match range.start_bound() {
-            Bound::Included(n) => *n,
-            Bound::Excluded(n) if *n > 0 => *n - 1,
-            _ => 0,
-        };
-        let max = match range.end_bound() {
-            Bound::Included(n) => *n,
-            Bound::Excluded(n) => {
-                if *n > 0 {
-                    *n - 1
-                } else {
-                    0
-                }
-            }
-            Bound::Unbounded => self.len() - 1,
-        };
-        let n_diags = max - min;
-        let n_cols = if let Some(n_cols) = n_cols {
-            n_cols
-        } else if n_diags < 4 && n_diags > 0 {
-            n_diags
-        } else {
-            4
-        };
-        let n_rows = n_diags.div_ceil(n_cols);
-        let mut grid = CanvasGrid::<B>::new(n_cols, n_rows);
-        for (i, diag_id) in (min..=max).enumerate() {
-            grid.draw_title(i % n_cols, i / n_cols, &format!("D{}", diag_id));
-            DiagramView::new(&self.model(), &self[diag_id], &self.momentum_labels())
-                .draw(grid.canvas(i % n_cols, i / n_cols));
-        }
-        return grid.finish();
+        self.draw::<B>(&util::range_indices(range, self.len()), n_cols)
     }
 }
