@@ -110,7 +110,7 @@ impl Default for Theme {
     }
 }
 
-#[derive(Default, Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Stroke {
     #[default]
     Solid,
@@ -118,7 +118,7 @@ pub enum Stroke {
     Dotted,
 }
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub struct PathStyle {
     pub stroke: Stroke,
     pub width: f64,
@@ -127,6 +127,8 @@ pub struct PathStyle {
     pub close: bool,
     pub decoration: Option<Decoration>,
     pub n_segments: usize,
+    pub pattern_count: Option<usize>,
+    pub amplitude: Option<f64>,
 }
 
 impl PathStyle {
@@ -158,6 +160,14 @@ impl PathStyle {
         self.n_segments = n_segments;
         self
     }
+    pub fn pattern_count(mut self, pattern_count: usize) -> Self {
+        self.pattern_count = Some(pattern_count);
+        self
+    }
+    pub fn amplitude(mut self, amplitude: f64) -> Self {
+        self.amplitude = Some(amplitude);
+        self
+    }
 }
 
 impl Default for PathStyle {
@@ -170,11 +180,13 @@ impl Default for PathStyle {
             fill: Default::default(),
             close: Default::default(),
             decoration: Default::default(),
+            pattern_count: Default::default(),
+            amplitude: Default::default(),
         }
     }
 }
 
-#[derive(Default, Clone)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Anchor {
     Left,
     #[default]
@@ -182,7 +194,7 @@ pub enum Anchor {
     Right,
 }
 
-#[derive(Debug, Clone, Copy, Default)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct Color {
     pub r: u8,
     pub g: u8,
@@ -217,12 +229,10 @@ impl Color {
     pub const BLUE: Self = Self::from_rgb(0, 0, 255);
     pub const LIGHT_BLUE: Self = Self::from_rgb(0xAD, 0xD8, 0xE6);
 
-    pub const fn from_rgb(r: u8, g: u8, b: u8) -> Self {
-        return Self { r, g, b };
-    }
+    pub const fn from_rgb(r: u8, g: u8, b: u8) -> Self { return Self { r, g, b }; }
 }
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Decoration {
     pub pos: f64,
     pub rotate: f64,
@@ -231,7 +241,7 @@ pub struct Decoration {
     pub kind: DecorationKind,
 }
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DecorationKind {
     Cross,
     Triangle,

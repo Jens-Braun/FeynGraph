@@ -1,19 +1,16 @@
-use model::{ParticleBase, ParticleDraw};
+use std::{f64, fmt::Write};
 
-use super::super::style::{Color, DecorationKind};
-use super::{Anchor, Backend, Decoration, Label, PathStyle, Segment, Stroke, Vec2D};
-
-use std::f64;
-use std::fmt::Write;
+use super::{
+    super::style::{Color, DecorationKind},
+    Anchor, Backend, Decoration, Label, LabelText, PathStyle, Segment, Stroke, Theme, Vec2D,
+};
 
 pub struct TikzBackend {
     buf: String,
 }
 
 impl TikzBackend {
-    fn fmt_color(color: &Color) -> String {
-        format!("{{rgb,255:red,{};green,{};blue,{}}}", color.r, color.g, color.b)
-    }
+    fn fmt_color(color: &Color) -> String { format!("{{rgb,255:red,{};green,{};blue,{}}}", color.r, color.g, color.b) }
 
     fn style(&mut self, style: &PathStyle) {
         write!(
@@ -40,11 +37,9 @@ impl Backend for TikzBackend {
     const BASE_SIZE_Y: f64 = 10.;
     type Output = String;
 
-    fn particle_name<P: ParticleBase + ParticleDraw>(p: &P) -> &str {
-        p.display_name()
-    }
+    fn label_text(text: &LabelText) -> &str { &text.display_name }
 
-    fn init(_size_x: f64, _size_y: f64) -> Self {
+    fn init(_size_x: f64, _size_y: f64, _theme: &Theme) -> Self {
         let mut buf = String::new();
         buf.push_str("\\begin{tikzpicture}\n");
         Self { buf }
@@ -55,12 +50,12 @@ impl Backend for TikzBackend {
         self.buf
     }
 
-    fn draw_label(&mut self, label: Label) {
+    fn draw_label(&mut self, pos: Vec2D, label: &Label) {
         writeln!(
             self.buf,
             r#"    \draw ({:.4},{:.4}) node[anchor={},rotate={}] {{{}}};"#,
-            label.pos[0],
-            -label.pos[1],
+            pos[0],
+            -pos[1],
             match label.anchor {
                 Anchor::Left => "west",
                 Anchor::Center => "center",
@@ -68,9 +63,9 @@ impl Backend for TikzBackend {
             },
             label.rotate,
             if label.math {
-                format!("${}$", label.text)
+                format!("${}$", Self::label_text(&label.text))
             } else {
-                label.text
+                Self::label_text(&label.text).to_owned()
             }
         )
         .unwrap();
@@ -104,12 +99,9 @@ impl Backend for TikzBackend {
             self.buf.push_str("-- cycle");
         }
         self.buf.push_str(";\n");
-        if let Some(decoration) = style.decoration {
-            self.draw_decoration(segment.eval(&start, decoration.pos), decoration);
-        }
     }
 
-    fn draw_path(&mut self, start: Vec2D, curve: &Segment, segments: impl Iterator<Item = Segment>, style: PathStyle) {
+    fn draw_path(&mut self, start: Vec2D, segments: impl Iterator<Item = Segment>, style: PathStyle) {
         self.buf.push_str(r"    \draw[");
         self.style(&style);
         self.buf.push_str("]");
@@ -135,9 +127,6 @@ impl Backend for TikzBackend {
             self.buf.push_str("-- cycle");
         }
         self.buf.push_str(";\n");
-        if let Some(decoration) = style.decoration {
-            self.draw_decoration(curve.eval(&start, decoration.pos), decoration);
-        }
     }
 
     fn draw_decoration(&mut self, pos: Vec2D, decoration: Decoration) {

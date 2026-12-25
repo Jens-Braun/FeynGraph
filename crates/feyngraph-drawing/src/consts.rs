@@ -1,5 +1,6 @@
-use super::math::Vec2D;
 use std::f64::consts::PI;
+
+use super::math::Vec2D;
 
 // pub(crate) const N_SUPPORT: usize = 16;
 // pub(crate) const SCAN_MULTIPLIER: usize = 10;
@@ -13,6 +14,8 @@ use std::f64::consts::PI;
 // pub(crate) const SELF_LOOP_SIZE: f64 = 0.3;
 
 pub(crate) const ARCLEN_RESOLUTION: usize = 100;
+pub(crate) const MIN_NODE_DISTANCE: f64 = 0.05;
+pub(crate) const LABEL_ANCHOR: f64 = 0.5;
 
 /// Support and control points for a cubic Bezier approximation of the parametric curve
 /// $$\begin{pmatrix} \left(2 + \frac{3}{4} t - 2 \cos t\right) / \left(2 + \frac{9 \pi}{4}\right) \\ -\frac{2}{2} \sin t\end{pmatrix}$$

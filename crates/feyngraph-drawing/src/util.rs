@@ -1,10 +1,11 @@
-use itertools::Itertools;
 use std::{
     f64,
     ops::{Bound, RangeBounds},
 };
 
-use super::{components::Segment, math::Vec2D, style::Theme};
+use itertools::Itertools;
+
+use super::{components::Segment, math::Vec2D};
 
 pub(crate) fn range_indices(range: impl RangeBounds<usize>, len: usize) -> Vec<usize> {
     let start = match range.start_bound() {
@@ -35,7 +36,7 @@ pub(crate) fn multi_path(x1: Vec2D, x2: Vec2D, n: usize) -> Vec<Segment> {
     return paths;
 }
 
-pub(crate) fn self_paths(x: Vec2D, neighbors: &[Vec2D], scale: f64, n: usize) -> Vec<Segment> {
+pub(crate) fn self_paths(x: Vec2D, neighbors: &[Vec2D], size: f64, n: usize) -> Vec<Segment> {
     let angles = neighbors
         .iter()
         .map(|v| (*v - x).arg())
@@ -54,7 +55,7 @@ pub(crate) fn self_paths(x: Vec2D, neighbors: &[Vec2D], scale: f64, n: usize) ->
         }
     }
     let mut segments = Vec::with_capacity(n);
-    let v = Vec2D::from_polar(scale * Theme::get_global().self_loop_size, angle);
+    let v = Vec2D::from_polar(size, angle);
     let v1 = v + v.perp();
     let v2 = v - v.perp();
     for i in 1..=n {

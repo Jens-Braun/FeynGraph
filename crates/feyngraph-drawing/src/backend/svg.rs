@@ -1,19 +1,16 @@
-use model::{ParticleBase, ParticleDraw};
+use std::{f64, fmt::Write};
 
-use super::super::style::{Color, DecorationKind};
-use super::{Anchor, Backend, Decoration, Label, PathStyle, Segment, Stroke, Theme, Vec2D};
-
-use std::f64;
-use std::fmt::Write;
+use super::{
+    super::style::{Color, DecorationKind},
+    Anchor, Backend, Decoration, Label, LabelText, PathStyle, Segment, Stroke, Theme, Vec2D,
+};
 
 pub struct SVGBackend {
     buf: String,
 }
 
 impl SVGBackend {
-    fn fmt_color(color: &Color) -> String {
-        format!(r##"#{:02x}{:02x}{:02x}"##, color.r, color.g, color.b)
-    }
+    fn fmt_color(color: &Color) -> String { format!(r##"#{:02x}{:02x}{:02x}"##, color.r, color.g, color.b) }
 
     fn style(&mut self, style: &PathStyle) {
         if style.close {
@@ -53,11 +50,9 @@ impl Backend for SVGBackend {
 
     type Output = String;
 
-    fn particle_name<P: ParticleBase + ParticleDraw>(p: &P) -> &str {
-        p.name()
-    }
+    fn label_text(text: &LabelText) -> &str { &text.name }
 
-    fn init(size_x: f64, size_y: f64) -> Self {
+    fn init(size_x: f64, size_y: f64, theme: &Theme) -> Self {
         let mut buf = String::new();
         writeln!(
             buf,
@@ -69,7 +64,7 @@ impl Backend for SVGBackend {
             size_y,
             size_x,
             size_y,
-            Theme::get_global().font_size * Self::BASE_SIZE,
+            theme.font_size * Self::BASE_SIZE,
         )
         .unwrap();
         Self { buf }
@@ -80,8 +75,8 @@ impl Backend for SVGBackend {
         self.buf
     }
 
-    fn draw_label(&mut self, label: Label) {
-        write!(self.buf, r#"<text x="{:.4}" y="{:.4}""#, label.pos[0], label.pos[1],).unwrap();
+    fn draw_label(&mut self, pos: Vec2D, label: &Label) {
+        write!(self.buf, r#"<text x="{:.4}" y="{:.4}""#, pos[0], pos[1],).unwrap();
         if label.rotate != 0. {
             write!(self.buf, r#" rotate="{:.4}""#, label.rotate).unwrap();
         }
@@ -97,7 +92,7 @@ impl Backend for SVGBackend {
             )
             .unwrap();
         }
-        writeln!(self.buf, ">{}</text>", label.text).unwrap();
+        writeln!(self.buf, ">{}</text>", Self::label_text(&label.text)).unwrap();
     }
 
     fn draw_segment(&mut self, start: Vec2D, segment: &Segment, style: PathStyle) {
@@ -129,12 +124,9 @@ impl Backend for SVGBackend {
         }
         self.style(&style);
         self.buf.push_str("/>\n");
-        if let Some(decoration) = style.decoration {
-            self.draw_decoration(segment.eval(&start, decoration.pos), decoration);
-        }
     }
 
-    fn draw_path(&mut self, start: Vec2D, curve: &Segment, segments: impl Iterator<Item = Segment>, style: PathStyle) {
+    fn draw_path(&mut self, start: Vec2D, segments: impl Iterator<Item = Segment>, style: PathStyle) {
         write!(self.buf, r#"<path d="M {:.4} {:.4}"#, start[0], start[1]).unwrap();
         for segment in segments {
             match segment {
@@ -156,9 +148,6 @@ impl Backend for SVGBackend {
         }
         self.style(&style);
         self.buf.push_str("/>\n");
-        if let Some(decoration) = style.decoration {
-            self.draw_decoration(curve.eval(&start, decoration.pos), decoration);
-        }
     }
 
     fn draw_decoration(&mut self, pos: Vec2D, decoration: Decoration) {

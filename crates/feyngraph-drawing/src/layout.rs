@@ -1,13 +1,13 @@
 #![allow(non_snake_case)]
 
-use itertools::Itertools;
-use model::ModelBase;
 use std::ops::Deref;
 
 use feyngraph_core::{
     diagram::{Diagram, view::DiagramView},
     topology::Topology,
 };
+use itertools::Itertools;
+use model::ModelBase;
 
 use super::math::{Matrix, Vec2D, Vector};
 
@@ -103,19 +103,13 @@ impl Layout for TopologyLayout<'_> {
         return vecs;
     }
 
-    fn n_in(&self) -> usize {
-        return self.topo.n_external() / 2;
-    }
+    fn n_in(&self) -> usize { return self.topo.n_external() / 2; }
 
-    fn n_out(&self) -> usize {
-        return self.topo.n_external() - self.n_in();
-    }
+    fn n_out(&self) -> usize { return self.topo.n_external() - self.n_in(); }
 }
 
 impl<'a> From<&'a Topology> for TopologyLayout<'a> {
-    fn from(topo: &'a Topology) -> Self {
-        Self { topo, distances: None }
-    }
+    fn from(topo: &'a Topology) -> Self { Self { topo, distances: None } }
 }
 
 pub(crate) struct DiagramLayout<'a, M> {
@@ -244,13 +238,9 @@ impl<M: ModelBase> Layout for DiagramLayout<'_, M> {
         return vecs;
     }
 
-    fn n_in(&self) -> usize {
-        return self.diag.n_in();
-    }
+    fn n_in(&self) -> usize { return self.diag.n_in(); }
 
-    fn n_out(&self) -> usize {
-        return self.diag.n_out();
-    }
+    fn n_out(&self) -> usize { return self.diag.n_out(); }
 }
 
 impl<'a, M: ModelBase> From<&'a DiagramView<'a, M>> for DiagramLayout<'a, M> {
@@ -391,9 +381,7 @@ impl NodeLayout {
 
 impl Deref for NodeLayout {
     type Target = Vec<Vec2D>;
-    fn deref(&self) -> &Self::Target {
-        return &self.node_positions;
-    }
+    fn deref(&self) -> &Self::Target { return &self.node_positions; }
 }
 
 /// Stress function according to equation (2),
@@ -514,8 +502,6 @@ fn linear_solve(A: &Matrix, b: &Vector, x0: Option<Vector>, eps: Option<f64>) ->
 mod tests {
     use std::marker::PhantomData;
 
-    use super::*;
-    use crate::math::{Matrix, Vec2D};
     use approx::assert_relative_eq;
     use feyngraph_core::{
         diagram::{Leg, Propagator, Vertex},
@@ -524,6 +510,9 @@ mod tests {
     use model::TopologyModel;
     use pretty_assertions::assert_eq;
     use ufo::UFOModel;
+
+    use super::*;
+    use crate::math::{Matrix, Vec2D};
 
     #[test]
     fn linear_solve_test() {

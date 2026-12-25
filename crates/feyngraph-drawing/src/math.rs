@@ -1,9 +1,10 @@
-use itertools::Itertools;
 use std::{
     f64,
     iter::Sum,
     ops::{Add, Deref, Div, Index, IndexMut, Mul, Neg, Sub},
 };
+
+use itertools::Itertools;
 
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct Matrix {
@@ -35,9 +36,7 @@ impl Matrix {
 impl Deref for Matrix {
     type Target = Vec<Vec<f64>>;
 
-    fn deref(&self) -> &Self::Target {
-        return &self.data;
-    }
+    fn deref(&self) -> &Self::Target { return &self.data; }
 }
 
 #[derive(Clone)]
@@ -46,17 +45,13 @@ pub(crate) struct Vector {
 }
 
 impl Vector {
-    pub(crate) fn sq_norm(&self) -> f64 {
-        return self.inner.iter().map(|x| x * x).sum();
-    }
+    pub(crate) fn sq_norm(&self) -> f64 { return self.inner.iter().map(|x| x * x).sum(); }
 }
 
 impl Deref for Vector {
     type Target = Vec<f64>;
 
-    fn deref(&self) -> &Self::Target {
-        return &self.inner;
-    }
+    fn deref(&self) -> &Self::Target { return &self.inner; }
 }
 
 impl Add for Vector {
@@ -175,51 +170,40 @@ impl Mul<&Vector> for &Matrix {
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub struct Vec2D {
     pub x: f64,
     pub y: f64,
 }
 
 impl From<[f64; 2]> for Vec2D {
-    fn from(value: [f64; 2]) -> Self {
-        return Vec2D {
-            x: value[0],
-            y: value[1],
-        };
-    }
+    fn from(value: [f64; 2]) -> Self { return Vec2D { x: value[0], y: value[1] }; }
 }
 
 impl Vec2D {
-    pub(crate) fn sq_norm(&self) -> f64 {
-        return self.x * self.x + self.y * self.y;
-    }
-    pub(crate) fn norm(&self) -> f64 {
-        return self.x.hypot(self.y);
-    }
-    pub(crate) fn normalize(self) -> Self {
+    pub fn sq_norm(&self) -> f64 { return self.x * self.x + self.y * self.y; }
+    pub fn norm(&self) -> f64 { return self.x.hypot(self.y); }
+    pub fn normalize(self) -> Self {
         let norm = self.norm();
         return Self {
             x: self.x / norm,
             y: self.y / norm,
         };
     }
-    pub(crate) fn from_polar(r: f64, theta: f64) -> Self {
+    pub fn from_polar(r: f64, theta: f64) -> Self {
         let (sin, cos) = theta.sin_cos();
         Vec2D { x: r * cos, y: r * sin }
     }
-    pub(crate) fn rotate(self, theta: f64) -> Self {
+    pub fn rotate(self, theta: f64) -> Self {
         let (sin, cos) = theta.sin_cos();
         return Self::from([self.x * cos - self.y * sin, self.x * sin + self.y * cos]);
     }
-    pub(crate) fn scale(&mut self, scale_x: f64, scale_y: f64) {
+    pub fn scale(&mut self, scale_x: f64, scale_y: f64) {
         self.x *= scale_x;
         self.y *= scale_y;
     }
-    pub(crate) fn perp(&self) -> Self {
-        Self { x: -self.y, y: self.x }
-    }
-    pub(crate) fn arg(&self) -> f64 {
+    pub fn perp(&self) -> Self { Self { x: -self.y, y: self.x } }
+    pub fn arg(&self) -> f64 {
         let tmp = self.y.atan2(self.x);
         if tmp < 0. { tmp + f64::consts::PI * 2. } else { tmp }
     }
@@ -278,17 +262,13 @@ impl Sub<Vec2D> for Vec2D {
 impl Neg for Vec2D {
     type Output = Self;
 
-    fn neg(self) -> Self::Output {
-        Self { x: -self.x, y: -self.y }
-    }
+    fn neg(self) -> Self::Output { Self { x: -self.x, y: -self.y } }
 }
 
 impl Mul<Vec2D> for Vec2D {
     type Output = f64;
 
-    fn mul(self, rhs: Vec2D) -> Self::Output {
-        return self.x * rhs.x + self.y * rhs.y;
-    }
+    fn mul(self, rhs: Vec2D) -> Self::Output { return self.x * rhs.x + self.y * rhs.y; }
 }
 
 impl Mul<f64> for Vec2D {
