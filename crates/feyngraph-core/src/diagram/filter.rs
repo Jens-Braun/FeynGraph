@@ -281,7 +281,10 @@ impl<M: ModelBase> DiagramSelector<M> {
         return self.propagator_counts.iter().all(|(particle, counts)| {
             counts.iter().any(|count| {
                 view.propagators()
-                    .filter(|prop| *prop.particle().name() == *particle)
+                    .filter(|prop| {
+                        let p = prop.particle();
+                        p.name() == particle.as_str() || p.anti_name() == particle.as_str()
+                    })
                     .count()
                     == *count
             })
