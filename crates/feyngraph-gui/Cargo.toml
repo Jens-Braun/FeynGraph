@@ -1,0 +1,63 @@
+[package]
+name = "feyngraph-gui"
+version = "0.0.1"
+authors.workspace = true
+categories.workspace = true
+description.workspace = true
+edition.workspace = true
+keywords.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+# Workaround: this development branch has a newer `vello-cpu` renderer than `master`. The revision is fixed by
+# `Cargo.lock`.
+iced = {
+    git = "https://github.com/iced-rs/iced",
+    branch = "vello-cpu-reloaded",
+    version = "0.15.0-dev",
+    default-features = false,
+    features = [
+        "advanced",
+        "vello-cpu",
+        "canvas",
+        "crisp",
+        "fira-sans",
+        "linux-theme-detection",
+        "tokio",
+        "wayland",
+        "wayland-dlopen",
+        "wayland-decorations"
+    ]
+}
+drawing = { package = "feyngraph-drawing", path = "../feyngraph-drawing", features = ["serde", "svg-tex"] }
+feyngraph-core = { path = "../feyngraph-core", features = ["rayon"] }
+model = { package = "feyngraph-model", path = "../feyngraph-model" }
+qgraf = { package = "feyngraph-qgraf", path = "../feyngraph-qgraf" }
+rfd = "0.18"
+serde = { workspace = true }
+# Workaround: without `float_roundtrip`, the numbers of an exported theme can change on import.
+serde_json = { version = "1.0", features = ["float_roundtrip"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "tracing-log"] }
+ufo = { package = "feyngraph-ufo", path = "../feyngraph-ufo" }
+util = { package = "feyngraph-util", path = "../feyngraph-util" }
+
+[dev-dependencies]
+iced_test = { git = "https://github.com/iced-rs/iced", branch = "vello-cpu-reloaded" }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+color-eyre = { version = "0.6", default-features = false, features = ["track-caller"] }
+tracing-subscriber = { version = "0.3", default-features = false, features = ["ansi", "env-filter"] }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+iced = {
+    git = "https://github.com/iced-rs/iced",
+    branch = "vello-cpu-reloaded",
+    version = "0.15.0-dev",
+    default-features = false,
+    features = ["web-colors", "webgl", "wgpu"]
+}
+ariadne = { workspace = true }
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"

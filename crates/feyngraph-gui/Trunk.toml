@@ -1,0 +1,6 @@
+[build]
+dist = "../../target/trunk"
+public_url = "./"
+
+[watch]
+watch = [".."]

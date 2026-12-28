@@ -5,6 +5,7 @@ members = [
     "crates/feyngraph-core",
     "crates/feyngraph-drawing",
     "crates/feyngraph-expression",
+    "crates/feyngraph-gui",
     "crates/feyngraph-model",
     "crates/feyngraph-python",
     "crates/feyngraph-qgraf",
@@ -21,6 +22,10 @@ edition = "2024"
 keywords = ["feynman", "diagrams", "physics", "hep"]
 license = "MPL-2.0"
 repository = "https://github.com/jens-braun/feyngraph"
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
 
 [workspace.dependencies]
 itertools = "0.15"
