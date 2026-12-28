@@ -15,6 +15,16 @@ model = { package = "feyngraph-model", path = "../feyngraph-model" }
 util = { package = "feyngraph-util", path = "../feyngraph-util" }
 itertools = { workspace = true }
 either = { workspace = true }
+ratex-katex-fonts = { version = "0.1.16", optional = true }
+ratex-layout = { version = "0.1.16", default-features = false, optional = true }
+ratex-parser = { version = "0.1.16", default-features = false, optional = true }
+ratex-types = { version = "0.1.16", optional = true }
+ttf-parser = { version = "0.25", optional = true }
+serde = { workspace = true, optional = true }
+
+[features]
+svg-tex = ["dep:ratex-katex-fonts", "dep:ratex-layout", "dep:ratex-parser", "dep:ratex-types", "dep:ttf-parser"]
+serde = ["dep:serde"]
 
 [dev-dependencies]
 approx = { workspace = true }

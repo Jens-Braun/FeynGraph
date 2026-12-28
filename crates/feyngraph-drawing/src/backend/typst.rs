@@ -43,16 +43,21 @@ impl Backend for TypstBackend {
 
     fn label_text(text: &LabelText) -> &str { &text.display_name }
 
-    fn init(_size_x: f64, _size_y: f64, _theme: &Theme) -> Self {
+    fn init(_size_x: f64, _size_y: f64, theme: &Theme) -> Self {
         let mut buf = String::new();
-        buf.push_str(
+        write!(
+            buf,
             r#"#import "@preview/cetz:0.5.2"
 #import "@preview/mitex:0.2.7": *
 #set page(width: auto, height: auto, margin: .5cm)
-#cetz.canvas({
+#set text(fill: {}, size: {:.4}cm, top-edge: "bounds", bottom-edge: "bounds")
+#cetz.canvas({{
     import cetz.draw: *
 "#,
-        );
+            Self::fmt_color(&theme.foreground),
+            theme.font_size * Self::BASE_SIZE
+        )
+        .unwrap();
         Self { buf }
     }
 
@@ -67,14 +72,15 @@ impl Backend for TypstBackend {
             r#"    content(({:.4},{:.4}),angle:{:.4}rad,anchor:"{}", [{}])"#,
             pos[0],
             -pos[1],
-            label.rotate,
+            0. - label.rotate,
             match label.anchor {
                 Anchor::Left => "west",
                 Anchor::Center => "center",
                 Anchor::Right => "east",
             },
             if label.math {
-                format!(r#"#mi("{}")"#, Self::label_text(&label.text))
+                let tex = Self::label_text(&label.text).replace('\\', r"\\").replace('"', r#"\""#);
+                format!(r#"#mi("{tex}")"#)
             } else {
                 Self::label_text(&label.text).to_owned()
             }
@@ -180,6 +186,7 @@ impl Backend for TypstBackend {
                     * decoration.size
                     * Self::BASE_SIZE
                     * Vec2D::from([1., 1.]).rotate(decoration.rotate);
+                let v_perp = v.perp();
                 writeln!(
                     self.buf,
                     r#"    merge-path(stroke:{},join:false, {{
@@ -191,25 +198,28 @@ impl Backend for TypstBackend {
                     -pos[1] - v[1],
                     pos[0] - v[0],
                     -pos[1] + v[1],
-                    pos[0] - v[0],
-                    -pos[1] - v[1],
-                    pos[0] + v[0],
-                    -pos[1] + v[1],
+                    pos[0] + v_perp[0],
+                    -pos[1] - v_perp[1],
+                    pos[0] - v_perp[0],
+                    -pos[1] + v_perp[1],
                 )
                 .unwrap();
             }
             DecorationKind::Box => {
-                let v = f64::consts::FRAC_1_SQRT_2
-                    * decoration.size
-                    * Self::BASE_SIZE
-                    * Vec2D::from([-0.5, -0.5]).rotate(decoration.rotate);
+                let half_size = 0.5 * decoration.size * Self::BASE_SIZE;
+                let v = Vec2D::from([half_size, half_size]).rotate(decoration.rotate);
+                let v_perp = v.perp();
                 writeln!(
                     self.buf,
-                    r#"rect(({:.4},{:.4}),(rel: ({:.4},{:.4})),fill:{},stroke:{})"#,
+                    r#"    line(({:.4},{:.4}),({:.4},{:.4}),({:.4},{:.4}),({:.4},{:.4}),close:true,fill:{},stroke:{})"#,
                     pos[0] + v[0],
                     -pos[1] - v[1],
-                    decoration.size * Self::BASE_SIZE,
-                    -decoration.size * Self::BASE_SIZE,
+                    pos[0] + v_perp[0],
+                    -pos[1] - v_perp[1],
+                    pos[0] - v[0],
+                    -pos[1] + v[1],
+                    pos[0] - v_perp[0],
+                    -pos[1] + v_perp[1],
                     Self::fmt_color(&decoration.color),
                     Self::fmt_color(&decoration.color)
                 )

@@ -7,7 +7,7 @@ use super::{
     math::Vec2D,
     style::{Anchor, Decoration, DecorationKind, PathStyle, Stroke},
 };
-use crate::{Color, canvas::Transform, style::Theme};
+use crate::{canvas::Transform, style::Theme};
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct LabelText {
@@ -41,9 +41,17 @@ pub struct Label {
 }
 
 impl Label {
-    pub(crate) fn external(text: LabelText, node: usize, anchor: Anchor) -> Self {
+    pub(crate) fn external(text: LabelText, node: usize, anchor: Anchor, theme: &Theme) -> Self {
+        let x = match anchor {
+            Anchor::Left => theme.external_label_distance,
+            Anchor::Center => 0.,
+            Anchor::Right => -theme.external_label_distance,
+        };
         Self {
-            pos: LabelPos::Node { node, offset: Vec2D::default() },
+            pos: LabelPos::Node {
+                node,
+                offset: Vec2D { x, y: 0. },
+            },
             text,
             rotate: 0.,
             anchor,
@@ -78,7 +86,16 @@ impl Label {
             Anchor::Center => pos.x - 0.5 * width,
             Anchor::Right => pos.x - width,
         };
-        (Vec2D { x: left, y: pos.y - height }, Vec2D { x: left + width, y: pos.y })
+        (
+            Vec2D {
+                x: left,
+                y: pos.y - 0.5 * height,
+            },
+            Vec2D {
+                x: left + width,
+                y: pos.y + 0.5 * height,
+            },
+        )
     }
 }
 
@@ -210,7 +227,7 @@ impl Path {
                 b.draw_segment(
                     self.start,
                     &self.segment,
-                    self.style.width(self.style.width * 0.75).color(Color::WHITE),
+                    self.style.width(self.style.width * 0.75).color(theme.background),
                 );
             }
         }

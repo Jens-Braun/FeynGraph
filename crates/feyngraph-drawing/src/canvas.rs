@@ -128,17 +128,23 @@ impl Canvas {
 
     pub fn draw<B: Backend>(&self, backend: &mut B, transform: &Transform, theme: &Theme) {
         for path in &self.paths {
-            path.transformed(transform).draw(backend, theme);
+            let mut path = path.transformed(transform);
+            path.style.color = theme.resolve_color(path.style.color);
+            path.draw(backend, theme);
         }
         for (pos, decoration) in &self.decorations {
+            let decoration = Decoration {
+                color: theme.resolve_color(decoration.color),
+                ..*decoration
+            };
             match *pos {
                 DecorationPos::Node(node) => {
-                    backend.draw_decoration(transform.apply(self.nodes[node]), *decoration);
+                    backend.draw_decoration(transform.apply(self.nodes[node]), decoration);
                 }
                 DecorationPos::Path(path) => {
                     self.paths[path]
                         .transformed(transform)
-                        .draw_decoration(backend, *decoration);
+                        .draw_decoration(backend, decoration);
                 }
             }
         }

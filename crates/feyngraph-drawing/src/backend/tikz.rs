@@ -10,13 +10,15 @@ pub struct TikzBackend {
 }
 
 impl TikzBackend {
-    fn fmt_color(color: &Color) -> String { format!("{{rgb,255:red,{};green,{};blue,{}}}", color.r, color.g, color.b) }
+    fn fmt_color(color: &Color) -> String {
+        format!("{{rgb,255:red,{};green,{};blue,{}}}", color.r, color.g, color.b)
+    }
 
     fn style(&mut self, style: &PathStyle) {
         write!(
             self.buf,
             r"line width={:.4}cm,color={}{}",
-            0.5 * style.width * Self::BASE_SIZE,
+            style.width * Self::BASE_SIZE,
             Self::fmt_color(&style.color),
             match style.stroke {
                 Stroke::Solid => "",
@@ -37,11 +39,21 @@ impl Backend for TikzBackend {
     const BASE_SIZE_Y: f64 = 10.;
     type Output = String;
 
-    fn label_text(text: &LabelText) -> &str { &text.display_name }
+    fn label_text(text: &LabelText) -> &str {
+        &text.display_name
+    }
 
-    fn init(_size_x: f64, _size_y: f64, _theme: &Theme) -> Self {
+    fn init(_size_x: f64, _size_y: f64, theme: &Theme) -> Self {
         let mut buf = String::new();
-        buf.push_str("\\begin{tikzpicture}\n");
+        let font_size = theme.font_size * Self::BASE_SIZE;
+        writeln!(
+            buf,
+            r"\begin{{tikzpicture}}[color={},every node/.style={{font=\fontsize{{{:.4}cm}}{{{:.4}cm}}\selectfont,inner sep=0pt}}]",
+            Self::fmt_color(&theme.foreground),
+            font_size,
+            1.2 * font_size
+        )
+        .unwrap();
         Self { buf }
     }
 
@@ -53,7 +65,7 @@ impl Backend for TikzBackend {
     fn draw_label(&mut self, pos: Vec2D, label: &Label) {
         writeln!(
             self.buf,
-            r#"    \draw ({:.4},{:.4}) node[anchor={},rotate={}] {{{}}};"#,
+            r#"    \draw ({:.4},{:.4}) node[anchor={},rotate={:.4}] {{{}}};"#,
             pos[0],
             -pos[1],
             match label.anchor {
@@ -61,7 +73,7 @@ impl Backend for TikzBackend {
                 Anchor::Center => "center",
                 Anchor::Right => "east",
             },
-            label.rotate,
+            0. - label.rotate.to_degrees(),
             if label.math {
                 format!("${}$", Self::label_text(&label.text))
             } else {
@@ -82,12 +94,15 @@ impl Backend for TikzBackend {
                 start[0], -start[1], end[0], -end[1]
             )
             .unwrap(),
-            Segment::QuadraticBezier(c, end) => write!(
-                self.buf,
-                r#" ({:.4},{:.4}).. controls ({:.4},{:.4}) .. ({:.4},{:.4})"#,
-                start[0], -start[1], c[0], -c[1], end[0], -end[1],
-            )
-            .unwrap(),
+            Segment::QuadraticBezier(c, end) => {
+                let [c1, c2] = cubic_controls(start, *c, *end);
+                write!(
+                    self.buf,
+                    r#" ({:.4},{:.4}).. controls ({:.4},{:.4}) and ({:.4},{:.4}) .. ({:.4},{:.4})"#,
+                    start[0], -start[1], c1[0], -c1[1], c2[0], -c2[1], end[0], -end[1]
+                )
+                .unwrap();
+            }
             Segment::CubicBezier(c1, c2, end) => write!(
                 self.buf,
                 r#" ({:.4},{:.4}).. controls ({:.4},{:.4}) and ({:.4},{:.4}) .. ({:.4},{:.4})"#,
@@ -106,15 +121,19 @@ impl Backend for TikzBackend {
         self.style(&style);
         self.buf.push_str("]");
         write!(self.buf, r" ({:.4},{:.4})", start[0], -start[1]).unwrap();
+        let mut current = start;
         for segment in segments {
             match segment {
                 Segment::Line(end) => write!(self.buf, r#" --({:.4},{:.4})"#, end[0], -end[1]).unwrap(),
-                Segment::QuadraticBezier(c, end) => write!(
-                    self.buf,
-                    r#" .. controls ({:.4},{:.4}) .. ({:.4},{:.4})"#,
-                    c[0], -c[1], end[0], -end[1],
-                )
-                .unwrap(),
+                Segment::QuadraticBezier(c, end) => {
+                    let [c1, c2] = cubic_controls(current, c, end);
+                    write!(
+                        self.buf,
+                        r#" .. controls ({:.4},{:.4}) and ({:.4},{:.4}) .. ({:.4},{:.4})"#,
+                        c1[0], -c1[1], c2[0], -c2[1], end[0], -end[1],
+                    )
+                    .unwrap();
+                }
                 Segment::CubicBezier(c1, c2, end) => write!(
                     self.buf,
                     r#" .. controls ({:.4},{:.4}) and ({:.4},{:.4}) .. ({:.4},{:.4})"#,
@@ -122,6 +141,7 @@ impl Backend for TikzBackend {
                 )
                 .unwrap(),
             }
+            current = segment.end();
         }
         if style.close {
             self.buf.push_str("-- cycle");
@@ -161,6 +181,7 @@ impl Backend for TikzBackend {
                     * decoration.size
                     * Self::BASE_SIZE
                     * Vec2D::from([1., 1.]).rotate(decoration.rotate);
+                let v_perp = v.perp();
                 writeln!(
                     self.buf,
                     r#"    \draw[color={}] ({:.4},{:.4})--({:.4},{:.4}) ({:.4},{:.4})--({:.4},{:.4});"#,
@@ -169,29 +190,36 @@ impl Backend for TikzBackend {
                     -pos[1] - v[1],
                     pos[0] - v[0],
                     -pos[1] + v[1],
-                    pos[0] - v[0],
-                    -pos[1] - v[1],
-                    pos[0] + v[0],
-                    -pos[1] + v[1],
+                    pos[0] + v_perp[0],
+                    -pos[1] - v_perp[1],
+                    pos[0] - v_perp[0],
+                    -pos[1] + v_perp[1],
                 )
                 .unwrap();
             }
             DecorationKind::Box => {
-                let v = f64::consts::FRAC_1_SQRT_2
-                    * decoration.size
-                    * Self::BASE_SIZE
-                    * Vec2D::from([-0.5, -0.5]).rotate(decoration.rotate);
+                let half_size = 0.5 * decoration.size * Self::BASE_SIZE;
+                let v = Vec2D::from([half_size, half_size]).rotate(decoration.rotate);
+                let v_perp = v.perp();
                 writeln!(
                     self.buf,
-                    r#"    \filldraw[color={}] ({:.4},{:.4}) rectangle ({:.4},{:.4});"#,
+                    r#"    \filldraw[color={}] ({:.4},{:.4})--({:.4},{:.4})--({:.4},{:.4})--({:.4},{:.4})--cycle;"#,
                     Self::fmt_color(&decoration.color),
                     pos[0] + v[0],
                     -pos[1] - v[1],
+                    pos[0] + v_perp[0],
+                    -pos[1] - v_perp[1],
                     pos[0] - v[0],
-                    -pos[1] + v[1]
+                    -pos[1] + v[1],
+                    pos[0] - v_perp[0],
+                    -pos[1] + v_perp[1],
                 )
                 .unwrap();
             }
         }
     }
+}
+
+fn cubic_controls(start: Vec2D, c: Vec2D, end: Vec2D) -> [Vec2D; 2] {
+    [(start + 2. * c) / 3., (end + 2. * c) / 3.]
 }

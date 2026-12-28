@@ -9,6 +9,7 @@ use util::HashMap;
 static GLOBAL_THEME: LazyLock<Arc<RwLock<Theme>>> = LazyLock::new(|| Arc::new(RwLock::new(Theme::default())));
 
 #[derive(Debug, Clone)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize), serde(default))]
 pub struct Theme {
     pub propagators: HashMap<String, PathStyle>,
     pub vertices: HashMap<String, Decoration>,
@@ -21,6 +22,7 @@ pub struct Theme {
     pub font_size: f64,
     pub character_width: f64,
     pub propagator_label_distance: f64,
+    pub external_label_distance: f64,
 
     pub border_size: f64,
     pub title_size: f64,
@@ -29,6 +31,9 @@ pub struct Theme {
     pub self_loop_reduction: f64,
 
     pub label_propagators: bool,
+
+    pub foreground: Color,
+    pub background: Color,
 }
 
 impl Theme {
@@ -82,6 +87,10 @@ impl Theme {
     {
         self.vertices.get(v)
     }
+
+    pub(crate) fn resolve_color(&self, color: Color) -> Color {
+        if color == Color::default() { self.foreground } else { color }
+    }
 }
 
 impl Default for Theme {
@@ -97,7 +106,8 @@ impl Default for Theme {
             self_loop_size: 0.3,
             font_size: 0.06,
             character_width: 0.02022,
-            propagator_label_distance: 0.05,
+            propagator_label_distance: 0.07,
+            external_label_distance: 0.02,
 
             border_size: 0.05,
             title_size: 0.15,
@@ -106,11 +116,15 @@ impl Default for Theme {
             self_loop_reduction: 0.5,
 
             label_propagators: true,
+
+            foreground: Color::BLACK,
+            background: Color::WHITE,
         }
     }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum Stroke {
     #[default]
     Solid,
@@ -119,6 +133,7 @@ pub enum Stroke {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize), serde(default))]
 pub struct PathStyle {
     pub stroke: Stroke,
     pub width: f64,
@@ -195,6 +210,7 @@ pub enum Anchor {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct Color {
     pub r: u8,
     pub g: u8,
@@ -229,10 +245,13 @@ impl Color {
     pub const BLUE: Self = Self::from_rgb(0, 0, 255);
     pub const LIGHT_BLUE: Self = Self::from_rgb(0xAD, 0xD8, 0xE6);
 
-    pub const fn from_rgb(r: u8, g: u8, b: u8) -> Self { return Self { r, g, b }; }
+    pub const fn from_rgb(r: u8, g: u8, b: u8) -> Self {
+        return Self { r, g, b };
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct Decoration {
     pub pos: f64,
     pub rotate: f64,
@@ -242,6 +261,7 @@ pub struct Decoration {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum DecorationKind {
     Cross,
     Triangle,

@@ -16,6 +16,8 @@ mod consts;
 mod layout;
 mod math;
 mod style;
+#[cfg(feature = "svg-tex")]
+pub mod tex;
 mod util;
 
 pub use backend::{Backend, svg::SVGBackend, tikz::TikzBackend, typst::TypstBackend};
@@ -135,7 +137,7 @@ impl Draw for Topology {
             let anchor = if i < self.n_external() / 2 { Anchor::Right } else { Anchor::Left };
             canvas
                 .labels
-                .push(Label::external(i.to_string().as_str().into(), first + i, anchor));
+                .push(Label::external(i.to_string().as_str().into(), first + i, anchor, theme));
         }
         let (v_min, v_max) = layout.bounding_box();
         let loop_size = theme.self_loop_size * (v_max - v_min).norm();
@@ -197,7 +199,7 @@ where
                 name: format!("{}({id})", particle.name()),
                 display_name: format!("{}({id})", particle.display_name()),
             };
-            Label::external(text, first + id, anchor)
+            Label::external(text, first + id, anchor, theme)
         };
         let push_line = |canvas: &mut Canvas, particle: &M::Particle, mut nodes: [usize; 2], invert: bool| {
             if invert {
