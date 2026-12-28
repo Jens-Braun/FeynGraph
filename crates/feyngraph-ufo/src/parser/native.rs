@@ -1,7 +1,6 @@
 use std::{
     borrow::Borrow,
     fmt::Debug,
-    fs::read_to_string,
     hash::Hash,
     ops::{Deref, DerefMut, Range},
     path::{Path, PathBuf},
@@ -135,18 +134,9 @@ impl SymbolMap {
     }
 }
 
-impl ParseDriver for NativeDriver {
-    fn new(model: &Path, _base: &mut UFOParser) -> Result<Self, UFOError>
-    where
-        Self: Sized,
-    {
-        let (init, mut init_diagnostics) = read_module(
-            "__init__.py",
-            &read_to_string(model.join("__init__.py")).map_err(|e| UFOError {
-                kind: ErrorKind::FileIOError("__init__.py".to_owned(), e),
-            })?,
-        )
-        .split();
+impl NativeDriver {
+    fn new_impl(read_file: impl Fn(&str) -> Result<String, UFOError>) -> Result<Self, UFOError> {
+        let (init, mut init_diagnostics) = read_module("__init__.py", &read_file("__init__.py")?).split();
         if let Some(init) = init {
             let local_imports = init
                 .imports
@@ -176,14 +166,12 @@ impl ParseDriver for NativeDriver {
             let mut err = None;
             for imp in local_imports {
                 let name = imp.join(".");
-                let mut path = model.join(PathBuf::from_iter(imp));
-                path.set_extension("py");
-                let content = read_to_string(&path);
+                let mut module = PathBuf::from_iter(imp);
+                module.set_extension("py");
+                let content = read_file(&module.display().to_string());
                 match content {
                     Err(e) if REQUIRED_MODULES.contains(&name.as_str()) => {
-                        err = Some(UFOError {
-                            kind: ErrorKind::FileIOError(path.display().to_string(), e),
-                        });
+                        err = Some(e);
                         continue;
                     }
                     Ok(c) => {
@@ -221,6 +209,31 @@ impl ParseDriver for NativeDriver {
                 kind: ErrorKind::ParseError("Unable to parse `__init__.py`".to_owned()),
             });
         }
+    }
+
+    pub(crate) fn files(files: &HashMap<String, String>, _base: &mut UFOParser) -> Result<Self, UFOError> {
+        Self::new_impl(move |f| {
+            files
+                .get(f)
+                .ok_or(UFOError {
+                    kind: ErrorKind::MissingModule(f.to_owned()),
+                })
+                .map(|s| s.to_owned())
+        })
+    }
+}
+
+impl ParseDriver for NativeDriver {
+    fn new(model: &Path, _base: &mut UFOParser) -> Result<Self, UFOError>
+    where
+        Self: Sized,
+    {
+        Self::new_impl(move |p| {
+            let path = model.join(p);
+            std::fs::read_to_string(&path).map_err(|e| UFOError {
+                kind: ErrorKind::FileIOError(path.display().to_string(), e),
+            })
+        })
     }
 
     fn read_particles(&mut self, base: &mut UFOParser) -> Result<(), UFOError> {
@@ -944,7 +957,5 @@ mod tests {
         #[cfg(feature = "emit_test_reports")]
         res.emit_err().unwrap();
         assert!(res.is_some());
-        let res = res.get().unwrap();
-        dbg!(res.vertices.len());
     }
 }

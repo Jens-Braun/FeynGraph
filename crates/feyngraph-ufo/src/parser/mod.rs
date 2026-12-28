@@ -8,9 +8,12 @@ use crate::{
     UFOModel,
     components::{CTParameterType, CTParameterValue, CTVertexType, CouplingValue, ParameterValue},
     error::UFOError,
-    parser::expressions::{
-        RawCTParameterValue, RawCouplingValue, RawParameterValue, parse_color, parse_coupling, parse_lorentz,
-        parse_parameter,
+    parser::{
+        expressions::{
+            RawCTParameterValue, RawCouplingValue, RawParameterValue, parse_color, parse_coupling, parse_lorentz,
+            parse_parameter,
+        },
+        native::NativeDriver,
     },
 };
 
@@ -43,7 +46,7 @@ impl UFOParser {
 
     pub(crate) fn push_diagnostic(&mut self, diagnostic: DiagnosticContext) {
         self.success = self.success
-            && diagnostic
+            && !diagnostic
                 .sink
                 .diagnostics
                 .iter()
@@ -53,6 +56,26 @@ impl UFOParser {
 
     pub(crate) fn run<D: ParseDriver>(mut self, path: &Path) -> Result<DiagnosticContainer<UFOModel>, UFOError> {
         let mut driver = D::new(path, &mut self)?;
+        driver.read_orders(&mut self)?;
+        driver.read_parameters(&mut self)?;
+        driver.read_couplings(&mut self)?;
+        driver.read_ct_parameters(&mut self)?;
+        driver.read_lorentz(&mut self)?;
+        driver.read_particles(&mut self)?;
+        driver.read_vertices(&mut self)?;
+        driver.read_ct_vertices(&mut self)?;
+        driver.finish(&mut self);
+        Ok(DiagnosticContainer::new(
+            if self.success { Some(self.res) } else { None },
+            self.diagnostics,
+        ))
+    }
+
+    pub(crate) fn run_files(
+        mut self,
+        files: &HashMap<String, String>,
+    ) -> Result<DiagnosticContainer<UFOModel>, UFOError> {
+        let mut driver = NativeDriver::files(files, &mut self)?;
         driver.read_orders(&mut self)?;
         driver.read_parameters(&mut self)?;
         driver.read_couplings(&mut self)?;

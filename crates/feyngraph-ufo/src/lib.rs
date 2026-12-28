@@ -83,6 +83,10 @@ impl UFOModel {
         }
     }
 
+    pub fn read_files(files: &HashMap<String, String>) -> Result<DiagnosticContainer<Self>, UFOError> {
+        UFOParser::new().run_files(files)
+    }
+
     pub fn push_particle(
         &mut self,
         pdg_code: i64,
