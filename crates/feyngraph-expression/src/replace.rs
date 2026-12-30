@@ -98,17 +98,109 @@ pub trait ReplaceIndices: ExpressionAtom {
 }
 
 impl<A: ReplaceIndices> Expression<A> {
-    pub fn replace_indices(&mut self, queries: &[i64], targets: &[i64]) {
+    pub fn replace_indices(&mut self, queries: &[i64], targets: &[i64], apply: &impl Fn(&A) -> bool) {
         match self {
             Self::IConst(_) | Self::FConst(_) => (),
-            Self::Atom(a) => a.replace_indices(queries, targets),
-            Self::Inverse(expr) => expr.replace_indices(queries, targets),
+            Self::Atom(a) => {
+                if apply(a) {
+                    a.replace_indices(queries, targets)
+                }
+            }
+            Self::Inverse(expr) => expr.replace_indices(queries, targets, apply),
             Self::Power(x, e) => {
-                x.replace_indices(queries, targets);
-                e.replace_indices(queries, targets);
+                x.replace_indices(queries, targets, apply);
+                e.replace_indices(queries, targets, apply);
             }
             Self::Sum(exprs) | Self::Product(exprs) | Self::Function { exprs, .. } => {
-                exprs.iter_mut().for_each(|e| e.replace_indices(queries, targets));
+                exprs
+                    .iter_mut()
+                    .for_each(|e| e.replace_indices(queries, targets, apply));
+            }
+        }
+    }
+
+    pub fn resolve_negative_deltas(
+        &mut self,
+        index_delta: &impl Fn(&A) -> Option<(i64, i64)>,
+        apply: &impl Fn(&A) -> bool,
+    ) {
+        match self {
+            Self::Atom(_) | Self::IConst(_) | Self::FConst(_) => (),
+            Self::Inverse(expr) => expr.resolve_negative_deltas(index_delta, apply),
+            Self::Power(x, e) => {
+                x.resolve_negative_deltas(index_delta, apply);
+                e.resolve_negative_deltas(index_delta, apply);
+            }
+            Self::Sum(exprs) | Self::Function { exprs, .. } => {
+                exprs
+                    .iter_mut()
+                    .for_each(|e| e.resolve_negative_deltas(index_delta, apply));
+            }
+            Self::Product(exprs) => {
+                let pairs = exprs
+                    .iter()
+                    .enumerate()
+                    .filter_map(|(pos, expr)| match expr {
+                        Expression::Atom(a) => index_delta(a).filter(|(i, j)| *i < 0 || *j < 0).map(|ij| (pos, ij)),
+                        _ => None,
+                    })
+                    .collect::<Vec<_>>();
+                let chains = util::resolve_negative_to_chains(pairs.iter().map(|(_, ij)| *ij).collect());
+                let mut used = vec![false; pairs.len()];
+                let mut remove = vec![false; exprs.len()];
+                let mut queries = Vec::new();
+                let mut targets = Vec::new();
+                for chain in chains {
+                    let (Some(&first), Some(&last)) = (chain.first(), chain.last()) else {
+                        continue;
+                    };
+                    let positions = chain
+                        .windows(2)
+                        .filter_map(|w| {
+                            let k = (0..pairs.len()).find(|k| {
+                                let (i, j) = pairs[*k].1;
+                                !used[*k] && ((i == w[0] && j == w[1]) || (i == w[1] && j == w[0]))
+                            })?;
+                            used[k] = true;
+                            Some(pairs[k].0)
+                        })
+                        .collect::<Vec<_>>();
+                    match (first < 0, last < 0) {
+                        (true, _) if first != last => {
+                            queries.push(first);
+                            targets.push(last);
+                            positions.iter().for_each(|p| remove[*p] = true);
+                        }
+                        (false, true) => {
+                            queries.push(last);
+                            targets.push(first);
+                            positions.iter().for_each(|p| remove[*p] = true);
+                        }
+                        _ => {
+                            if let Some((&keep, rest)) = positions.split_first()
+                                && !rest.is_empty()
+                            {
+                                if let Expression::Atom(a) = &mut exprs[keep]
+                                    && apply(a)
+                                {
+                                    a.replace_indices(&[chain[1]], &[last]);
+                                }
+                                rest.iter().for_each(|p| remove[*p] = true);
+                            }
+                        }
+                    }
+                }
+                let mut position = 0;
+                exprs.retain(|_| {
+                    let keep = !remove[position];
+                    position += 1;
+                    keep
+                });
+                if !queries.is_empty() {
+                    exprs
+                        .iter_mut()
+                        .for_each(|e| e.replace_indices(&queries, &targets, apply));
+                }
             }
         }
     }

@@ -83,9 +83,10 @@ pub trait Translator<A: ExpressionAtom, D: Dictionary<A, Self::Output, Self>> {
         }
         buf.write_str(name)?;
         buf.write_str(D::L_PAREN)?;
+        let n = exprs.len();
         for (i, expr) in exprs.iter().enumerate() {
             self.expr(buf, expr)?;
-            if i != 0 {
+            if i + 1 != n {
                 buf.write_str(D::SEP)?;
             }
         }

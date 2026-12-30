@@ -65,7 +65,7 @@ impl<A: ExpressionAtom> Expression<A> {
                     (x, 0.) => result.push(Self::IConst(x)),
                     (0, x) => result.push(Self::FConst(x)),
                     // Coefficient has only floating-point precision overall, so use single float constant
-                    (x, y) => result.push(Self::FConst(x as f64 * y)),
+                    (x, y) => result.push(Self::FConst(x as f64 + y)),
                 }
 
                 // Move remaining expressions and do final merge + sort

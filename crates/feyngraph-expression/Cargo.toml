@@ -10,6 +10,7 @@ repository.workspace = true
 version = "0.0.1"
 
 [dependencies]
+util = { package = "feyngraph-util", path = "../feyngraph-util" }
 serde = { workspace = true, features = ["derive"], optional = true }
 
 [features]
