@@ -7,19 +7,17 @@ pub struct SplitExpression<K, A: ExpressionAtom> {
 }
 
 impl<K, A: ExpressionAtom> SplitExpression<K, A> {
-    pub fn expression_key(&self, index: usize) -> &K { return &self.unique_keys[self.key_map[index]]; }
+    pub fn expression_key(&self, index: usize) -> &K { &self.unique_keys[self.key_map[index]] }
 
-    pub fn expression_keys(&self) -> impl Iterator<Item = &K> {
-        return self.key_map.iter().map(|k| &self.unique_keys[*k]);
-    }
+    pub fn expression_keys(&self) -> impl Iterator<Item = &K> { self.key_map.iter().map(|k| &self.unique_keys[*k]) }
 
-    pub fn unique_key(&self, index: usize) -> &K { return &self.unique_keys[index]; }
+    pub fn unique_key(&self, index: usize) -> &K { &self.unique_keys[index] }
 
-    pub fn unique_keys(&self) -> &[K] { return &self.unique_keys; }
+    pub fn unique_keys(&self) -> &[K] { &self.unique_keys }
 
-    pub fn expressions(&self) -> &[Expression<A>] { return &self.expressions; }
+    pub fn expressions(&self) -> &[Expression<A>] { &self.expressions }
 
-    pub fn into_expressions(self) -> Vec<Expression<A>> { return self.expressions; }
+    pub fn into_expressions(self) -> Vec<Expression<A>> { self.expressions }
 }
 
 impl<A: ExpressionAtom> Expression<A> {
@@ -41,7 +39,7 @@ impl<A: ExpressionAtom> Expression<A> {
                     map.push(i);
                     expressions[i].push(e);
                 }
-                return SplitExpression {
+                SplitExpression {
                     key_map: map,
                     unique_keys,
                     expressions: expressions
@@ -52,15 +50,13 @@ impl<A: ExpressionAtom> Expression<A> {
                             },
                         )
                         .collect(),
-                };
+                }
             }
-            _ => {
-                return SplitExpression {
-                    key_map: vec![0],
-                    unique_keys: f(&normalized),
-                    expressions: vec![normalized],
-                };
-            }
+            _ => SplitExpression {
+                key_map: vec![0],
+                unique_keys: f(&normalized),
+                expressions: vec![normalized],
+            },
         }
     }
 }

@@ -46,7 +46,7 @@ pub(crate) fn coupling_atom<'s>(lex: &mut MathLex<'s>, sink: &mut DiagnosticSink
                 }
                 _ => (),
             }
-            return match (first, second, args) {
+            match (first, second, args) {
                 (Some(m), Some(f), Some(args)) => Some(Expression::Function {
                     module: Some(m.inner.to_owned()),
                     name: f.inner.to_owned(),
@@ -55,7 +55,7 @@ pub(crate) fn coupling_atom<'s>(lex: &mut MathLex<'s>, sink: &mut DiagnosticSink
                 (Some(_), Some(c), None) => Some(Expression::Atom(ParameterAtom::Constant(c.inner.to_owned()))),
                 (Some(f), None, Some(args)) => {
                     if f.inner == "complex" && args == vec![Expression::IConst(0), Expression::IConst(1)] {
-                        return Some(Expression::Atom(ParameterAtom::I));
+                        Some(Expression::Atom(ParameterAtom::I))
                     } else {
                         Some(Expression::Function {
                             module: None,
@@ -66,7 +66,7 @@ pub(crate) fn coupling_atom<'s>(lex: &mut MathLex<'s>, sink: &mut DiagnosticSink
                 }
                 (Some(p), None, None) => Some(Expression::Atom(ParameterAtom::Parameter(p.inner.to_owned()))),
                 _ => None,
-            };
+            }
         }
         _ => {
             let span = consume_until_sep(lex);
@@ -74,7 +74,7 @@ pub(crate) fn coupling_atom<'s>(lex: &mut MathLex<'s>, sink: &mut DiagnosticSink
                 &["integer", "float", "coupling atom", "function"],
                 span,
             ));
-            return None;
+            None
         }
     }
 }

@@ -33,7 +33,7 @@ pub(crate) fn multi_path(x1: Vec2D, x2: Vec2D, n: usize) -> Vec<Segment> {
             paths.push(Segment::QuadraticBezier(c, x2));
         }
     }
-    return paths;
+    paths
 }
 
 pub(crate) fn self_paths(x: Vec2D, neighbors: &[Vec2D], size: f64, n: usize) -> Vec<Segment> {
@@ -61,5 +61,5 @@ pub(crate) fn self_paths(x: Vec2D, neighbors: &[Vec2D], size: f64, n: usize) -> 
     for i in 1..=n {
         segments.push(Segment::CubicBezier(x + i as f64 * v1, x + i as f64 * v2, x))
     }
-    return segments;
+    segments
 }

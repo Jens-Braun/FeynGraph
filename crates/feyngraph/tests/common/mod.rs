@@ -1,9 +1,5 @@
 #![allow(dead_code, non_snake_case)]
-use std::{
-    error::Error,
-    io::{Error as IOError, ErrorKind},
-    process::Command,
-};
+use std::{borrow::Borrow, error::Error, io::Error as IOError, process::Command};
 
 use feyngraph::{
     model::{ModelBase, ParticleBase, VertexBase},
@@ -70,7 +66,7 @@ pub fn write_qgraf_model<M: ModelBase>(mut out: impl std::io::Write, model: &M) 
 pub fn write_qgraf_topo_model(mut out: impl std::io::Write, model: &TopologyModel) -> Result<(), Box<dyn Error>> {
     writeln!(out, "[phi, phi, +; ID='1']")?;
     for degree in model.degrees_iter() {
-        writeln!(out, "[ {}{} ]", "phi, ".repeat(degree - 1), "phi")?;
+        writeln!(out, "[ {}phi ]", "phi, ".repeat(degree - 1))?;
     }
     Ok(())
 }
@@ -78,8 +74,8 @@ pub fn write_qgraf_topo_model(mut out: impl std::io::Write, model: &TopologyMode
 pub fn write_qgraf_config(
     mut out: impl std::io::Write,
     model_path: &str,
-    in_particles: &Vec<String>,
-    out_particles: &Vec<String>,
+    in_particles: &[impl Borrow<str>],
+    out_particles: &[impl Borrow<str>],
     n_loops: usize,
     options: &[&str],
 ) -> Result<(), Box<dyn Error>> {
@@ -107,10 +103,10 @@ options = {};
 pub fn run_qgraf(config_path: &str) -> Result<usize, Box<dyn Error>> {
     let output = Command::new("qgraf").arg(config_path).output()?;
     let re = Regex::new(r"total\s*=\s*(\d+)\s+connected diagrams").unwrap();
-    let res = re.captures(&std::str::from_utf8(&output.stdout)?);
+    let res = re.captures(std::str::from_utf8(&output.stdout)?);
     if res.is_none() {
         println!("{}", std::str::from_utf8(&output.stdout)?);
-        return Err(Box::new(IOError::new(ErrorKind::Other, std::str::from_utf8(&output.stdout)?)));
+        return Err(Box::new(IOError::other(std::str::from_utf8(&output.stdout)?)));
     }
     Ok(res.unwrap()[1].parse()?)
 }

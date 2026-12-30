@@ -129,6 +129,10 @@ impl QGRAFModel {
     }
 }
 
+impl Default for QGRAFModel {
+    fn default() -> Self { Self::new() }
+}
+
 impl ModelBase for QGRAFModel {
     type Particle = QGRAFParticle;
     type Vertex = QGRAFVertex;
@@ -136,17 +140,15 @@ impl ModelBase for QGRAFModel {
     fn particle(&self, index: usize) -> &Self::Particle { &self.particles[index] }
 
     fn particle_by_name(&self, name: impl AsRef<str>) -> Result<&Self::Particle, ModelError> {
-        return self
-            .particles
+        self.particles
             .get(name.as_ref())
-            .ok_or_else(|| ModelError::particle_not_found(name.as_ref()));
+            .ok_or_else(|| ModelError::particle_not_found(name.as_ref()))
     }
 
     fn particle_index_by_name(&self, name: impl AsRef<str>) -> Result<usize, ModelError> {
-        return self
-            .particles
+        self.particles
             .get_index_of(name.as_ref())
-            .ok_or_else(|| ModelError::particle_not_found(name.as_ref()));
+            .ok_or_else(|| ModelError::particle_not_found(name.as_ref()))
     }
 
     fn vertex(&self, index: usize) -> &Self::Vertex { &self.vertices[index] }

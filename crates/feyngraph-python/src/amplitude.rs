@@ -49,7 +49,7 @@ pub struct PyAmplitude {
 impl PyAmplitude {
     fn _repr_latex_(&self) -> String {
         let mut trans = LaTeXTranslator::new(self.model.as_ref());
-        let expr = if self.amp.denominators.len() > 0 {
+        let expr = if !self.amp.denominators.is_empty() {
             self.amp.numerator.clone().normalize()
                 / self
                     .amp

@@ -39,7 +39,7 @@ pub(super) fn statement<'s>(lex: &mut Lexer<'s>, sink: &mut DiagnosticSink) -> O
                 }
             }
         }
-        Ok(Token::Import | Token::From) => import(lex, sink).map(|i| Statement::Imports(i)),
+        Ok(Token::Import | Token::From) => import(lex, sink).map(Statement::Imports),
         Ok(Token::Try | Token::Except | Token::Else) => {
             let _ = consume_line(lex);
             Some(Statement::Pass)

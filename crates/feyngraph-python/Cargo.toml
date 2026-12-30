@@ -9,6 +9,10 @@ license.workspace = true
 keywords.workspace = true
 categories.workspace = true
 
+[features]
+default = ["drawing"]
+drawing = ["dep:drawing"]
+
 [lib]
 crate-type = ["cdylib"]
 doc = false
@@ -28,17 +32,7 @@ either = { workspace = true }
 indexmap = { workspace = true }
 itertools = { workspace = true }
 log = { workspace = true }
-pyo3 = {
-  workspace = true,
-  features = [
-    "abi3-py310",
-    "auto-initialize",
-    "either",
-    "indexmap",
-    "multiple-pymethods",
-    "experimental-inspect"
-  ]
-}
+pyo3 = { workspace = true, features = ["abi3-py310", "auto-initialize", "either", "experimental-inspect", "indexmap", "multiple-pymethods"] }
 pyo3-ffi = { workspace = true }
 pyo3-log = { workspace = true }
 rayon = { workspace = true }
@@ -49,6 +43,5 @@ approx = { workspace = true }
 pretty_assertions = { workspace = true }
 test-log = { workspace = true }
 
-[features]
-default = ["drawing"]
-drawing = ["dep:drawing"]
+[lints]
+workspace = true

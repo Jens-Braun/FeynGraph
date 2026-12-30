@@ -18,7 +18,7 @@ fn main() {
     for d in diags.views() {
         let amp = d.to_amplitude();
         dbg!(&amp);
-        let expr = if amp.denominators.len() > 0 {
+        let expr = if !amp.denominators.is_empty() {
             amp.numerator
                 / amp
                     .denominators

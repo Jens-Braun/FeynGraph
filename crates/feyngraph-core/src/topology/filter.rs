@@ -193,7 +193,7 @@ impl TopologySelector {
             .edges_iter()
             .filter(|edge| edge.momenta.as_ref().unwrap().iter().all(|x| *x == 0))
             .count();
-        return self.tadpoles.iter().any(|c| *c == tadpole_count);
+        return self.tadpoles.contains(&tadpole_count);
     }
 
     fn query_on_shell(&self, topo: &Topology) -> bool {

@@ -1,56 +1,62 @@
 [workspace]
-members = [
-    "crates/feyngraph",
-    "crates/feyngraph-amplitude",
-    "crates/feyngraph-core",
-    "crates/feyngraph-drawing",
-    "crates/feyngraph-expression",
-    "crates/feyngraph-gui",
-    "crates/feyngraph-model",
-    "crates/feyngraph-python",
-    "crates/feyngraph-qgraf",
-    "crates/feyngraph-ufo",
-    "crates/feyngraph-util",
-    "crates/feyngraph-wolfram",
-]
 resolver = "3"
+members = [
+  "crates/feyngraph",
+  "crates/feyngraph-amplitude",
+  "crates/feyngraph-core",
+  "crates/feyngraph-drawing",
+  "crates/feyngraph-expression",
+  "crates/feyngraph-gui",
+  "crates/feyngraph-model",
+  "crates/feyngraph-python",
+  "crates/feyngraph-qgraf",
+  "crates/feyngraph-ufo",
+  "crates/feyngraph-util",
+  "crates/feyngraph-wolfram",
+]
 
 [workspace.package]
 authors = ["Jens Braun <j.braun@kit.edu>"]
-categories = ["science"]
-description = "A modern Feynman diagram generation toolkit"
 edition = "2024"
-keywords = ["feynman", "diagrams", "physics", "hep"]
-license = "MPL-2.0"
+description = "A modern Feynman diagram generation toolkit"
 repository = "https://github.com/jens-braun/feyngraph"
-
-[profile.release]
-lto = "fat"
-codegen-units = 1
+license = "MPL-2.0"
+keywords = ["diagrams", "feynman", "hep", "physics"]
+categories = ["science"]
 
 [workspace.dependencies]
-itertools = "0.15"
-rayon = "1.12"
-log = "0.4"
-indexmap = "2.14"
-either = "1.16"
-rustc-hash = "2.1"
 ariadne = "0.6"
-num-complex = "0.4"
-serde = { version = "1.0", features = ["derive"] }
-unicode-ident = "1.0"
+either = "1.16"
+indexmap = "2.14"
+itertools = "0.15"
+log = "0.4"
 logos = { version = "0.16", default-features = false, features = ["std"] }
+num-complex = "0.4"
+rayon = "1.12"
+rustc-hash = "2.1"
+serde = { version = "1.0", features = ["derive"] }
 
 # Python bindings
 pyo3 = { version = "0.29" }
 pyo3-ffi = { version = "0.29" }
 pyo3-log = { version = "0.13" }
 
+approx = "0.5"
+criterion = { version = "0.8", default-features = false, features = ["cargo_bench_support", "rayon"] }
+
 # Dev-Dependencies
 paste = "1.0"
-tempfile = "3.27"
-regex = "1.12"
-test-log = "0.2"
-approx = "0.5"
-criterion = { version = "0.8", default-features = false, features = ["rayon", "cargo_bench_support"] }
 pretty_assertions = "1.4"
+regex = "1.12"
+tempfile = "3.27"
+test-log = "0.2"
+
+[workspace.lints.clippy]
+upper_case_acronyms = "allow"
+too_many_arguments = "allow"
+type_complexity = "allow"
+approx_constant = "allow"
+
+[profile.release]
+lto = "fat"
+codegen-units = 1

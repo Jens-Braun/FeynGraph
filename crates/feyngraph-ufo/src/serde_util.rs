@@ -9,7 +9,7 @@ where
     for ((c, s), v) in map.iter() {
         map_ser.serialize_entry(&format!("({c},{s})"), v)?;
     }
-    return map_ser.end();
+    map_ser.end()
 }
 
 pub(crate) fn serialize_ct_coupling_map<S>(
@@ -23,7 +23,7 @@ where
     for ((c, s, l), v) in map.iter() {
         map_ser.serialize_entry(&format!("({c},{s},{l})"), v)?;
     }
-    return map_ser.end();
+    map_ser.end()
 }
 
 pub(crate) fn deserialize_coupling_map<'de, D>(der: D) -> Result<HashMap<(usize, usize), String>, D::Error>
@@ -52,7 +52,7 @@ where
                 assert!(indices.len() == 2);
                 map.insert((indices[0], indices[1]), v);
             }
-            return Ok(map);
+            Ok(map)
         }
     }
     der.deserialize_map(CouplingMapVisitor)
@@ -84,7 +84,7 @@ where
                 assert!(indices.len() == 3);
                 map.insert((indices[0], indices[1], indices[2]), v);
             }
-            return Ok(map);
+            Ok(map)
         }
     }
     der.deserialize_map(CTCouplingMapVisitor)

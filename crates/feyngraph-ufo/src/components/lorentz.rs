@@ -207,7 +207,7 @@ pub trait Rank {
 
 impl Rank for LorentzExpression {
     fn rank(&self) -> Option<i64> {
-        return match self {
+        match self {
             Self::FConst(_) | Self::IConst(_) => Some(0),
             Self::Atom(a) => Some(match a {
                 LorentzAtom::P(..) => 1,
@@ -230,11 +230,11 @@ impl Rank for LorentzExpression {
                 _ => None,
             },
             Self::Function { .. } => unreachable!(),
-        };
+        }
     }
 
     fn ranks(&self) -> Vec<i64> {
-        return match self {
+        match self {
             Self::Product(exprs) => vec![
                 exprs
                     .iter()
@@ -251,7 +251,7 @@ impl Rank for LorentzExpression {
                 vec![x.rank().expect("Expression is not normalized")]
             }
             _ => panic!("Expression is not normalized"),
-        };
+        }
     }
 }
 
@@ -264,21 +264,21 @@ pub trait SpinMap {
 impl SpinMap for LorentzExpression {
     fn spin_pairs(&self) -> Result<Vec<Vec<(i64, i64)>>, UncontractedSpinIndex> {
         match self {
-            Self::IConst(..) | Self::FConst(..) | Self::Power(..) => return Ok(vec![Vec::new()]),
+            Self::IConst(..) | Self::FConst(..) | Self::Power(..) => Ok(vec![Vec::new()]),
             Self::Atom(a) => match a {
                 LorentzAtom::IdentityL(..)
                 | LorentzAtom::Metric(..)
                 | LorentzAtom::P(..)
-                | LorentzAtom::Epsilon(..) => return Ok(vec![Vec::new()]),
+                | LorentzAtom::Epsilon(..) => Ok(vec![Vec::new()]),
                 LorentzAtom::Identity(i, j)
                 | LorentzAtom::Gamma(_, i, j)
                 | LorentzAtom::Gamma5(i, j)
                 | LorentzAtom::ProjM(i, j)
                 | LorentzAtom::ProjP(i, j)
                 | LorentzAtom::Sigma(.., i, j)
-                | LorentzAtom::C(i, j) => return Ok(vec![vec![(*i, *j)]]),
+                | LorentzAtom::C(i, j) => Ok(vec![vec![(*i, *j)]]),
             },
-            Self::Inverse(expr) => return expr.spin_pairs(),
+            Self::Inverse(expr) => expr.spin_pairs(),
             Self::Product(exprs) => {
                 let mut pairs = {
                     let pairs = exprs
@@ -320,7 +320,7 @@ impl SpinMap for LorentzExpression {
                         }
                     }
                 }
-                return Ok(vec![contracted]);
+                Ok(vec![contracted])
             }
             Self::Sum(exprs) => Ok(exprs
                 .iter()
@@ -364,11 +364,7 @@ impl SpinMap for LorentzExpression {
         let mut spin_maps = self.spin_maps()?;
         spin_maps.sort_unstable();
         spin_maps.dedup();
-        if spin_maps.len() > 1 {
-            return Ok(None);
-        } else {
-            return Ok(spin_maps.pop());
-        }
+        if spin_maps.len() > 1 { Ok(None) } else { Ok(spin_maps.pop()) }
     }
 }
 

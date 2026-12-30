@@ -15,7 +15,7 @@ pub trait VertexBase {
         Q: Hash + Eq,
         String: Borrow<Q>,
     {
-        return *self.coupling_orders().get(coupling).unwrap_or(&0);
+        *self.coupling_orders().get(coupling).unwrap_or(&0)
     }
 
     fn degree(&self) -> usize { self.particles().len() }
@@ -55,6 +55,6 @@ pub trait VertexBase {
                 }
             }
         }
-        return true;
+        true
     }
 }

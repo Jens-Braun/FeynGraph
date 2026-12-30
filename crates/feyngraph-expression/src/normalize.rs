@@ -27,25 +27,16 @@ impl<A: ExpressionAtom> Expression<A> {
 
                 // Fold all consts to a single i64 or f64
                 let mut c_i: i64 = 0;
-                while let Some(Self::IConst(i)) = norm_exprs.pop_if(|e| match e {
-                    Self::IConst(_) => true,
-                    _ => false,
-                }) {
+                while let Some(Self::IConst(i)) = norm_exprs.pop_if(|e| matches!(e, Self::IConst(_))) {
                     c_i += i;
                 }
                 let mut c_f: f64 = 0.;
-                while let Some(Self::FConst(f)) = norm_exprs.pop_if(|e| match e {
-                    Self::FConst(_) => true,
-                    _ => false,
-                }) {
+                while let Some(Self::FConst(f)) = norm_exprs.pop_if(|e| matches!(e, Self::FConst(_))) {
                     c_f += f;
                 }
 
                 // Flatten nested sums and fold inner constants into global constant
-                while let Some(Self::Sum(mut inner)) = norm_exprs.pop_if(|e| match e {
-                    Self::Sum(_) => true,
-                    _ => false,
-                }) {
+                while let Some(Self::Sum(mut inner)) = norm_exprs.pop_if(|e| matches!(e, Self::Sum(_))) {
                     match inner.first() {
                         Some(Self::IConst(i)) => {
                             c_i += i;
@@ -80,17 +71,11 @@ impl<A: ExpressionAtom> Expression<A> {
 
                 // Fold all consts to a single i64 or f64
                 let mut c_i: i64 = 1;
-                while let Some(Self::IConst(i)) = norm_exprs.pop_if(|e| match e {
-                    Self::IConst(_) => true,
-                    _ => false,
-                }) {
+                while let Some(Self::IConst(i)) = norm_exprs.pop_if(|e| matches!(e, Self::IConst(_))) {
                     c_i *= i;
                 }
                 let mut c_f: f64 = 1.;
-                while let Some(Self::FConst(f)) = norm_exprs.pop_if(|e| match e {
-                    Self::FConst(_) => true,
-                    _ => false,
-                }) {
+                while let Some(Self::FConst(f)) = norm_exprs.pop_if(|e| matches!(e, Self::FConst(_))) {
                     c_f *= f;
                 }
                 // Early exit if the product contains a constant zero factor
@@ -100,10 +85,7 @@ impl<A: ExpressionAtom> Expression<A> {
 
                 // Collect and normalize the denominator
                 let mut denom_exprs = Vec::new();
-                while let Some(expr) = norm_exprs.pop_if(|e| match e {
-                    Self::Inverse(_) => true,
-                    _ => false,
-                }) {
+                while let Some(expr) = norm_exprs.pop_if(|e| matches!(e, Self::Inverse(_))) {
                     match expr {
                         Self::Inverse(x) => denom_exprs.push(*x),
                         _ => unreachable!(),
@@ -116,10 +98,7 @@ impl<A: ExpressionAtom> Expression<A> {
                 };
 
                 // Flatten nested products
-                while let Some(Self::Product(mut inner)) = norm_exprs.pop_if(|e| match e {
-                    Self::Product(_) => true,
-                    _ => false,
-                }) {
+                while let Some(Self::Product(mut inner)) = norm_exprs.pop_if(|e| matches!(e, Self::Product(_))) {
                     match inner.first() {
                         Some(Self::IConst(i)) => {
                             c_i *= i;
@@ -144,10 +123,7 @@ impl<A: ExpressionAtom> Expression<A> {
                 if let Some(Expression::Sum(_)) = norm_exprs.last() {
                     // Expand the sums in the product
                     let mut expr_buf = norm_exprs.pop().unwrap();
-                    while let Some(Self::Sum(inner)) = norm_exprs.pop_if(|e| match e {
-                        Self::Sum(_) => true,
-                        _ => false,
-                    }) {
+                    while let Some(Self::Sum(inner)) = norm_exprs.pop_if(|e| matches!(e, Self::Sum(_))) {
                         expr_buf = Self::merge_terms(match expr_buf {
                             Self::Sum(x) => x
                                 .into_iter()
@@ -219,13 +195,13 @@ impl<A: ExpressionAtom> Expression<A> {
                 if let res = x.cmp(y)
                     && res != Ordering::Equal
                 {
-                    return res;
+                    res
                 } else if let res = a.cmp(b)
                     && res != Ordering::Equal
                 {
-                    return res;
+                    res
                 } else {
-                    return Ordering::Equal;
+                    Ordering::Equal
                 }
             }
             (Self::Power(..), _) => Ordering::Less,
@@ -258,7 +234,7 @@ impl<A: ExpressionAtom> Expression<A> {
                         }
                     }
                 }
-                return Ordering::Equal;
+                Ordering::Equal
             }
             (Self::Function { .. }, _) => Ordering::Less,
             // Lexicographical ordering of the inner terms
@@ -273,20 +249,14 @@ impl<A: ExpressionAtom> Expression<A> {
                         x => return x,
                     }
                 }
-                return Ordering::Equal;
+                Ordering::Equal
             }
             (Self::Sum(_), Self::IConst(_) | Self::FConst(_) | Self::Atom(_)) => Ordering::Greater,
             (Self::Sum(_), _) => Ordering::Less,
             // Lexicographical ordering of the inner terms
             (Self::Product(x), Self::Product(y)) => {
-                let x_iter = x.iter().skip_while(|e| match **e {
-                    Self::IConst(_) | Self::FConst(_) => true,
-                    _ => false,
-                });
-                let y_iter = y.iter().skip_while(|e| match **e {
-                    Self::IConst(_) | Self::FConst(_) => true,
-                    _ => false,
-                });
+                let x_iter = x.iter().skip_while(|e| matches!(e, Self::IConst(_) | Self::FConst(_)));
+                let y_iter = y.iter().skip_while(|e| matches!(e, Self::IConst(_) | Self::FConst(_)));
                 match x_iter.clone().count().cmp(&y_iter.clone().count()) {
                     Ordering::Equal => (),
                     x => return x,
@@ -297,7 +267,7 @@ impl<A: ExpressionAtom> Expression<A> {
                         x => return x,
                     }
                 }
-                return Ordering::Equal;
+                Ordering::Equal
             }
             (Self::Product(_), Self::IConst(_) | Self::FConst(_) | Self::Atom(_) | Self::Sum(_)) => Ordering::Greater,
             (Self::Product(_), _) => Ordering::Less,
@@ -309,11 +279,11 @@ impl<A: ExpressionAtom> Expression<A> {
     fn peek_factors(&self) -> &[Self] {
         match self {
             Self::Product(x) => match x.first() {
-                Some(Self::IConst(_) | Self::FConst(_)) => return &x[1..],
-                Some(_) => return &x[..],
+                Some(Self::IConst(_) | Self::FConst(_)) => &x[1..],
+                Some(_) => &x[..],
                 None => unreachable!(),
             },
-            Self::IConst(_) | Self::FConst(_) => return &[],
+            Self::IConst(_) | Self::FConst(_) => &[],
             x => slice::from_ref(x),
         }
     }
@@ -323,21 +293,21 @@ impl<A: ExpressionAtom> Expression<A> {
             Self::Product(mut x) => match x.first() {
                 Some(Self::IConst(_) | Self::FConst(_)) => {
                     x.remove(0);
-                    return Some(Self::Product(x));
+                    Some(Self::Product(x))
                 }
-                Some(_) => return Some(Self::Product(x)),
+                Some(_) => Some(Self::Product(x)),
                 None => unreachable!(),
             },
-            Self::IConst(_) | Self::FConst(_) => return None,
-            x => return Some(x),
+            Self::IConst(_) | Self::FConst(_) => None,
+            x => Some(x),
         }
     }
 
     fn take_const(&self) -> Option<Self> {
         match self {
             Self::Product(x) => match x.first() {
-                Some(expr @ (Self::IConst(_) | Self::FConst(_))) => return Some(expr.clone()),
-                Some(_) => return None,
+                Some(expr @ (Self::IConst(_) | Self::FConst(_))) => Some(expr.clone()),
+                Some(_) => None,
                 None => unreachable!(),
             },
             x @ (Self::IConst(_) | Self::FConst(_)) => Some(x.clone()),
@@ -382,7 +352,7 @@ impl<A: ExpressionAtom> Expression<A> {
             _ => {
                 result.shrink_to_fit();
                 result.sort_unstable_by(|x, y| x.cmp(y));
-                return Self::Sum(result);
+                Self::Sum(result)
             }
         }
     }

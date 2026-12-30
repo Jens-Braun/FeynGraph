@@ -64,7 +64,7 @@ pub fn contract_index_map(mut connections: Vec<(i64, i64)>) -> Vec<i64> {
         res[start as usize] = current;
         res[current as usize] = start;
     }
-    return res;
+    res
 }
 
 /// Contract all internal (negative) indices in a list of connected indices.

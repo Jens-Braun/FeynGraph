@@ -32,7 +32,7 @@ pub(super) fn expression<'s>(lex: &mut Lexer<'s>, sink: &mut DiagnosticSink) -> 
         Ok(Token::Ident(_)) => {
             let path = dot_path(lex, sink);
             match lex.peek_skip() {
-                Some(Spanned { inner: Ok(Token::LParen), .. }) => call_continue(lex, sink, path).map(|c| Expr::Call(c)),
+                Some(Spanned { inner: Ok(Token::LParen), .. }) => call_continue(lex, sink, path).map(Expr::Call),
                 _ => path.map(|p| Expr::Atom(Atom::Path(p))),
             }
         }
@@ -45,7 +45,7 @@ pub(super) fn expression<'s>(lex: &mut Lexer<'s>, sink: &mut DiagnosticSink) -> 
             | Token::LParen
             | Token::LBrack
             | Token::LBrace,
-        ) => atom(lex, sink).map(|a| Expr::Atom(a)),
+        ) => atom(lex, sink).map(Expr::Atom),
         _ => {
             let span = consume_until_sep(lex);
             sink.push(UnexpectedInput::expected("expression", span));

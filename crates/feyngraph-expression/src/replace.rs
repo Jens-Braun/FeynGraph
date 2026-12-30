@@ -23,7 +23,6 @@ impl<A: ExpressionAtom> Expression<A> {
                             // Full expression did not match, but a sub expression still might
                             let matches = s_exprs
                                 .windows(q_exprs.len())
-                                .into_iter()
                                 .enumerate()
                                 .filter_map(|(i, s)| if s == q_exprs.as_slice() { Some(i) } else { None })
                                 .collect::<Vec<_>>();
@@ -50,7 +49,6 @@ impl<A: ExpressionAtom> Expression<A> {
                             // Full expression did not match, but a sub expression still might
                             let matches = s_exprs
                                 .windows(q_exprs.len())
-                                .into_iter()
                                 .enumerate()
                                 .filter_map(|(i, s)| if s == q_exprs.as_slice() { Some(i) } else { None })
                                 .collect::<Vec<_>>();

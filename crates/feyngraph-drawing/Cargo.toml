@@ -1,32 +1,35 @@
 [package]
-authors.workspace = true
-categories.workspace = true
-description.workspace = true
-edition.workspace = true
-keywords.workspace = true
-license.workspace = true
 name = "feyngraph-drawing"
-repository.workspace = true
 version = "0.0.1"
+authors.workspace = true
+edition.workspace = true
+description.workspace = true
+repository.workspace = true
+license.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[features]
+serde = ["dep:serde"]
+svg-tex = ["dep:ratex-katex-fonts", "dep:ratex-layout", "dep:ratex-parser", "dep:ratex-types", "dep:ttf-parser"]
 
 [dependencies]
-feyngraph-core = { path = "../feyngraph-core", features = ["_internal_api"] }
-model = { package = "feyngraph-model", path = "../feyngraph-model" }
-util = { package = "feyngraph-util", path = "../feyngraph-util" }
-itertools = { workspace = true }
 either = { workspace = true }
+feyngraph-core = { path = "../feyngraph-core", features = ["_internal_api"] }
+itertools = { workspace = true }
+model = { package = "feyngraph-model", path = "../feyngraph-model" }
 ratex-katex-fonts = { version = "0.1.16", optional = true }
 ratex-layout = { version = "0.1.16", default-features = false, optional = true }
 ratex-parser = { version = "0.1.16", default-features = false, optional = true }
 ratex-types = { version = "0.1.16", optional = true }
-ttf-parser = { version = "0.25", optional = true }
 serde = { workspace = true, optional = true }
-
-[features]
-svg-tex = ["dep:ratex-katex-fonts", "dep:ratex-layout", "dep:ratex-parser", "dep:ratex-types", "dep:ttf-parser"]
-serde = ["dep:serde"]
+ttf-parser = { version = "0.25", optional = true }
+util = { package = "feyngraph-util", path = "../feyngraph-util" }
 
 [dev-dependencies]
 approx = { workspace = true }
 pretty_assertions = { workspace = true }
-ufo = { package = "feyngraph-ufo", path = "../feyngraph-ufo"}
+ufo = { package = "feyngraph-ufo", path = "../feyngraph-ufo" }
+
+[lints]
+workspace = true

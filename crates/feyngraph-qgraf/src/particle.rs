@@ -27,8 +27,8 @@ impl QGRAFParticle {
         let anti_name = anti_name.into();
         let self_anti = name == anti_name;
         Self {
-            name: name,
-            anti_name: anti_name,
+            name,
+            anti_name,
             id,
             fermi,
             self_anti,

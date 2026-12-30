@@ -53,7 +53,7 @@ impl<A: ExpressionAtom + ChainIndices> ChainIndices for Expression<A> {
                 }
             }
             Self::Product(exprs) => {
-                let mut pairs = exprs.iter().map(|e| e.chain_indices()).flatten().collect();
+                let mut pairs = exprs.iter().filter_map(|e| e.chain_indices()).collect();
                 util::resolve_negative(&mut pairs);
                 match pairs.len() {
                     0 => None,

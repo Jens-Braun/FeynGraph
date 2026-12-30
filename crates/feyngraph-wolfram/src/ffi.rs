@@ -105,7 +105,6 @@ impl SelectorArgs {
 }
 
 #[unsafe(no_mangle)]
-#[expect(clippy::too_many_arguments)]
 pub unsafe extern "C" fn feyngraph_wolfram_draw_topologies(
     n_legs: usize,
     n_loops: usize,
@@ -125,15 +124,14 @@ pub unsafe extern "C" fn feyngraph_wolfram_draw_topologies(
         let n_cols = (n_cols != 0).then_some(n_cols);
         let topo_gen = TopologyGenerator::new(n_legs, n_loops, TopologyModel::from(degrees), None);
         let topos = topo_gen.generate();
-        return Ok(match indices {
+        Ok(match indices {
             Some(indices) => topos.draw::<WolframBackend>(indices, n_cols),
             None => topos.draw_range::<WolframBackend>(.., n_cols),
-        });
+        })
     })
 }
 
 #[unsafe(no_mangle)]
-#[expect(clippy::too_many_arguments)]
 pub unsafe extern "C" fn feyngraph_wolfram_draw_diagrams(
     in_particles: *const *const c_char,
     n_in: usize,
@@ -253,7 +251,6 @@ pub unsafe extern "C" fn feyngraph_wolfram_draw_diagrams(
 }
 
 #[unsafe(no_mangle)]
-#[expect(clippy::too_many_arguments)]
 pub unsafe extern "C" fn feyngraph_wolfram_generate_diagrams(
     in_particles: *const *const c_char,
     n_in: usize,
@@ -362,7 +359,6 @@ pub unsafe extern "C" fn feyngraph_wolfram_generate_diagrams(
 }
 
 #[unsafe(no_mangle)]
-#[expect(clippy::too_many_arguments)]
 pub unsafe extern "C" fn feyngraph_feyncalc_amplitude(
     in_particles: *const *const c_char,
     n_in: usize,

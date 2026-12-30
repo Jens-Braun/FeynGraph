@@ -27,7 +27,7 @@ use crate::{
     },
 };
 
-const REQUIRED_MODULES: [&'static str; 7] = [
+const REQUIRED_MODULES: [&str; 7] = [
     "__init__",
     "particles",
     "couplings",
@@ -37,7 +37,7 @@ const REQUIRED_MODULES: [&'static str; 7] = [
     "coupling_orders",
 ];
 
-const IGNORE_MODULES: [&'static str; 1] = ["object_library"];
+const IGNORE_MODULES: [&str; 1] = ["object_library"];
 
 #[derive(Debug)]
 pub(crate) struct NativeDriver {
@@ -140,7 +140,7 @@ impl NativeDriver {
                 .filter_map(|(_, path)| {
                     if path.first().map(|s| s.as_str()) == Some(".") && path.len() > 1 {
                         if path.len() == 2 && IGNORE_MODULES.contains(&path.last().unwrap().as_str()) {
-                            return None;
+                            None
                         } else {
                             Some(&path[1..])
                         }
@@ -201,9 +201,9 @@ impl NativeDriver {
                 Some(e) => Err(e),
             }
         } else {
-            return Err(UFOError {
+            Err(UFOError {
                 kind: ErrorKind::ParseError("Unable to parse `__init__.py`".to_owned()),
-            });
+            })
         }
     }
 

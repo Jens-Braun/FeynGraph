@@ -62,10 +62,7 @@ fn expr_impl<'s, T: ExpressionAtom>(
                 }
                 Some(bp) => {
                     let rhs = expr_impl(lex, sink, atom, bp);
-                    match rhs {
-                        None => None,
-                        Some(rhs) => Some(fold_prefix(&tok, rhs)),
-                    }
+                    rhs.map(|rhs| fold_prefix(&tok, rhs))
                 }
             }
         }
@@ -185,25 +182,21 @@ pub(crate) fn atom<'s>(
                             }
                         }
                     }
-                    if success {
-                        return Some((head, Some(res)));
-                    } else {
-                        return None;
-                    }
+                    if success { Some((head, Some(res))) } else { None }
                 }
-                _ => return Some((head, None)),
+                _ => Some((head, None)),
             }
         } else {
             let span = consume_until_sep(lex);
             let _ = consume_list(lex);
             sink.push(InvalidIdent::new(span));
-            return None;
+            None
         }
     } else {
         let id_span = consume_until_sep(lex);
         sink.push(InvalidIdent::new(id_span));
         let _ = consume_list(lex);
-        return None;
+        None
     }
 }
 
@@ -212,23 +205,23 @@ pub(crate) fn int<'s>(lex: &mut MathLex<'s>, sink: &mut DiagnosticSink) -> Optio
         Err(_) => {
             let span = consume_until_sep(lex);
             sink.push(InvalidInt::new(span));
-            return None;
+            None
         }
         Ok(t) => match t {
             Token::Int(_) => {
                 let Spanned { span, inner } = lex.next().unwrap();
                 if lex.peek_sep() || lex.peek().is_none() {
-                    return Some(Spanned { span, inner: inner.unwrap().int() });
+                    Some(Spanned { span, inner: inner.unwrap().int() })
                 } else {
                     let rest = consume_until_sep(lex);
                     sink.push(InvalidInt::new(span.start..rest.end));
-                    return None;
+                    None
                 }
             }
             _ => {
                 let span = consume_until_sep(lex);
                 sink.push(UnexpectedInput::expected("integer", span));
-                return None;
+                None
             }
         },
     }
@@ -239,21 +232,21 @@ pub(crate) fn float<'s>(lex: &mut MathLex<'s>, sink: &mut DiagnosticSink) -> Opt
         Err(_) => {
             let span = consume_until_sep(lex);
             sink.push(InvalidFloat::new(span));
-            return None;
+            None
         }
         Ok(t) => match t {
             Token::Float(_) => {
                 let Spanned { span, inner } = lex.next().unwrap();
                 if lex.peek_sep() || lex.peek().is_none() {
-                    return Some(Spanned { span, inner: inner.unwrap().float() });
+                    Some(Spanned { span, inner: inner.unwrap().float() })
                 } else {
-                    return None;
+                    None
                 }
             }
             _ => {
                 let span = consume_until_sep(lex);
                 sink.push(UnexpectedInput::expected("float", span));
-                return None;
+                None
             }
         },
     }
@@ -264,22 +257,18 @@ pub(crate) fn ident<'s>(lex: &mut MathLex<'s>, sink: &mut DiagnosticSink) -> Opt
         Err(_) => {
             let span = consume_until_sep(lex);
             sink.push(InvalidIdent::new(span));
-            return None;
+            None
         }
         Ok(t) => match t {
             Token::Ident(_) => {
                 let Spanned { span, inner } = lex.next().unwrap();
                 let s = inner.unwrap().ident();
-                if lex.peek_sep() {
-                    return Some(Spanned { inner: s, span });
-                } else {
-                    return None;
-                }
+                if lex.peek_sep() { Some(Spanned { inner: s, span }) } else { None }
             }
             _ => {
                 let span = consume_until_sep(lex);
                 sink.push(UnexpectedInput::expected("ident", span));
-                return None;
+                None
             }
         },
     }
@@ -295,7 +284,7 @@ pub(crate) fn consume_until_sep<'s>(lex: &mut MathLex<'s>) -> Range<usize> {
         let t = lex.next().unwrap();
         span.end = t.span.end;
     }
-    return span;
+    span
 }
 
 pub(crate) fn consume_atom<'s>(lex: &mut MathLex<'s>) -> Range<usize> {
@@ -313,7 +302,7 @@ pub(crate) fn consume_atom<'s>(lex: &mut MathLex<'s>) -> Range<usize> {
         let t = lex.next().unwrap();
         span.end = t.span.end;
     }
-    return span;
+    span
 }
 
 pub(crate) fn consume_list<'s>(lex: &mut MathLex<'s>) -> Range<usize> {
@@ -336,7 +325,7 @@ pub(crate) fn consume_list<'s>(lex: &mut MathLex<'s>) -> Range<usize> {
             span.end = lex.next().unwrap().span.end;
         }
     }
-    return span;
+    span
 }
 
 #[cfg(test)]

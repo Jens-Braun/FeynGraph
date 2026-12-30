@@ -53,9 +53,9 @@ impl<T> DiagnosticContainer<T> {
     pub fn get(self) -> Option<T> { self.result }
     pub fn split(self) -> (Option<T>, Vec<DiagnosticContext>) { (self.result, self.diagnostics) }
     pub fn is_some(&self) -> bool { self.result.is_some() }
-    pub fn emit(&self) -> std::io::Result<()> { self.diagnostics.iter().map(|d| d.emit()).collect() }
-    pub fn emit_err(&self) -> std::io::Result<()> { self.diagnostics.iter().map(|d| d.emit_err()).collect() }
-    pub fn emit_warn(&self) -> std::io::Result<()> { self.diagnostics.iter().map(|d| d.emit_warn()).collect() }
+    pub fn emit(&self) -> std::io::Result<()> { self.diagnostics.iter().try_for_each(|d| d.emit()) }
+    pub fn emit_err(&self) -> std::io::Result<()> { self.diagnostics.iter().try_for_each(|d| d.emit_err()) }
+    pub fn emit_warn(&self) -> std::io::Result<()> { self.diagnostics.iter().try_for_each(|d| d.emit_warn()) }
 }
 
 #[derive(Debug, PartialEq)]
@@ -93,10 +93,9 @@ impl DiagnosticSink {
     pub fn push(&mut self, err: impl Diagnostic + 'static) {
         if let Some(e) = self.diagnostics.last_mut()
             && let Some((span, new)) = err.expected()
+            && e.try_merge_expected(span, new)
         {
-            if e.try_merge_expected(span, new) {
-                return;
-            }
+            return;
         }
         self.diagnostics.push(Box::new(err) as Box<dyn Diagnostic>);
     }
@@ -147,6 +146,10 @@ impl DiagnosticSink {
         }
         Ok(())
     }
+}
+
+impl Default for DiagnosticSink {
+    fn default() -> Self { Self::new() }
 }
 
 #[derive(Debug, Clone)]
@@ -337,7 +340,7 @@ pub struct InvalidInt {
 }
 
 impl InvalidInt {
-    pub fn new(span: Range<usize>) -> Self { return Self { span }; }
+    pub fn new(span: Range<usize>) -> Self { Self { span } }
 }
 
 impl Diagnostic for InvalidInt {
@@ -361,7 +364,7 @@ pub struct InvalidFloat {
 }
 
 impl InvalidFloat {
-    pub fn new(span: Range<usize>) -> Self { return Self { span }; }
+    pub fn new(span: Range<usize>) -> Self { Self { span } }
 }
 
 impl Diagnostic for InvalidFloat {
@@ -388,7 +391,7 @@ pub struct InvalidString {
 }
 
 impl InvalidString {
-    pub fn new(span: Range<usize>) -> Self { return Self { span }; }
+    pub fn new(span: Range<usize>) -> Self { Self { span } }
 }
 
 impl Diagnostic for InvalidString {

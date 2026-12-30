@@ -35,67 +35,66 @@ pub(crate) struct PyLeg {
 
 #[pymethods]
 impl PyLeg {
-    fn __repr__(&self) -> String { return format!("{:#?}", self.leg); }
+    fn __repr__(&self) -> String { format!("{:#?}", self.leg) }
 
-    fn __str__(&self) -> String { return format!("{}", self); }
+    fn __str__(&self) -> String { format!("{}", self) }
 
-    fn __eq__(&self, other: &PyLeg) -> bool { return self.leg_index == other.leg_index; }
+    fn __eq__(&self, other: &PyLeg) -> bool { self.leg_index == other.leg_index }
 
     pub fn vertices(&self) -> Vec<PyVertex> {
-        return vec![PyVertex {
+        vec![PyVertex {
             container: self.container.clone(),
             diagram: self.diagram.clone(),
             vertex: Arc::new(self.diagram.diagram.vertices[self.leg.vertex].clone()),
             index: self.leg.vertex,
-        }];
+        }]
     }
 
     #[pyo3(signature = (_index = 0))]
     pub fn vertex(&self, _index: usize) -> PyVertex {
-        return PyVertex {
+        PyVertex {
             container: self.container.clone(),
             diagram: self.diagram.clone(),
             vertex: Arc::new(self.diagram.diagram.vertices[self.leg.vertex].clone()),
             index: self.leg.vertex,
-        };
+        }
     }
 
     pub fn particle(&self) -> PyParticle {
-        return if self.invert_particle {
+        if self.invert_particle {
             self.container.model().anti_particle(self.leg.particle).clone()
         } else {
             self.container.model().particle(self.leg.particle).clone()
-        };
+        }
     }
 
     #[pyo3(signature = (_vertex = 0))]
     pub fn ray_index(&self, _vertex: usize) -> usize {
-        return self.diagram.diagram.vertices[self.leg.vertex]
+        self.diagram.diagram.vertices[self.leg.vertex]
             .propagators
             .iter()
             .position(|p| (*p + self.diagram.n_ext() as isize) as usize == self.leg_index)
-            .unwrap();
+            .unwrap()
     }
 
     #[pyo3(signature = (_vertex = 0))]
     pub fn ray_index_ordered(&self, _vertex: usize) -> usize {
-        return self
-            .diagram
+        self.diagram
             .vertex(self.leg.vertex)
             .propagators_ordered()
             .iter()
             .position(|p| if let either::Left(l) = p { l.id() == self.leg_index } else { false })
-            .unwrap();
+            .unwrap()
     }
 
-    pub fn id(&self) -> usize { return self.leg_index; }
+    pub fn id(&self) -> usize { self.leg_index }
 
     pub fn momentum(&self) -> Vec<i8> {
-        return if self.invert_momentum {
+        if self.invert_momentum {
             self.leg.momentum.iter().map(|x| -*x).collect_vec()
         } else {
             self.leg.momentum.clone()
-        };
+        }
     }
 
     pub fn momentum_str(&self) -> String {
@@ -120,7 +119,7 @@ impl PyLeg {
                 x => write!(&mut result, "{}{}*{}", sign, x, momentum_labels[i]).unwrap(),
             }
         }
-        return result;
+        result
     }
 }
 
@@ -160,14 +159,14 @@ pub(crate) struct PyPropagator {
 
 #[pymethods]
 impl PyPropagator {
-    fn __repr__(&self) -> String { return format!("{:#?}", self.propagator); }
+    fn __repr__(&self) -> String { format!("{:#?}", self.propagator) }
 
-    fn __str__(&self) -> String { return format!("{}", self); }
+    fn __str__(&self) -> String { format!("{}", self) }
 
-    fn __eq__(&self, other: &PyPropagator) -> bool { return self.index == other.index; }
+    fn __eq__(&self, other: &PyPropagator) -> bool { self.index == other.index }
 
     pub fn normalize(&self) -> PyPropagator {
-        return if self.particle().is_anti() {
+        if self.particle().is_anti() {
             Self {
                 container: self.container.clone(),
                 diagram: self.diagram.clone(),
@@ -177,7 +176,7 @@ impl PyPropagator {
             }
         } else {
             self.clone()
-        };
+        }
     }
 
     pub fn invert(&self) -> PyPropagator {
@@ -191,7 +190,7 @@ impl PyPropagator {
     }
 
     pub fn vertices(&self) -> Vec<PyVertex> {
-        return if self.invert {
+        if self.invert {
             self.propagator
                 .vertices
                 .iter()
@@ -214,25 +213,25 @@ impl PyPropagator {
                     index: *i,
                 })
                 .collect_vec()
-        };
+        }
     }
 
     pub fn vertex(&self, index: usize) -> PyVertex {
         let i = if self.invert { 1 - index } else { index };
-        return PyVertex {
+        PyVertex {
             container: self.container.clone(),
             diagram: self.diagram.clone(),
             vertex: Arc::new(self.diagram.diagram.vertices[self.propagator.vertices[i]].clone()),
             index: self.propagator.vertices[i],
-        };
+        }
     }
 
     pub fn particle(&self) -> PyParticle {
-        return if self.invert {
+        if self.invert {
             self.container.model().anti_particle(self.propagator.particle).clone()
         } else {
             self.container.model().particle(self.propagator.particle).clone()
-        };
+        }
     }
 
     pub fn ray_index(&self, index: usize) -> usize {
@@ -242,20 +241,19 @@ impl PyPropagator {
             .iter()
             .position(|p| *p == self.index as isize)
             .unwrap();
-        return if self.propagator.vertices[0] == self.propagator.vertices[1] {
+        if self.propagator.vertices[0] == self.propagator.vertices[1] {
             // If the propagator is a self-loop, the vertex' propagator list contains `self.index` twice - at `pos` and at `pos+1`.
             // Since the direction of a self-loop is always ambiguous, it is fixed such that it always runs from the leg at `pos`
             // to the leg at `pos+1`.
             pos + i
         } else {
             pos
-        };
+        }
     }
 
     pub fn ray_index_ordered(&self, index: usize) -> usize {
         let mut seen = false;
-        return self
-            .vertex(index)
+        self.vertex(index)
             .propagators_ordered()
             .iter()
             .position(|p| {
@@ -266,39 +264,35 @@ impl PyPropagator {
                                 if p.particle().is_self_anti() {
                                     if !seen {
                                         seen = true;
-                                        return false;
+                                        false
                                     } else {
-                                        return true;
+                                        true
                                     }
                                 } else {
-                                    return p.particle().is_anti();
+                                    p.particle().is_anti()
                                 }
                             } else {
-                                if p.particle().is_self_anti() {
-                                    return true;
-                                } else {
-                                    return !p.particle().is_anti();
-                                }
+                                if p.particle().is_self_anti() { true } else { !p.particle().is_anti() }
                             }
                         } else {
-                            return true;
+                            true
                         }
                     } else {
-                        return false;
+                        false
                     }
                 } else {
                     false
                 }
             })
-            .unwrap();
+            .unwrap()
     }
 
     pub fn momentum(&self) -> Vec<i8> {
-        return if self.invert {
+        if self.invert {
             self.propagator.momentum.iter().map(|x| -*x).collect_vec()
         } else {
             self.propagator.momentum.clone()
-        };
+        }
     }
 
     pub fn momentum_str(&self) -> String {
@@ -323,10 +317,10 @@ impl PyPropagator {
                 x => write!(&mut result, "{}{}*{}", sign, x, momentum_labels[i]).unwrap(),
             }
         }
-        return result;
+        result
     }
 
-    pub fn id(&self) -> usize { return self.index + self.diagram.n_ext(); }
+    pub fn id(&self) -> usize { self.index + self.diagram.n_ext() }
 }
 
 impl std::fmt::Display for PyPropagator {
@@ -366,15 +360,14 @@ pub(crate) struct PyVertex {
 
 #[pymethods]
 impl PyVertex {
-    fn __repr__(&self) -> String { return format!("{:#?}", self.vertex); }
+    fn __repr__(&self) -> String { format!("{:#?}", self.vertex) }
 
-    fn __str__(&self) -> String { return format!("{}", self); }
+    fn __str__(&self) -> String { format!("{}", self) }
 
-    fn __eq__(&self, other: &PyVertex) -> bool { return self.index == other.index; }
+    fn __eq__(&self, other: &PyVertex) -> bool { self.index == other.index }
 
     pub fn propagators(&self) -> Vec<Either<PyLeg, PyPropagator>> {
-        return self
-            .vertex
+        self.vertex
             .propagators
             .iter()
             .enumerate()
@@ -406,14 +399,13 @@ impl PyVertex {
                     })
                 }
             })
-            .collect_vec();
+            .collect_vec()
     }
 
     pub fn propagators_ordered(&self) -> Vec<Either<PyLeg, PyPropagator>> {
         let props = self.propagators();
         let mut seen = vec![false; self.vertex.propagators.len()];
-        return self
-            .container
+        self.container
             .model()
             .vertex(self.vertex.interaction)
             .particles()
@@ -433,38 +425,33 @@ impl PyVertex {
                 }
                 unreachable!();
             })
-            .collect();
+            .collect()
     }
 
-    pub fn interaction(&self) -> PyInteraction {
-        return self.container.model().vertex(self.vertex.interaction).clone();
-    }
+    pub fn interaction(&self) -> PyInteraction { self.container.model().vertex(self.vertex.interaction).clone() }
 
     pub fn particles_ordered(&self) -> Vec<PyParticle> {
-        return self
-            .interaction()
+        self.interaction()
             .particles()
             .iter()
             .map(|p| self.container.model().particle_by_name(p).unwrap().clone())
-            .collect_vec();
+            .collect_vec()
     }
 
-    pub fn id(&self) -> usize { return self.index; }
+    pub fn id(&self) -> usize { self.index }
 
-    pub fn degree(&self) -> usize { return self.vertex.propagators.len(); }
+    pub fn degree(&self) -> usize { self.vertex.propagators.len() }
 
-    pub fn match_particles(&self, query: Vec<String>) -> bool {
-        return self.interaction().match_particles(query.iter());
-    }
+    pub fn match_particles(&self, query: Vec<String>) -> bool { self.interaction().match_particles(query.iter()) }
 
     pub fn match_particle_combinations(&self, query: Vec<Vec<String>>) -> bool {
         if query.len() != self.interaction().particles().len() {
             return false;
         }
-        return query
+        query
             .iter()
             .multi_cartesian_product()
-            .any(|q| self.interaction().match_particles(q.iter().map(|s| *s)));
+            .any(|q| self.interaction().match_particles(q.iter().copied()))
     }
 }
 
@@ -495,27 +482,27 @@ pub(crate) struct PyDiagram {
 
 #[pymethods]
 impl PyDiagram {
-    fn __repr__(&self) -> String { return format!("{:#?}", self.diagram); }
+    fn __repr__(&self) -> String { format!("{:#?}", self.diagram) }
 
     fn __str__(&self) -> String {
-        return format!(
+        format!(
             "{}",
             DiagramView::new(
                 &self.container.model(),
                 self.diagram.as_ref(),
                 &self.container.momentum_labels()
             )
-        );
+        )
     }
 
     #[cfg(feature = "drawing")]
     fn _repr_svg_(&self) -> String {
-        return DiagramView::new(
+        DiagramView::new(
             &self.container.model(),
             self.diagram.as_ref(),
             &self.container.momentum_labels(),
         )
-        .draw_svg_string();
+        .draw_svg_string()
     }
 
     #[cfg(feature = "drawing")]
@@ -582,8 +569,7 @@ impl PyDiagram {
     }
 
     pub(crate) fn incoming(&self) -> Vec<PyLeg> {
-        return self
-            .diagram
+        self.diagram
             .incoming_legs
             .iter()
             .enumerate()
@@ -595,12 +581,11 @@ impl PyDiagram {
                 invert_particle: false,
                 invert_momentum: false,
             })
-            .collect_vec();
+            .collect_vec()
     }
 
     pub(crate) fn outgoing(&self) -> Vec<PyLeg> {
-        return self
-            .diagram
+        self.diagram
             .outgoing_legs
             .iter()
             .enumerate()
@@ -612,19 +597,18 @@ impl PyDiagram {
                 invert_particle: true,
                 invert_momentum: false,
             })
-            .collect_vec();
+            .collect_vec()
     }
 
     pub(crate) fn legs(&self) -> Vec<PyLeg> {
         let mut tmp = Vec::with_capacity(self.n_ext());
         tmp.extend(self.incoming());
         tmp.extend(self.outgoing());
-        return tmp;
+        tmp
     }
 
     pub(crate) fn propagators(&self) -> Vec<PyPropagator> {
-        return self
-            .diagram
+        self.diagram
             .propagators
             .iter()
             .enumerate()
@@ -635,31 +619,30 @@ impl PyDiagram {
                 index: i,
                 invert: false,
             })
-            .collect_vec();
+            .collect_vec()
     }
 
     pub(crate) fn propagator(&self, index: usize) -> PyPropagator {
-        return PyPropagator {
+        PyPropagator {
             container: self.container.clone(),
             diagram: Arc::new(self.clone()),
             propagator: Arc::new(self.diagram.propagators[index].clone()),
             index,
             invert: false,
-        };
+        }
     }
 
     pub(crate) fn vertex(&self, index: usize) -> PyVertex {
-        return PyVertex {
+        PyVertex {
             container: self.container.clone(),
             diagram: Arc::new(self.clone()),
             vertex: Arc::new(self.diagram.vertices[index].clone()),
             index,
-        };
+        }
     }
 
     pub(crate) fn vertices(&self) -> Vec<PyVertex> {
-        return self
-            .diagram
+        self.diagram
             .vertices
             .iter()
             .enumerate()
@@ -669,13 +652,12 @@ impl PyDiagram {
                 vertex: Arc::new(v.clone()),
                 index: i,
             })
-            .collect_vec();
+            .collect_vec()
     }
 
     pub(crate) fn loop_vertices(&self, index: usize) -> Vec<PyVertex> {
         let loop_index = self.n_ext() + index;
-        return self
-            .diagram
+        self.diagram
             .vertices
             .iter()
             .enumerate()
@@ -694,13 +676,12 @@ impl PyDiagram {
                     None
                 }
             })
-            .collect_vec();
+            .collect_vec()
     }
 
     pub(crate) fn chord(&self, index: usize) -> Vec<PyPropagator> {
         let loop_index = self.n_ext() + index;
-        return self
-            .diagram
+        self.diagram
             .propagators
             .iter()
             .enumerate()
@@ -709,37 +690,33 @@ impl PyDiagram {
                     if prop.momentum[loop_index] != 0 { Some(self.propagator(i)) } else { None }
                 },
             )
-            .collect_vec();
+            .collect_vec()
     }
 
     pub fn loopsize(&self, index: usize) -> usize {
         let loop_index = self.n_ext() + index;
-        return self
-            .diagram
+        self.diagram
             .propagators
             .iter()
             .filter(|prop| prop.momentum[loop_index] != 0)
-            .count();
+            .count()
     }
 
     pub(crate) fn bridges(&self) -> Vec<PyPropagator> {
-        return self.diagram.bridges.iter().map(|i| self.propagator(*i)).collect_vec();
+        self.diagram.bridges.iter().map(|i| self.propagator(*i)).collect_vec()
     }
 
-    pub(crate) fn n_ext(&self) -> usize { return self.diagram.incoming_legs.len() + self.diagram.outgoing_legs.len(); }
+    pub(crate) fn n_ext(&self) -> usize { self.diagram.incoming_legs.len() + self.diagram.outgoing_legs.len() }
 
-    pub(crate) fn symmetry_factor(&self) -> usize {
-        return self.diagram.vertex_symmetry * self.diagram.propagator_symmetry;
-    }
+    pub(crate) fn symmetry_factor(&self) -> usize { self.diagram.vertex_symmetry * self.diagram.propagator_symmetry }
 
-    pub(crate) fn sign(&self) -> i8 { return self.diagram.sign; }
+    pub(crate) fn sign(&self) -> i8 { self.diagram.sign }
 
     pub(crate) fn order(&self, coupling: String) -> usize {
-        return self
-            .vertices()
+        self.vertices()
             .into_iter()
             .map(|v| v.interaction().order(&coupling))
-            .sum::<usize>();
+            .sum::<usize>()
     }
 
     pub fn orders(&self) -> HashMap<String, usize> {
@@ -753,29 +730,26 @@ impl PyDiagram {
                 }
             }
         }
-        return result;
+        result
     }
 
     pub fn count_particles(&self, particles: Vec<String>) -> usize {
-        return self
-            .propagators()
+        self.propagators()
             .into_iter()
             .filter(|p| particles.iter().any(|ref_part| *ref_part == p.particle().name()))
-            .count();
+            .count()
     }
 
     pub(crate) fn count_vertices(&self, particles: Vec<String>) -> usize {
-        return self
-            .vertices()
+        self.vertices()
             .iter()
             .filter(|v| v.match_particles(particles.clone()))
-            .count();
+            .count()
     }
 
     pub fn color_tadpole(&self, index: usize) -> bool {
         let momentum_index = self.n_ext() + index;
-        return self
-            .loop_vertices(index)
+        self.loop_vertices(index)
             .into_iter()
             .map(|v| {
                 v.propagators()
@@ -788,12 +762,12 @@ impl PyDiagram {
                     .count()
             })
             .sum::<usize>()
-            == 1;
+            == 1
     }
 
-    pub(crate) fn n_in(&self) -> usize { return self.diagram.n_in(); }
+    pub(crate) fn n_in(&self) -> usize { self.diagram.n_in() }
 
-    pub(crate) fn n_out(&self) -> usize { return self.diagram.n_out(); }
+    pub(crate) fn n_out(&self) -> usize { self.diagram.n_out() }
 }
 
 #[derive(Clone)]
@@ -803,12 +777,12 @@ pub(crate) struct PyDiagramSelector(DiagramSelector<PyModel>);
 
 #[pymethods]
 impl PyDiagramSelector {
-    pub fn __str__(&self) -> String { return format!("{:#?}", self.0); }
+    pub fn __str__(&self) -> String { format!("{:#?}", self.0) }
 
-    fn __repr__(&self) -> String { return format!("{:#?}", self.0); }
+    fn __repr__(&self) -> String { format!("{:#?}", self.0) }
 
     #[new]
-    pub fn new() -> Self { return Self(DiagramSelector::default()); }
+    pub fn new() -> Self { Self(DiagramSelector::default()) }
 
     pub fn select_opi_components(&mut self, opi_count: usize) { self.0.select_opi_components(opi_count); }
 
@@ -860,7 +834,7 @@ impl PyDiagramSelector {
 
     fn select_vertex_degree(&mut self, degree: usize, count: usize) { self.0.select_vertex_degree(degree, count); }
 
-    fn __deepcopy__(&self, _memo: Py<PyDict>) -> Self { return self.clone(); }
+    fn __deepcopy__(&self, _memo: Py<PyDict>) -> Self { self.clone() }
 }
 
 #[derive(Clone)]
@@ -870,10 +844,10 @@ pub(crate) struct PyDiagramContainer(pub(crate) Arc<DiagramContainer<PyModel>>);
 
 #[pymethods]
 impl PyDiagramContainer {
-    fn query(&self, selector: &PyDiagramSelector) -> Option<usize> { return self.0.query(&selector.0); }
+    fn query(&self, selector: &PyDiagramSelector) -> Option<usize> { self.0.query(&selector.0) }
 
     fn query_function(&self, py: Python<'_>, f: Py<PyAny>) -> Option<usize> {
-        return if let Some((i, _)) = self.0.iter().find_position(|diagram| {
+        if let Some((i, _)) = self.0.iter().find_position(|diagram| {
             f.call1(
                 py,
                 (PyDiagram {
@@ -888,43 +862,43 @@ impl PyDiagramContainer {
             Some(i)
         } else {
             None
-        };
+        }
     }
 
     #[cfg(feature = "drawing")]
     #[pyo3(signature = (diagrams, n_cols = None))]
     fn draw_svg_string(&self, diagrams: Vec<usize>, n_cols: Option<usize>) -> String {
-        return self.0.draw_svg_string(&diagrams, n_cols);
+        self.0.draw_svg_string(&diagrams, n_cols)
     }
 
     #[cfg(feature = "drawing")]
     #[pyo3(signature = (diagrams, n_cols = None))]
     fn draw_tikz_string(&self, diagrams: Vec<usize>, n_cols: Option<usize>) -> String {
-        return self.0.draw_tikz_string(&diagrams, n_cols);
+        self.0.draw_tikz_string(&diagrams, n_cols)
     }
 
     #[cfg(feature = "drawing")]
     #[pyo3(signature = (diagrams, n_cols = None))]
     fn draw_typst_string(&self, diagrams: Vec<usize>, n_cols: Option<usize>) -> String {
-        return self.0.draw_typst_string(&diagrams, n_cols);
+        self.0.draw_typst_string(&diagrams, n_cols)
     }
 
-    fn __len__(&self) -> usize { return self.0.len(); }
+    fn __len__(&self) -> usize { self.0.len() }
 
     fn __getitem__(&self, i: usize) -> PyResult<PyDiagram> {
         if i >= self.0.len() {
             return Err(PyIndexError::new_err("Index out of bounds"));
         }
-        return Ok(PyDiagram {
+        Ok(PyDiagram {
             container: self.0.clone(),
             diagram: Arc::new(self.0[i].clone()),
-        });
+        })
     }
 
     #[cfg(feature = "drawing")]
     fn _repr_svg_(&self) -> String {
         let n = self.0.len().min(100);
-        return self.0.draw_svg_string(&(0..n).collect_vec(), None);
+        self.0.draw_svg_string(&(0..n).collect_vec(), None)
     }
 
     #[cfg(feature = "drawing")]
@@ -961,7 +935,7 @@ impl PyDiagramGenerator {
         model: PyModel,
         selector: Option<PyDiagramSelector>,
     ) -> Result<PyDiagramGenerator, PyModelError> {
-        return if let Some(selector) = selector {
+        if let Some(selector) = selector {
             Ok(Self(DiagramGenerator::new(
                 &incoming,
                 &outgoing,
@@ -977,17 +951,17 @@ impl PyDiagramGenerator {
                 Model::from_base(model),
                 None,
             )?))
-        };
+        }
     }
 
     fn set_momentum_labels(&mut self, labels: Vec<String>) -> Result<(), PyInputError> {
         self.0.set_momentum_labels(labels)?;
-        return Ok(());
+        Ok(())
     }
 
     #[pyo3(signature = (threads = 0))]
     pub(crate) fn generate(&self, py: Python<'_>, threads: usize) -> PyResult<PyDiagramContainer> {
-        return py.detach(|| -> PyResult<PyDiagramContainer> {
+        py.detach(|| -> PyResult<PyDiagramContainer> {
             if threads != 1 {
                 let pool = rayon::ThreadPoolBuilder::new()
                     .num_threads(threads)
@@ -997,27 +971,23 @@ impl PyDiagramGenerator {
             } else {
                 Ok(PyDiagramContainer(Arc::new(self.0.generate())))
             }
-        });
+        })
     }
 
-    pub(crate) fn count(&self, py: Python<'_>) -> usize {
-        return py.detach(|| -> usize {
-            return self.0.count();
-        });
-    }
+    pub(crate) fn count(&self, py: Python<'_>) -> usize { py.detach(|| -> usize { self.0.count() }) }
 
     fn assign_topology(&self, py: Python<'_>, topo: &PyTopology) -> Result<PyDiagramContainer, PyInputError> {
-        return py.detach(|| -> Result<PyDiagramContainer, PyInputError> {
-            return Ok(PyDiagramContainer(Arc::new(self.0.assign_topology(&topo.0)?)));
-        });
+        py.detach(|| -> Result<PyDiagramContainer, PyInputError> {
+            Ok(PyDiagramContainer(Arc::new(self.0.assign_topology(&topo.0)?)))
+        })
     }
 
     fn assign_topologies(&self, py: Python<'_>, topos: Vec<PyTopology>) -> Result<PyDiagramContainer, PyInputError> {
-        return py.detach(|| -> Result<PyDiagramContainer, PyInputError> {
-            return Ok(PyDiagramContainer(Arc::new(
+        py.detach(|| -> Result<PyDiagramContainer, PyInputError> {
+            Ok(PyDiagramContainer(Arc::new(
                 self.0
                     .assign_topologies(&topos.iter().map(|t| t.0.clone()).collect_vec())?,
-            )));
-        });
+            )))
+        })
     }
 }

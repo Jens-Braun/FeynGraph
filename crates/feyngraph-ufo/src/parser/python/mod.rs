@@ -68,13 +68,10 @@ impl PyModule {
             },
             Expr::Call(mut c) => {
                 for arg in c.args.iter_mut().chain(c.kwargs.values_mut()) {
-                    match arg {
-                        Atom::Ident(ident) => {
-                            if let Some(Expr::Atom(repl)) = self.locals.get(&ident.inner) {
-                                *arg = repl.clone();
-                            }
-                        }
-                        _ => (),
+                    if let Atom::Ident(ident) = arg
+                        && let Some(Expr::Atom(repl)) = self.locals.get(&ident.inner)
+                    {
+                        *arg = repl.clone();
                     }
                 }
                 Expr::Call(c)
@@ -170,7 +167,7 @@ fn consume_line<'s>(lex: &mut Lexer<'s>) -> Range<usize> {
         let t = lex.next().unwrap();
         span.end = t.span.end;
     }
-    return span;
+    span
 }
 
 fn consume_until_sep<'s>(lex: &mut Lexer<'s>) -> Range<usize> {
@@ -183,7 +180,7 @@ fn consume_until_sep<'s>(lex: &mut Lexer<'s>) -> Range<usize> {
         let t = lex.next().unwrap();
         span.end = t.span.end;
     }
-    return span;
+    span
 }
 
 #[cfg(test)]
@@ -224,12 +221,12 @@ mod tests {
             vec![".".to_owned(), "symbol".to_owned()],
             vec![".".to_owned()],
         ];
-        for (input, exp) in inputs.into_iter().zip(expected.into_iter()) {
-            let mut lex = Lexer::new(&input);
+        for (input, exp) in inputs.into_iter().zip(expected) {
+            let mut lex = Lexer::new(input);
             let mut sink = DiagnosticSink::new();
             let m = dot_path(&mut lex, &mut sink);
             #[cfg(feature = "emit_test_reports")]
-            sink.emit("basic_statement_test", &input).unwrap();
+            sink.emit("basic_statement_test", input).unwrap();
             assert_eq!(m.unwrap().into_iter().map(|s| s.inner).collect::<Vec<_>>(), exp);
         }
     }

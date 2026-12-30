@@ -251,8 +251,8 @@ impl TopologyWorkspace {
                     // Only keep fully connected graphs which are representatives
                     let topology = Topology::from(self, node_symmetry);
                     if self.topology_selector.select(&topology) {
-                        if self.topology_buffer.is_some() {
-                            self.topology_buffer.as_mut().unwrap().push(topology);
+                        if let Some(ref mut buf) = self.topology_buffer {
+                            buf.push(topology);
                         }
                         self.count += 1;
                     }

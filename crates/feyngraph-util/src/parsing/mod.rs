@@ -43,9 +43,9 @@ impl<'source, Token: Logos<'source>> PSLexer<'source, Token> {
         match self.peek() {
             None => {
                 sink.push(UnexpectedEOF::expected(expect, span));
-                return None;
+                None
             }
-            tok @ Some(_) => return tok,
+            tok @ Some(_) => tok,
         }
     }
 
@@ -58,9 +58,9 @@ impl<'source, Token: Logos<'source>> PSLexer<'source, Token> {
         match self.peek() {
             None => {
                 sink.push(UnexpectedEOF::expected_list(expect, span));
-                return None;
+                None
             }
-            tok @ Some(_) => return tok,
+            tok @ Some(_) => tok,
         }
     }
 
@@ -86,10 +86,10 @@ impl<'source, Token: Logos<'source> + Sep> PSLexer<'source, Token> {
     pub fn peek_sep(&mut self) -> bool {
         match self.peek() {
             Some(tok) => match &tok.inner {
-                Ok(t) => return t.is_sep(),
-                _ => return false,
+                Ok(t) => t.is_sep(),
+                _ => false,
             },
-            _ => return true,
+            _ => true,
         }
     }
 }
@@ -129,9 +129,9 @@ impl<'source, Token: Logos<'source> + Skip> PSLexer<'source, Token> {
         match self.peek_skip() {
             None => {
                 sink.push(UnexpectedEOF::expected(expect, span));
-                return None;
+                None
             }
-            tok @ Some(_) => return tok,
+            tok @ Some(_) => tok,
         }
     }
 
@@ -144,9 +144,9 @@ impl<'source, Token: Logos<'source> + Skip> PSLexer<'source, Token> {
         match self.peek_skip() {
             None => {
                 sink.push(UnexpectedEOF::expected_list(expect, span));
-                return None;
+                None
             }
-            tok @ Some(_) => return tok,
+            tok @ Some(_) => tok,
         }
     }
 }

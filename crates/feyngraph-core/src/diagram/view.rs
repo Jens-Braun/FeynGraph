@@ -549,7 +549,7 @@ impl<'a, M: ModelBase> PropagatorView<'a, M> {
                 invert: !self.invert,
             }
         } else {
-            self.clone()
+            *self
         };
     }
 
@@ -793,7 +793,7 @@ where
                 {
                     if !seen[i] && part.name() == ref_particle.as_ref() {
                         seen[i] = true;
-                        return views[i].clone();
+                        return views[i];
                     } else {
                         continue;
                     }
@@ -826,9 +826,9 @@ where
         }
         return query
             .iter()
-            .map(|it| it.clone().into_iter())
+            .cloned()
             .multi_cartesian_product()
-            .any(|q| self.interaction().match_particles(q.iter().map(|s| *s)));
+            .any(|q| self.interaction().match_particles(q.iter().copied()));
     }
 
     /// Get the vertex' internal ID

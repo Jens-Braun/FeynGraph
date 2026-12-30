@@ -22,21 +22,21 @@ impl Matrix {
     }
 
     pub(crate) fn map<F: Fn(&f64) -> f64>(&self, f: F) -> Matrix {
-        return Matrix {
+        Matrix {
             dim: self.dim,
             data: self
                 .data
                 .iter()
                 .map(|row| row.iter().map(&f).collect_vec())
                 .collect_vec(),
-        };
+        }
     }
 }
 
 impl Deref for Matrix {
     type Target = Vec<Vec<f64>>;
 
-    fn deref(&self) -> &Self::Target { return &self.data; }
+    fn deref(&self) -> &Self::Target { &self.data }
 }
 
 #[derive(Clone)]
@@ -45,27 +45,27 @@ pub(crate) struct Vector {
 }
 
 impl Vector {
-    pub(crate) fn sq_norm(&self) -> f64 { return self.inner.iter().map(|x| x * x).sum(); }
+    pub(crate) fn sq_norm(&self) -> f64 { self.inner.iter().map(|x| x * x).sum() }
 }
 
 impl Deref for Vector {
     type Target = Vec<f64>;
 
-    fn deref(&self) -> &Self::Target { return &self.inner; }
+    fn deref(&self) -> &Self::Target { &self.inner }
 }
 
 impl Add for Vector {
     type Output = Vector;
 
     fn add(self, rhs: Self) -> Self::Output {
-        return Vector {
+        Vector {
             inner: self
                 .inner
                 .into_iter()
                 .zip(rhs.inner.iter())
                 .map(|(x, y)| x + y)
                 .collect(),
-        };
+        }
     }
 }
 
@@ -73,14 +73,14 @@ impl Sub for Vector {
     type Output = Vector;
 
     fn sub(self, rhs: Self) -> Self::Output {
-        return Vector {
+        Vector {
             inner: self
                 .inner
                 .into_iter()
                 .zip(rhs.inner.iter())
                 .map(|(x, y)| x - y)
                 .collect(),
-        };
+        }
     }
 }
 
@@ -88,18 +88,16 @@ impl Mul<Vector> for f64 {
     type Output = Vector;
 
     fn mul(self, rhs: Vector) -> Self::Output {
-        return Vector {
+        Vector {
             inner: rhs.inner.into_iter().map(|x| self * x).collect(),
-        };
+        }
     }
 }
 
 impl Mul<Vector> for Vector {
     type Output = f64;
 
-    fn mul(self, rhs: Vector) -> Self::Output {
-        return rhs.inner.into_iter().zip(self.inner.iter()).map(|(x, y)| x * y).sum();
-    }
+    fn mul(self, rhs: Vector) -> Self::Output { rhs.inner.into_iter().zip(self.inner.iter()).map(|(x, y)| x * y).sum() }
 }
 
 impl Mul<Vector> for &Matrix {
@@ -121,9 +119,9 @@ impl Add for &Vector {
     type Output = Vector;
 
     fn add(self, rhs: Self) -> Self::Output {
-        return Vector {
+        Vector {
             inner: self.inner.iter().zip(rhs.inner.iter()).map(|(x, y)| x + y).collect(),
-        };
+        }
     }
 }
 
@@ -131,9 +129,9 @@ impl Sub for &Vector {
     type Output = Vector;
 
     fn sub(self, rhs: Self) -> Self::Output {
-        return Vector {
+        Vector {
             inner: self.inner.iter().zip(rhs.inner.iter()).map(|(x, y)| x - y).collect(),
-        };
+        }
     }
 }
 
@@ -141,18 +139,16 @@ impl Mul<&Vector> for f64 {
     type Output = Vector;
 
     fn mul(self, rhs: &Vector) -> Self::Output {
-        return Vector {
+        Vector {
             inner: rhs.inner.iter().map(|x| self * x).collect(),
-        };
+        }
     }
 }
 
 impl Mul<&Vector> for &Vector {
     type Output = f64;
 
-    fn mul(self, rhs: &Vector) -> Self::Output {
-        return rhs.inner.iter().zip(self.inner.iter()).map(|(x, y)| x * y).sum();
-    }
+    fn mul(self, rhs: &Vector) -> Self::Output { rhs.inner.iter().zip(self.inner.iter()).map(|(x, y)| x * y).sum() }
 }
 
 impl Mul<&Vector> for &Matrix {
@@ -177,15 +173,15 @@ pub struct Vec2D {
 }
 
 impl From<[f64; 2]> for Vec2D {
-    fn from(value: [f64; 2]) -> Self { return Vec2D { x: value[0], y: value[1] }; }
+    fn from(value: [f64; 2]) -> Self { Vec2D { x: value[0], y: value[1] } }
 }
 
 impl Vec2D {
-    pub fn sq_norm(&self) -> f64 { return self.x * self.x + self.y * self.y; }
-    pub fn norm(&self) -> f64 { return self.x.hypot(self.y); }
+    pub fn sq_norm(&self) -> f64 { self.x * self.x + self.y * self.y }
+    pub fn norm(&self) -> f64 { self.x.hypot(self.y) }
     pub fn normalize(self) -> Self {
         let norm = self.norm();
-        return Self { x: self.x / norm, y: self.y / norm };
+        Self { x: self.x / norm, y: self.y / norm }
     }
     pub fn from_polar(r: f64, theta: f64) -> Self {
         let (sin, cos) = theta.sin_cos();
@@ -193,7 +189,7 @@ impl Vec2D {
     }
     pub fn rotate(self, theta: f64) -> Self {
         let (sin, cos) = theta.sin_cos();
-        return Self::from([self.x * cos - self.y * sin, self.x * sin + self.y * cos]);
+        Self::from([self.x * cos - self.y * sin, self.x * sin + self.y * cos])
     }
     pub fn scale(&mut self, scale_x: f64, scale_y: f64) {
         self.x *= scale_x;
@@ -255,7 +251,7 @@ impl Neg for Vec2D {
 impl Mul<Vec2D> for Vec2D {
     type Output = f64;
 
-    fn mul(self, rhs: Vec2D) -> Self::Output { return self.x * rhs.x + self.y * rhs.y; }
+    fn mul(self, rhs: Vec2D) -> Self::Output { self.x * rhs.x + self.y * rhs.y }
 }
 
 impl Mul<f64> for Vec2D {
@@ -287,6 +283,6 @@ impl<'a> Sum<&'a Vec2D> for Vec2D {
         for v in iter {
             res = res + *v;
         }
-        return res;
+        res
     }
 }

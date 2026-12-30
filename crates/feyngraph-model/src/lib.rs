@@ -112,7 +112,7 @@ pub trait ModelBase: Debug + Send + Sync {
         interaction: usize,
         remaining_coupling_orders: &Option<HashMap<String, usize>>,
     ) -> bool {
-        return if let Some(remaining_orders) = remaining_coupling_orders {
+        if let Some(remaining_orders) = remaining_coupling_orders {
             for (coupling, order) in self.vertex(interaction).coupling_orders() {
                 if let Some(remaining_order) = remaining_orders.get(coupling) {
                     if order > remaining_order {
@@ -125,7 +125,7 @@ pub trait ModelBase: Debug + Send + Sync {
             true
         } else {
             true
-        };
+        }
     }
 }
 
@@ -222,10 +222,10 @@ pub struct TopologyModel {
 }
 
 impl TopologyModel {
-    pub fn get(&self, i: usize) -> usize { return self.vertex_degrees[i]; }
+    pub fn get(&self, i: usize) -> usize { self.vertex_degrees[i] }
 
     /// Get an iterator over the allowed node degrees of the model.
-    pub fn degrees_iter(&self) -> impl Iterator<Item = usize> { return self.vertex_degrees.clone().into_iter(); }
+    pub fn degrees_iter(&self) -> impl Iterator<Item = usize> { self.vertex_degrees.clone().into_iter() }
 }
 
 impl<M: ModelBase> From<&Model<M>> for TopologyModel {
@@ -234,9 +234,9 @@ impl<M: ModelBase> From<&Model<M>> for TopologyModel {
         for vertex in model.vertices() {
             vertex_degrees.push(vertex.particles().len());
         }
-        return Self {
+        Self {
             vertex_degrees: vertex_degrees.into_iter().sorted().dedup().collect_vec(),
-        };
+        }
     }
 }
 
@@ -246,9 +246,9 @@ impl<M: ModelBase> From<Model<M>> for TopologyModel {
         for vertex in model.vertices() {
             vertex_degrees.push(vertex.particles().len());
         }
-        return Self {
+        Self {
             vertex_degrees: vertex_degrees.into_iter().sorted().dedup().collect_vec(),
-        };
+        }
     }
 }
 
@@ -256,7 +256,7 @@ impl<T> From<T> for TopologyModel
 where
     T: Into<Vec<usize>>,
 {
-    fn from(degrees: T) -> Self { return Self { vertex_degrees: degrees.into() }; }
+    fn from(degrees: T) -> Self { Self { vertex_degrees: degrees.into() } }
 }
 
 // #[cfg(test)]

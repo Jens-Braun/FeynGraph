@@ -112,18 +112,16 @@ impl PyModel {
     fn particle(&self, index: usize) -> PyParticle { self.particles[index].clone() }
 
     fn particle_by_name(&self, name: String) -> PyResult<PyParticle> {
-        return self
-            .particles
+        self.particles
             .get(&name)
             .cloned()
-            .ok_or_else(|| PyModelError::from(ModelError::particle_not_found(&name)).into());
+            .ok_or_else(|| PyModelError::from(ModelError::particle_not_found(&name)).into())
     }
 
     fn particle_index_by_name(&self, name: String) -> PyResult<usize> {
-        return self
-            .particles
+        self.particles
             .get_index_of(&name)
-            .ok_or_else(|| PyModelError::from(ModelError::particle_not_found(&name)).into());
+            .ok_or_else(|| PyModelError::from(ModelError::particle_not_found(&name)).into())
     }
 
     fn vertex(&self, index: usize) -> PyInteraction { self.vertices[index].clone() }
@@ -144,17 +142,15 @@ impl ModelBase for PyModel {
     fn particle(&self, index: usize) -> &Self::Particle { &self.particles[index] }
 
     fn particle_by_name(&self, name: impl AsRef<str>) -> Result<&Self::Particle, ModelError> {
-        return self
-            .particles
+        self.particles
             .get(name.as_ref())
-            .ok_or_else(|| ModelError::particle_not_found(name.as_ref()));
+            .ok_or_else(|| ModelError::particle_not_found(name.as_ref()))
     }
 
     fn particle_index_by_name(&self, name: impl AsRef<str>) -> Result<usize, ModelError> {
-        return self
-            .particles
+        self.particles
             .get_index_of(name.as_ref())
-            .ok_or_else(|| ModelError::particle_not_found(name.as_ref()));
+            .ok_or_else(|| ModelError::particle_not_found(name.as_ref()))
     }
 
     fn vertex(&self, index: usize) -> &Self::Vertex { &self.vertices[index] }
@@ -547,7 +543,7 @@ impl PyInteraction {
         let fermi_map = particles
             .iter()
             .enumerate()
-            .map(|(i, _)| -> PyResult<i64> { Ok(value.call_method1("fermi_map", (i,))?.extract()?) })
+            .map(|(i, _)| -> PyResult<i64> { value.call_method1("fermi_map", (i,))?.extract() })
             .collect::<Result<_, _>>()?;
         Ok(Self {
             kind: ModelKind::Custom,

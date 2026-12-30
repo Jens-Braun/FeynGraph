@@ -245,7 +245,7 @@ impl Color {
     pub const BLUE: Self = Self::from_rgb(0, 0, 255);
     pub const LIGHT_BLUE: Self = Self::from_rgb(0xAD, 0xD8, 0xE6);
 
-    pub const fn from_rgb(r: u8, g: u8, b: u8) -> Self { return Self { r, g, b }; }
+    pub const fn from_rgb(r: u8, g: u8, b: u8) -> Self { Self { r, g, b } }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]

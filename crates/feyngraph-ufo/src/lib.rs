@@ -120,7 +120,7 @@ impl UFOModel {
             propagating,
             goldstone,
             propagator: propagator.map(|p| p.into()),
-            self_anti: self_anti,
+            self_anti,
             fermi: if spin >= 0 { spin % 2 == 0 } else { true },
         };
         let anti = (!p.self_anti).then(|| p.clone().into_anti());
@@ -206,7 +206,7 @@ impl UFOModel {
                         self.supports_sign = false;
                         warn!(
                             "Vertex `{}` has more than two ghosts attached, which is currently unsupported by FeynGraph. All diagram signs will be zero.",
-                            &name
+                            name
                         );
                         Vec::new()
                     }
@@ -232,7 +232,7 @@ impl UFOModel {
         }
         let n = vertices.len();
         let mut splitting = HashMap::default();
-        for (i, (mut v, indices)) in vertices.into_iter().zip(partitioning.into_iter()).enumerate() {
+        for (i, (mut v, indices)) in vertices.into_iter().zip(partitioning).enumerate() {
             let uname = if n == 1 { name.clone() } else { format!("{}_{}", name.clone(), i) };
             if n > 1 {
                 splitting.insert(uname.clone(), indices);
@@ -294,10 +294,10 @@ impl UFOModel {
                 for (i, e) in split.expressions().iter().enumerate() {
                     let start = s.chars().count();
                     match e {
-                        LorentzExpression::Sum(exprs) => write!(s, "{} + ...", &exprs[0]).unwrap(),
+                        LorentzExpression::Sum(exprs) => write!(s, "{} + ...", exprs[0]).unwrap(),
                         x => write!(s, "{}", x).unwrap(),
                     };
-                    spans.push((start..s.chars().count()).into());
+                    spans.push(start..s.chars().count());
                     if i + 1 != n {
                         s.push_str(" + ");
                     }
@@ -316,10 +316,10 @@ impl UFOModel {
                 for (i, e) in split.expressions().iter().enumerate() {
                     let start = s.chars().count();
                     match e {
-                        LorentzExpression::Sum(exprs) => write!(s, "{} + ...", &exprs[0]).unwrap(),
+                        LorentzExpression::Sum(exprs) => write!(s, "{} + ...", exprs[0]).unwrap(),
                         x => write!(s, "{}", x).unwrap(),
                     };
-                    spans.push((start..s.chars().count()).into());
+                    spans.push(start..s.chars().count());
                     if i + 1 != n {
                         s.push_str(" + ");
                     }
@@ -330,7 +330,7 @@ impl UFOModel {
                     AmbiguousLorentzSpinMap::new(split.unique_keys().to_owned(), spans),
                 ));
             } else if let Err(e) = spin_map {
-                errs.push(DiagnosticContext::single(&name, &expr.to_string(), e));
+                errs.push(DiagnosticContext::single(&name, expr.to_string(), e));
             }
         }
         if errs.is_empty() { Ok(()) } else { Err(errs) }
@@ -487,7 +487,7 @@ impl UFOModel {
         }
         let n = vertices.len();
         let mut splitting = HashMap::default();
-        for (i, (mut v, indices)) in vertices.into_iter().zip(partitioning.into_iter()).enumerate() {
+        for (i, (mut v, indices)) in vertices.into_iter().zip(partitioning).enumerate() {
             let uname = if n == 1 { name.clone() } else { format!("{}_{}", name.clone(), i) };
             if n > 1 {
                 splitting.insert(uname.clone(), indices);
@@ -529,19 +529,17 @@ impl UFOModel {
                 mergings.insert(format!("V_M_{}", i), vertices.iter().map(|v| v.name.clone()).collect());
                 let new_color = vertices
                     .iter()
-                    .map(|v| v.color.clone())
-                    .flatten()
+                    .flat_map(|v| v.color.clone())
                     .dedup()
                     .collect::<Vec<_>>();
                 let new_lorentz = vertices
                     .iter()
-                    .map(|v| v.lorentz.clone())
-                    .flatten()
+                    .flat_map(|v| v.lorentz.clone())
                     .dedup()
                     .collect::<Vec<_>>();
                 let new_couplings = vertices
                     .iter()
-                    .map(|v| {
+                    .flat_map(|v| {
                         v.couplings.iter().map(|((c, l), gc)| {
                             (
                                 (
@@ -552,7 +550,6 @@ impl UFOModel {
                             )
                         })
                     })
-                    .flatten()
                     .collect();
                 merged_vertices.insert(
                     format!("V_M_{}", i),
@@ -572,7 +569,7 @@ impl UFOModel {
             }
         }
         self.vertices = merged_vertices;
-        return mergings;
+        mergings
     }
 }
 
@@ -583,17 +580,15 @@ impl ModelBase for UFOModel {
     fn particle(&self, index: usize) -> &Self::Particle { &self.particles[index] }
 
     fn particle_by_name(&self, name: impl AsRef<str>) -> Result<&Self::Particle, model::ModelError> {
-        return self
-            .particles
+        self.particles
             .get(name.as_ref())
-            .ok_or_else(|| ModelError::particle_not_found(name.as_ref()));
+            .ok_or_else(|| ModelError::particle_not_found(name.as_ref()))
     }
 
     fn particle_index_by_name(&self, name: impl AsRef<str>) -> Result<usize, model::ModelError> {
-        return self
-            .particles
+        self.particles
             .get_index_of(name.as_ref())
-            .ok_or_else(|| ModelError::particle_not_found(name.as_ref()));
+            .ok_or_else(|| ModelError::particle_not_found(name.as_ref()))
     }
 
     fn vertex(&self, index: usize) -> &Self::Vertex { &self.vertices[index] }
@@ -619,7 +614,7 @@ fn split_vertex<'a>(
     let mut rank_partition = vec![0; lorentz.len()];
     let ranks = lorentz
         .iter()
-        .map(|l| lorentz_map.get(l).unwrap().rank.clone())
+        .map(|l| lorentz_map.get(l).unwrap().rank)
         .collect::<Vec<_>>();
     let mut unique_ranks = ranks.clone();
     unique_ranks.sort();
@@ -645,7 +640,7 @@ fn split_vertex<'a>(
             if part.len() > 1 {
                 s.push_str(" + ...");
             }
-            spans.push((start..s.chars().count()).into());
+            spans.push(start..s.chars().count());
             if i + 1 != partitioning.len() {
                 s.push_str(" + ");
             }
@@ -686,7 +681,7 @@ fn split_vertex<'a>(
             if part.len() > 1 {
                 s.push_str(" + ...");
             }
-            spans.push((start..s.chars().count()).into());
+            spans.push(start..s.chars().count());
             if i + 1 != partitioning.len() {
                 s.push_str(" + ");
             }
@@ -714,14 +709,14 @@ fn split_vertex<'a>(
         let mut spans = Vec::new();
         let mut unique_orders = Vec::new();
         for (i, (d, part)) in coupling_partition.iter().enumerate() {
-            unique_orders.push(HashMap::<String, usize>::from_iter(d.into_iter().cloned()));
+            unique_orders.push(HashMap::<String, usize>::from_iter(d.iter().cloned()));
             let start = s.chars().count();
             let ((c, l), gc) = couplings.clone().nth(part[0]).unwrap();
             write!(s, "{} * C{} * L{}", gc, index_super(c as i64), index_super(l as i64)).unwrap();
             if part.len() > 1 {
                 s.push_str(" + ...");
             }
-            spans.push((start..s.chars().count()).into());
+            spans.push(start..s.chars().count());
             if i + 1 != coupling_partition.len() {
                 s.push_str(" + ");
             }

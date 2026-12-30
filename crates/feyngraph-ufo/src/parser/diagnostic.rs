@@ -11,7 +11,7 @@ pub struct InvalidIdent {
 }
 
 impl InvalidIdent {
-    pub fn new(span: Range<usize>) -> Self { return Self { span }; }
+    pub fn new(span: Range<usize>) -> Self { Self { span } }
 }
 
 impl Diagnostic for InvalidIdent {
@@ -41,7 +41,7 @@ pub struct InvalidBool {
 }
 
 impl InvalidBool {
-    pub fn new(span: Range<usize>) -> Self { return Self { span }; }
+    pub fn new(span: Range<usize>) -> Self { Self { span } }
 }
 
 impl Diagnostic for InvalidBool {
@@ -69,7 +69,7 @@ pub struct InvalidImaginary {
 }
 
 impl InvalidImaginary {
-    pub fn new(span: Range<usize>) -> Self { return Self { span }; }
+    pub fn new(span: Range<usize>) -> Self { Self { span } }
 }
 
 impl Diagnostic for InvalidImaginary {
@@ -97,7 +97,7 @@ pub struct NegativeInt {
 }
 
 impl NegativeInt {
-    pub fn new(span: Range<usize>) -> Self { return Self { span }; }
+    pub fn new(span: Range<usize>) -> Self { Self { span } }
 }
 
 impl Diagnostic for NegativeInt {
@@ -121,7 +121,7 @@ pub(crate) struct UnclosedList {
 }
 
 impl UnclosedList {
-    pub fn new(start: Range<usize>, end: Range<usize>) -> Self { return Self { start, end }; }
+    pub fn new(start: Range<usize>, end: Range<usize>) -> Self { Self { start, end } }
 }
 
 impl Diagnostic for UnclosedList {
@@ -136,7 +136,7 @@ impl Diagnostic for UnclosedList {
             )
             .with_label(
                 Label::new((name, self.end.clone()))
-                    .with_message(format!("Expected list to end before statement ends here"))
+                    .with_message("Expected list to end before statement ends here".to_string())
                     .with_color(Color::Red),
             )
             .finish()
@@ -150,7 +150,7 @@ pub(crate) struct InvalidTupleLength {
 }
 
 impl InvalidTupleLength {
-    pub fn new(span: Range<usize>, len: usize) -> Self { return Self { span, len }; }
+    pub fn new(span: Range<usize>, len: usize) -> Self { Self { span, len } }
 }
 
 impl Diagnostic for InvalidTupleLength {
@@ -176,7 +176,7 @@ pub(crate) struct InvalidArgumentType {
 
 impl InvalidArgumentType {
     pub fn new(name: impl Into<String>, expected: impl Into<String>, span: Range<usize>) -> Self {
-        return Self { name: name.into(), expected: expected.into(), span };
+        Self { name: name.into(), expected: expected.into(), span }
     }
 }
 
@@ -207,7 +207,7 @@ pub(crate) struct MissingArgument {
 
 impl MissingArgument {
     pub fn new(name: impl Into<String>, argument: impl Into<String>, span: Range<usize>) -> Self {
-        return Self { name: name.into(), argument: argument.into(), span };
+        Self { name: name.into(), argument: argument.into(), span }
     }
 }
 
@@ -236,7 +236,7 @@ pub(crate) struct UnresolvedReference {
 }
 
 impl UnresolvedReference {
-    pub fn new(name: impl Into<String>, span: Range<usize>) -> Self { return Self { name: name.into(), span }; }
+    pub fn new(name: impl Into<String>, span: Range<usize>) -> Self { Self { name: name.into(), span } }
 }
 
 impl Diagnostic for UnresolvedReference {
@@ -263,7 +263,7 @@ pub struct InvalidAtomArgumentNumber {
 
 impl InvalidAtomArgumentNumber {
     pub(crate) fn new(atom: impl Into<String>, expected: usize, found: usize, span: Range<usize>) -> Self {
-        return Self { atom: atom.into(), expected, found, span };
+        Self { atom: atom.into(), expected, found, span }
     }
 }
 
@@ -293,9 +293,7 @@ pub struct UnknownLorentzAtom {
 }
 
 impl UnknownLorentzAtom {
-    pub(crate) fn new(found: impl Into<String>, span: Range<usize>) -> Self {
-        return Self { found: found.into(), span };
-    }
+    pub(crate) fn new(found: impl Into<String>, span: Range<usize>) -> Self { Self { found: found.into(), span } }
 }
 
 impl Diagnostic for UnknownLorentzAtom {
@@ -335,9 +333,7 @@ pub struct UnknownColorAtom {
 }
 
 impl UnknownColorAtom {
-    pub(crate) fn new(found: impl Into<String>, span: Range<usize>) -> Self {
-        return Self { found: found.into(), span };
-    }
+    pub(crate) fn new(found: impl Into<String>, span: Range<usize>) -> Self { Self { found: found.into(), span } }
 }
 
 impl Diagnostic for UnknownColorAtom {
@@ -374,7 +370,7 @@ pub struct AmbiguousLorentzRank {
 }
 
 impl AmbiguousLorentzRank {
-    pub(crate) fn new(ranks: Vec<i64>, spans: Vec<Range<usize>>) -> Self { return Self { ranks, spans }; }
+    pub(crate) fn new(ranks: Vec<i64>, spans: Vec<Range<usize>>) -> Self { Self { ranks, spans } }
 }
 
 impl Diagnostic for AmbiguousLorentzRank {
@@ -389,7 +385,7 @@ impl Diagnostic for AmbiguousLorentzRank {
                     .with_color(Color::Red),
             );
         }
-        return report.finish();
+        report.finish()
     }
 }
 
@@ -400,7 +396,7 @@ pub struct AmbiguousLorentzSpinMap {
 }
 
 impl AmbiguousLorentzSpinMap {
-    pub(crate) fn new(maps: Vec<Vec<i64>>, spans: Vec<Range<usize>>) -> Self { return Self { maps, spans }; }
+    pub(crate) fn new(maps: Vec<Vec<i64>>, spans: Vec<Range<usize>>) -> Self { Self { maps, spans } }
 }
 
 impl Diagnostic for AmbiguousLorentzSpinMap {
@@ -424,7 +420,7 @@ impl Diagnostic for AmbiguousLorentzSpinMap {
                     .with_color(Color::Red),
             );
         }
-        return report.finish();
+        report.finish()
     }
 }
 
@@ -435,7 +431,7 @@ pub struct UncontractedSpinIndex {
 }
 
 impl UncontractedSpinIndex {
-    pub(crate) fn new(index: i64, span: Range<usize>) -> Self { return Self { index, span }; }
+    pub(crate) fn new(index: i64, span: Range<usize>) -> Self { Self { index, span } }
 
     pub(crate) fn locate_span(s: &str, index: i64) -> Range<usize> {
         let index_str = index_sub(index).chars().collect::<Vec<_>>();
@@ -450,7 +446,7 @@ impl UncontractedSpinIndex {
                 break;
             }
         }
-        return span.into();
+        span
     }
 }
 
@@ -476,9 +472,7 @@ pub struct UnknownCTVertexType {
 }
 
 impl UnknownCTVertexType {
-    pub(crate) fn new(found: impl Into<String>, span: Range<usize>) -> Self {
-        return Self { found: found.into(), span };
-    }
+    pub(crate) fn new(found: impl Into<String>, span: Range<usize>) -> Self { Self { found: found.into(), span } }
 }
 
 impl Diagnostic for UnknownCTVertexType {
@@ -509,9 +503,7 @@ pub struct UnknownParameterNature {
 }
 
 impl UnknownParameterNature {
-    pub(crate) fn new(found: impl Into<String>, span: Range<usize>) -> Self {
-        return Self { found: found.into(), span };
-    }
+    pub(crate) fn new(found: impl Into<String>, span: Range<usize>) -> Self { Self { found: found.into(), span } }
 }
 
 impl Diagnostic for UnknownParameterNature {
@@ -540,9 +532,7 @@ pub struct UnknownParameterType {
 }
 
 impl UnknownParameterType {
-    pub(crate) fn new(found: impl Into<String>, span: Range<usize>) -> Self {
-        return Self { found: found.into(), span };
-    }
+    pub(crate) fn new(found: impl Into<String>, span: Range<usize>) -> Self { Self { found: found.into(), span } }
 }
 
 impl Diagnostic for UnknownParameterType {
@@ -573,7 +563,7 @@ pub struct AmbiguousVertexRank {
 }
 
 impl AmbiguousVertexRank {
-    pub(crate) fn new(ranks: Vec<i64>, spans: Vec<Range<usize>>) -> Self { return Self { ranks, spans }; }
+    pub(crate) fn new(ranks: Vec<i64>, spans: Vec<Range<usize>>) -> Self { Self { ranks, spans } }
 }
 
 impl Diagnostic for AmbiguousVertexRank {
@@ -588,7 +578,7 @@ impl Diagnostic for AmbiguousVertexRank {
                     .with_color(Color::Yellow),
             );
         }
-        return report.finish();
+        report.finish()
     }
     fn kind(&self) -> util::parsing::diagnostic::Kind { util::parsing::diagnostic::Kind::Warning }
 }
@@ -600,7 +590,7 @@ pub struct AmbiguousVertexSpinMap {
 }
 
 impl AmbiguousVertexSpinMap {
-    pub(crate) fn new(maps: Vec<Vec<i64>>, spans: Vec<Range<usize>>) -> Self { return Self { maps, spans }; }
+    pub(crate) fn new(maps: Vec<Vec<i64>>, spans: Vec<Range<usize>>) -> Self { Self { maps, spans } }
 }
 
 impl Diagnostic for AmbiguousVertexSpinMap {
@@ -624,7 +614,7 @@ impl Diagnostic for AmbiguousVertexSpinMap {
                     .with_color(Color::Yellow),
             );
         }
-        return report.finish();
+        report.finish()
     }
     fn kind(&self) -> util::parsing::diagnostic::Kind { util::parsing::diagnostic::Kind::Warning }
 }
@@ -637,7 +627,7 @@ pub struct AmbiguousCouplingOrder {
 
 impl AmbiguousCouplingOrder {
     pub(crate) fn new(coupling_orders: Vec<HashMap<String, usize>>, spans: Vec<Range<usize>>) -> Self {
-        return Self { coupling_orders, spans };
+        Self { coupling_orders, spans }
     }
 }
 
@@ -656,7 +646,7 @@ impl Diagnostic for AmbiguousCouplingOrder {
                     .with_color(Color::Yellow),
             );
         }
-        return report.finish();
+        report.finish()
     }
     fn kind(&self) -> util::parsing::diagnostic::Kind { util::parsing::diagnostic::Kind::Warning }
 }
@@ -670,7 +660,7 @@ pub struct ShadowedImport {
 
 impl ShadowedImport {
     pub(crate) fn new(symbol: impl Into<String>, first: Range<usize>, second: Range<usize>) -> Self {
-        return Self { symbol: symbol.into(), first, second };
+        Self { symbol: symbol.into(), first, second }
     }
 }
 

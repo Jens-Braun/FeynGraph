@@ -82,14 +82,12 @@ impl ParseDriver for CPythonDriver {
         let model = Python::attach(|py| -> PyResult<Py<PyModule>> {
             let syspath = py.import("sys")?.getattr("path")?.cast_into::<PyList>()?;
             syspath.insert(0, model.canonicalize()?.parent().unwrap().display().to_string())?;
-            return PyModule::import(py, model.file_name().unwrap_or(&OsStr::new("ufomodel"))).map(|m| m.unbind());
+            PyModule::import(py, model.file_name().unwrap_or(OsStr::new("ufomodel"))).map(|m| m.unbind())
         });
         match model {
-            Ok(m) => return Ok(Self { model: m }),
-            Err(e) => {
-                return Err(UFOError::from(e));
-            }
-        };
+            Ok(m) => Ok(Self { model: m }),
+            Err(e) => Err(UFOError::from(e)),
+        }
     }
 
     fn read_particles(&mut self, base: &mut UFOParser) -> Result<(), UFOError> {
@@ -123,9 +121,7 @@ impl ParseDriver for CPythonDriver {
             Ok(())
         }) {
             Ok(()) => Ok(()),
-            Err(e) => {
-                return Err(UFOError::from(e));
-            }
+            Err(e) => Err(UFOError::from(e)),
         }
     }
 
@@ -136,7 +132,7 @@ impl ParseDriver for CPythonDriver {
                 .bind(py)
                 .getattr("all_vertices")?
                 .cast_into::<PyList>()
-                .map_err(|e| PyErr::from(e))?;
+                .map_err(PyErr::from)?;
             for v in all_vertices.iter() {
                 base.push_vertex(
                     extract!(v, "name")?,
@@ -145,7 +141,7 @@ impl ParseDriver for CPythonDriver {
                     extract!(v, "color")?,
                     v.getattr("couplings")?
                         .cast_into::<PyDict>()
-                        .map_err(|e| PyErr::from(e))?
+                        .map_err(PyErr::from)?
                         .into_iter()
                         .map(|(k, v)| Ok((k.extract::<(usize, usize)>()?, v.getattr("name")?.extract::<String>()?)))
                         .collect::<Result<HashMap<_, _>, PyErr>>()?,
@@ -154,9 +150,7 @@ impl ParseDriver for CPythonDriver {
             Ok(())
         }) {
             Ok(()) => Ok(()),
-            Err(e) => {
-                return Err(UFOError::from(e));
-            }
+            Err(e) => Err(e),
         }
     }
 
@@ -175,9 +169,7 @@ impl ParseDriver for CPythonDriver {
             Ok(())
         }) {
             Ok(()) => Ok(()),
-            Err(e) => {
-                return Err(UFOError::from(e));
-            }
+            Err(e) => Err(UFOError::from(e)),
         }
     }
 
@@ -188,16 +180,14 @@ impl ParseDriver for CPythonDriver {
                 .bind(py)
                 .getattr("all_lorentz")?
                 .cast_into::<PyList>()
-                .map_err(|e| PyErr::from(e))?;
+                .map_err(PyErr::from)?;
             for l in all_lorentz.iter() {
                 base.push_lorentz(extract!(l, "name")?, extract!(l, "spins")?, extract!(l, "structure")?);
             }
             Ok(())
         }) {
             Ok(()) => Ok(()),
-            Err(e) => {
-                return Err(UFOError::from(e));
-            }
+            Err(e) => Err(e),
         }
     }
 
@@ -224,9 +214,7 @@ impl ParseDriver for CPythonDriver {
             Ok(())
         }) {
             Ok(()) => Ok(()),
-            Err(e) => {
-                return Err(UFOError::from(e));
-            }
+            Err(e) => Err(UFOError::from(e)),
         }
     }
 
@@ -244,9 +232,7 @@ impl ParseDriver for CPythonDriver {
             Ok(())
         }) {
             Ok(()) => Ok(()),
-            Err(e) => {
-                return Err(UFOError::from(e));
-            }
+            Err(e) => Err(UFOError::from(e)),
         }
     }
 
@@ -277,9 +263,7 @@ impl ParseDriver for CPythonDriver {
             Ok(())
         }) {
             Ok(()) => Ok(()),
-            Err(e) => {
-                return Err(UFOError::from(e));
-            }
+            Err(e) => Err(UFOError::from(e)),
         }
     }
 
@@ -310,15 +294,15 @@ impl ParseDriver for CPythonDriver {
                         .cast_into::<PyList>()?
                         .iter()
                         .map(|l| {
-                            Ok(l.cast_into::<PyList>()?
+                            l.cast_into::<PyList>()?
                                 .iter()
                                 .map(|l| {
-                                    Ok(l.cast_into::<PyList>()?
+                                    l.cast_into::<PyList>()?
                                         .iter()
-                                        .map(|p| Ok(p.getattr("name")?.extract::<String>()?))
-                                        .collect::<Result<_, PyErr>>()?)
+                                        .map(|p| p.getattr("name")?.extract::<String>())
+                                        .collect::<Result<_, PyErr>>()
                                 })
-                                .collect::<Result<_, PyErr>>()?)
+                                .collect::<Result<_, PyErr>>()
                         })
                         .collect::<Result<_, PyErr>>()?;
                     base.push_ct_vertex(
@@ -335,13 +319,11 @@ impl ParseDriver for CPythonDriver {
             Ok(())
         }) {
             Ok(()) => Ok(()),
-            Err(e) => {
-                return Err(UFOError::from(e));
-            }
+            Err(e) => Err(UFOError::from(e)),
         }
     }
 
-    fn finish(self, _base: &mut UFOParser) { return; }
+    fn finish(self, _base: &mut UFOParser) {}
 }
 #[cfg(test)]
 mod tests {

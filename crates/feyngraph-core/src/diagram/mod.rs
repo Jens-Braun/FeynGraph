@@ -312,7 +312,7 @@ impl<M: ModelBase> DiagramContainer<M> {
     #[cfg(feature = "_internal_api")]
     pub fn new(model: Option<Arc<Model<M>>>, momentum_labels: &[String]) -> Self {
         Self {
-            model: model,
+            model,
             momentum_labels: Arc::new(momentum_labels.to_owned()),
             data: Vec::new(),
         }
@@ -320,7 +320,7 @@ impl<M: ModelBase> DiagramContainer<M> {
 
     pub(crate) fn with_capacity(model: Option<Arc<Model<M>>>, momentum_labels: &[String], capacity: usize) -> Self {
         Self {
-            model: model,
+            model,
             momentum_labels: Arc::new(momentum_labels.to_owned()),
             data: Vec::with_capacity(capacity),
         }
@@ -501,7 +501,7 @@ impl<M: ModelBase> DiagramGenerator<M> {
         let topologies = topo_generator.generate();
         let containers = topologies
             .inner_ref()
-            .into_iter()
+            .iter()
             .map(|topology| {
                 let mut assign_workspace = AssignWorkspace::new(
                     topology,
@@ -653,7 +653,7 @@ impl<M: ModelBase> DiagramGenerator<M> {
             }
         }
         let containers = topologies
-            .into_iter()
+            .iter()
             .map(|topology| {
                 let mut assign_workspace = AssignWorkspace::new(
                     topology,
@@ -725,7 +725,7 @@ mod tests {
         selector.select_opi_components(1);
         let particles_in = ["g"];
         let particle_out = ["g"];
-        let generator = DiagramGenerator::new(&particles_in, &particle_out, 3, model, Some(selector)).unwrap();
+        let generator = DiagramGenerator::new(particles_in, particle_out, 3, model, Some(selector)).unwrap();
         let diagrams = generator.generate();
         assert_eq!(diagrams.len(), 479);
     }
@@ -744,7 +744,7 @@ mod tests {
         let selector = DiagramSelector::new();
         let particles_in = ["g"];
         let particle_out = ["g"];
-        let generator = DiagramGenerator::new(&particles_in, &particle_out, 3, model, Some(selector)).unwrap();
+        let generator = DiagramGenerator::new(particles_in, particle_out, 3, model, Some(selector)).unwrap();
         let diagrams = generator.assign_topologies(&topologies).unwrap();
         assert_eq!(diagrams.len(), 951);
     }
@@ -754,7 +754,7 @@ mod tests {
         let model = Model::from_base(SimpleModel::qcd());
         let particles_in = ["u", "u"];
         let particle_out = ["u", "u"];
-        let generator = DiagramGenerator::new(&particles_in, &particle_out, 0, model, None).unwrap();
+        let generator = DiagramGenerator::new(particles_in, particle_out, 0, model, None).unwrap();
         let diags = generator.generate();
         assert_eq!(diags.len(), 2);
         assert_eq!(diags.view(0).sign(), -diags.view(1).sign());
@@ -774,9 +774,9 @@ mod tests {
         let selector = DiagramSelector::new();
         let particles_in = ["g", "g"];
         let particle_out = ["u", "u~"];
-        let generator = DiagramGenerator::new(&particles_in, &particle_out, 1, model, Some(selector)).unwrap();
+        let generator = DiagramGenerator::new(particles_in, particle_out, 1, model, Some(selector)).unwrap();
         let diagrams = generator.assign_topology(&topologies[33]).unwrap();
-        println!("{}", &topologies[33]);
+        println!("{}", topologies[33]);
         assert_eq!(diagrams.len(), 4);
     }
 }

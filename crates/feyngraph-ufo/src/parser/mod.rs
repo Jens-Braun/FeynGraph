@@ -168,7 +168,7 @@ impl UFOParser {
                     self.success = false;
                 }
                 self.diagnostics.append(&mut std::mem::take(&mut res.diagnostics));
-                res.get().map(|e| CouplingValue::Finite(e))
+                res.get().map(CouplingValue::Finite)
             }
             RawCouplingValue::Expansion(map) => {
                 let mut success = true;
@@ -230,7 +230,7 @@ impl UFOParser {
                     .push_parameter(name, ParameterValue::ExternalComplex(c), texname.into(), lha_block, lha_code);
             }
             RawParameterValue::InternalReal(ref s) | RawParameterValue::InternalComplex(ref s) => {
-                let mut expr = parse_parameter(&s, &name);
+                let mut expr = parse_parameter(s, &name);
                 self.diagnostics.append(&mut std::mem::take(&mut expr.diagnostics));
                 if expr.is_some() {
                     self.res.push_parameter(
@@ -274,7 +274,7 @@ impl UFOParser {
         let name = name.into();
         match value {
             RawCTParameterValue::Finite(ref s) => {
-                let mut expr = parse_parameter(&s, &name);
+                let mut expr = parse_parameter(s, &name);
                 self.diagnostics.append(&mut std::mem::take(&mut expr.diagnostics));
                 if expr.is_some() {
                     self.res.push_ct_parameter(
@@ -291,7 +291,7 @@ impl UFOParser {
                 let mut success = true;
                 let map = d
                     .into_iter()
-                    .map(|(i, s)| {
+                    .filter_map(|(i, s)| {
                         let mut expr = parse_parameter(&s, &name);
                         self.diagnostics.append(&mut std::mem::take(&mut expr.diagnostics));
                         if expr.is_some() {
@@ -302,7 +302,6 @@ impl UFOParser {
                             None
                         }
                     })
-                    .flatten()
                     .collect();
                 if success {
                     self.res

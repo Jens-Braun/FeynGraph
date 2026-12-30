@@ -22,10 +22,9 @@ pub(super) fn import<'s>(lex: &mut Lexer<'s>, sink: &mut DiagnosticSink) -> Opti
     match lex.peek_report_list(&["import", "from"], sink)?.inner {
         Ok(Token::Import) => {
             let _ = lex.next();
-            if let Some(imps) = import_as_list(lex, sink) {
-                return Some(fold_imports(None, imps, sink));
-            } else {
-                return None;
+            {
+                let imps = import_as_list(lex, sink)?;
+                Some(fold_imports(None, imps, sink))
             }
         }
         Ok(Token::From) => {
@@ -36,20 +35,20 @@ pub(super) fn import<'s>(lex: &mut Lexer<'s>, sink: &mut DiagnosticSink) -> Opti
                 if let Some(imps) = import_as_list(lex, sink)
                     && let Some(module) = module
                 {
-                    return Some(fold_imports(Some(module.into_iter().map(|s| s.inner).collect()), imps, sink));
+                    Some(fold_imports(Some(module.into_iter().map(|s| s.inner).collect()), imps, sink))
                 } else {
-                    return None;
+                    None
                 }
             } else {
                 let span = consume_until_sep(lex);
                 sink.push(UnexpectedInput::expected("import", span));
-                return None;
+                None
             }
         }
         _ => {
             let span = consume_line(lex);
             sink.push(UnexpectedInput::expected("import statement", span));
-            return None;
+            None
         }
     }
 }
@@ -72,7 +71,7 @@ fn fold_imports(
         } else {
             res.push(Import {
                 module: path,
-                symbols: HashMap::from_iter([(alias.inner, (alias.span, sym))].into_iter()),
+                symbols: HashMap::from_iter([(alias.inner, (alias.span, sym))]),
             });
         }
     }

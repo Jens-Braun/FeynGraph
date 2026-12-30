@@ -38,7 +38,7 @@ pub fn index_sub(i: i64) -> String { i.to_string().chars().map(|c| digit_sub(&c)
 
 pub fn indices_super(indices: &[i64]) -> String {
     indices
-        .into_iter()
+        .iter()
         .map(|i| index_super(*i))
         .collect::<Vec<_>>()
         .join("\u{0670}")
@@ -46,7 +46,7 @@ pub fn indices_super(indices: &[i64]) -> String {
 
 pub fn indices_sub(indices: &[i64]) -> String {
     indices
-        .into_iter()
+        .iter()
         .map(|i| index_sub(*i))
         .collect::<Vec<_>>()
         .join("\u{0656}")

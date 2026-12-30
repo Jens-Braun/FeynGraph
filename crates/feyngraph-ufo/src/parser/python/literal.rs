@@ -23,9 +23,9 @@ pub(super) fn literal<'s>(lex: &mut Lexer<'s>, sink: &mut DiagnosticSink) -> Opt
             None
         }
         Ok(t) => match t {
-            Token::Bool(_) => bool(lex, sink).map(|b| b.map(|b| Literal::Bool(b))),
+            Token::Bool(_) => bool(lex, sink).map(|b| b.map(Literal::Bool)),
             Token::Int(_) | Token::Float(_) => real_numeric(lex, sink),
-            Token::Imaginary(_) => imaginary(lex, sink).map(|i| i.map(|i| Literal::Imaginary(i))),
+            Token::Imaginary(_) => imaginary(lex, sink).map(|i| i.map(Literal::Imaginary)),
             Token::String(_) => string(lex, sink).map(|s| s.map(|s| Literal::String(s.to_owned()))),
             _ => {
                 let span = consume_until_sep(lex);
@@ -44,8 +44,8 @@ pub(super) fn real_numeric<'s>(lex: &mut Lexer<'s>, sink: &mut DiagnosticSink) -
             None
         }
         Ok(t) => match t {
-            Token::Int(_) => int(lex, sink).map(|i| i.map(|i| Literal::Int(i))),
-            Token::Float(_) => float(lex, sink).map(|f| f.map(|f| Literal::Float(f))),
+            Token::Int(_) => int(lex, sink).map(|i| i.map(Literal::Int)),
+            Token::Float(_) => float(lex, sink).map(|f| f.map(Literal::Float)),
             _ => {
                 let span = consume_until_sep(lex);
                 sink.push(UnexpectedInput::expected("numeric", span));
@@ -62,8 +62,8 @@ pub(super) fn real_numeric<'s>(lex: &mut Lexer<'s>, sink: &mut DiagnosticSink) -
                 None
             }
             Ok(t) => match t {
-                Token::Int(_) => int(lex, sink).map(|i| i.map(|i| Literal::Int(i))),
-                Token::Float(_) => float(lex, sink).map(|f| f.map(|f| Literal::Float(f))),
+                Token::Int(_) => int(lex, sink).map(|i| i.map(Literal::Int)),
+                Token::Float(_) => float(lex, sink).map(|f| f.map(Literal::Float)),
                 _ => {
                     let span = consume_until_sep(lex);
                     sink.push(UnexpectedInput::expected("numeric", span));
@@ -98,21 +98,21 @@ pub(super) fn bool<'s>(lex: &mut Lexer<'s>, sink: &mut DiagnosticSink) -> Option
         Err(_) => {
             let span = consume_until_sep(lex);
             sink.push(InvalidBool::new(span));
-            return None;
+            None
         }
         Ok(t) => match t {
             Token::Bool(_) => {
                 let Spanned { span, inner: b } = lex.next().unwrap();
                 if lex.peek_sep() || lex.peek().is_none() {
-                    return Some(Spanned { span, inner: b.unwrap().bool() });
+                    Some(Spanned { span, inner: b.unwrap().bool() })
                 } else {
-                    return None;
+                    None
                 }
             }
             _ => {
                 let span = consume_until_sep(lex);
                 sink.push(UnexpectedInput::expected("bool", span));
-                return None;
+                None
             }
         },
     }
@@ -123,21 +123,21 @@ pub(super) fn int<'s>(lex: &mut Lexer<'s>, sink: &mut DiagnosticSink) -> Option<
         Err(_) => {
             let span = consume_until_sep(lex);
             sink.push(InvalidInt::new(span));
-            return None;
+            None
         }
         Ok(t) => match t {
             Token::Int(_) => {
                 let Spanned { span, inner: i } = lex.next().unwrap();
                 if lex.peek_sep() || lex.peek().is_none() {
-                    return Some(Spanned { span, inner: i.unwrap().int() });
+                    Some(Spanned { span, inner: i.unwrap().int() })
                 } else {
-                    return None;
+                    None
                 }
             }
             _ => {
                 let span = consume_until_sep(lex);
                 sink.push(UnexpectedInput::expected("integer", span));
-                return None;
+                None
             }
         },
     }
@@ -148,21 +148,21 @@ pub(super) fn float<'s>(lex: &mut Lexer<'s>, sink: &mut DiagnosticSink) -> Optio
         Err(_) => {
             let span = consume_until_sep(lex);
             sink.push(InvalidFloat::new(span));
-            return None;
+            None
         }
         Ok(t) => match t {
             Token::Float(_) => {
                 let Spanned { span, inner: f } = lex.next().unwrap();
                 if lex.peek_sep() || lex.peek().is_none() {
-                    return Some(Spanned { span, inner: f.unwrap().float() });
+                    Some(Spanned { span, inner: f.unwrap().float() })
                 } else {
-                    return None;
+                    None
                 }
             }
             _ => {
                 let span = consume_until_sep(lex);
                 sink.push(UnexpectedInput::expected("float", span));
-                return None;
+                None
             }
         },
     }
@@ -173,21 +173,21 @@ pub(super) fn imaginary<'s>(lex: &mut Lexer<'s>, sink: &mut DiagnosticSink) -> O
         Err(_) => {
             let span = consume_until_sep(lex);
             sink.push(InvalidImaginary::new(span));
-            return None;
+            None
         }
         Ok(t) => match t {
             Token::Imaginary(_) => {
                 let Spanned { span, inner: i } = lex.next().unwrap();
                 if lex.peek_sep() || lex.peek().is_none() {
-                    return Some(Spanned { span, inner: i.unwrap().imaginary() });
+                    Some(Spanned { span, inner: i.unwrap().imaginary() })
                 } else {
-                    return None;
+                    None
                 }
             }
             _ => {
                 let span = consume_until_sep(lex);
                 sink.push(UnexpectedInput::expected("imaginary", span));
-                return None;
+                None
             }
         },
     }
@@ -198,21 +198,21 @@ pub(super) fn string<'s>(lex: &mut Lexer<'s>, sink: &mut DiagnosticSink) -> Opti
         Err(_) => {
             let span = consume_until_sep(lex);
             sink.push(InvalidString::new(span));
-            return None;
+            None
         }
         Ok(t) => match t {
             Token::String(_) => {
                 let Spanned { span, inner: s } = lex.next().unwrap();
                 if lex.peek_sep() || lex.peek().is_none() {
-                    return Some(Spanned { span, inner: s.unwrap().str() });
+                    Some(Spanned { span, inner: s.unwrap().str() })
                 } else {
-                    return None;
+                    None
                 }
             }
             _ => {
                 let span = consume_until_sep(lex);
                 sink.push(UnexpectedInput::expected("string", span));
-                return None;
+                None
             }
         },
     }
@@ -223,22 +223,22 @@ pub(super) fn ident<'s>(lex: &mut Lexer<'s>, sink: &mut DiagnosticSink) -> Optio
         Err(_) => {
             let span = consume_until_sep(lex);
             sink.push(InvalidIdent::new(span));
-            return None;
+            None
         }
         Ok(t) => match t {
             Token::Ident(_) => {
                 let Spanned { span, inner } = lex.next().unwrap();
                 let s = inner.unwrap().ident();
                 if lex.peek_sep() || matches!(lex.peek(), None | Some(Spanned { inner: Ok(Token::Eq), .. })) {
-                    return Some(Spanned { inner: s, span });
+                    Some(Spanned { inner: s, span })
                 } else {
-                    return None;
+                    None
                 }
             }
             _ => {
                 let span = consume_until_sep(lex);
                 sink.push(UnexpectedInput::expected("ident", span));
-                return None;
+                None
             }
         },
     }
@@ -256,22 +256,22 @@ mod tests {
     #[test]
     fn mod_string_test() {
         let input = r#"r'\bar{u}'"#;
-        let mut lex = Lexer::new(&input);
+        let mut lex = Lexer::new(input);
         let mut sink = DiagnosticSink::new();
         let s = string(&mut lex, &mut sink);
         #[cfg(feature = "emit_test_reports")]
-        sink.emit("mod_string_test", &input).unwrap();
+        sink.emit("mod_string_test", input).unwrap();
         assert!(s.is_some());
     }
 
     #[test]
     fn ratio_test() {
         let input = "2/3";
-        let mut lex = Lexer::new(&input);
+        let mut lex = Lexer::new(input);
         let mut sink = DiagnosticSink::new();
         let s = real_numeric(&mut lex, &mut sink);
         #[cfg(feature = "emit_test_reports")]
-        sink.emit("ratio_test", &input).unwrap();
+        sink.emit("ratio_test", input).unwrap();
         assert!(s.is_some());
     }
 }

@@ -82,7 +82,7 @@ impl Backend for TikzBackend {
     fn draw_segment(&mut self, start: Vec2D, segment: &Segment, style: PathStyle) {
         self.buf.push_str(r"    \draw[");
         self.style(&style);
-        self.buf.push_str("]");
+        self.buf.push(']');
         match segment {
             Segment::Line(end) => write!(
                 self.buf,
@@ -115,7 +115,7 @@ impl Backend for TikzBackend {
     fn draw_path(&mut self, start: Vec2D, segments: impl Iterator<Item = Segment>, style: PathStyle) {
         self.buf.push_str(r"    \draw[");
         self.style(&style);
-        self.buf.push_str("]");
+        self.buf.push(']');
         write!(self.buf, r" ({:.4},{:.4})", start[0], -start[1]).unwrap();
         let mut current = start;
         for segment in segments {

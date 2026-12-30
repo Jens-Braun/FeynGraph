@@ -38,21 +38,21 @@ pub(crate) enum Token<'a> {
 impl<'s> Token<'s> {
     pub(crate) fn int(self) -> i64 {
         match self {
-            Self::Int(i) => return i,
+            Self::Int(i) => i,
             _ => unreachable!(),
         }
     }
 
     pub(crate) fn float(self) -> f64 {
         match self {
-            Self::Float(f) => return f,
+            Self::Float(f) => f,
             _ => unreachable!(),
         }
     }
 
     pub(crate) fn ident(self) -> &'s str {
         match self {
-            Self::Ident(s) => return s,
+            Self::Ident(s) => s,
             _ => unreachable!(),
         }
     }

@@ -37,8 +37,8 @@ macro_rules! test_diagrams {
                     &qgraf_model,
                     &model
                 ).unwrap();
-                let in_particles = vec![$(model.particle_by_name(stringify!($particle_in)).unwrap()),+];
-                let out_particles = vec![$(model.particle_by_name(stringify!($particle_out)).unwrap()),+];
+                let in_particles = [$(model.particle_by_name(stringify!($particle_in)).unwrap()),+];
+                let out_particles = [$(model.particle_by_name(stringify!($particle_out)).unwrap()),+];
                 let qgraf_config = NamedTempFile::with_prefix("qgraf_config_").unwrap();
                 common::write_qgraf_config(
                     &qgraf_config,
@@ -50,7 +50,7 @@ macro_rules! test_diagrams {
                         |p| if p.id() > 0 {format!("part{}", p.id())} else {format!("anti{}", p.id().abs())}
                     ).collect_vec(),
                     $n_loops,
-                    &vec![]
+                    &[]
                 ).unwrap();
                 let in_particles = [$(stringify!($particle_in)),+];
                 let out_particles = [$(stringify!($particle_out)),+];
@@ -92,8 +92,8 @@ macro_rules! test_diagrams {
                     &qgraf_model,
                     &model
                 ).unwrap();
-                let in_particles = vec![$(model.particle_by_name($particle_in).unwrap()),+];
-                let out_particles = vec![$(model.particle_by_name($particle_out).unwrap()),+];
+                let in_particles = [$(model.particle_by_name($particle_in).unwrap()),+];
+                let out_particles = [$(model.particle_by_name($particle_out).unwrap()),+];
                 let qgraf_config = NamedTempFile::with_prefix("qgraf_config_").unwrap();
                 common::write_qgraf_config(
                     &qgraf_config,
@@ -105,10 +105,10 @@ macro_rules! test_diagrams {
                         |p| if p.id() > 0 {format!("part{}", p.id())} else {format!("anti{}", p.id().abs())}
                     ).collect_vec(),
                     $n_loops,
-                    &vec![]
+                    &[]
                 ).unwrap();
-                let in_particles = vec![$($particle_in),+];
-                let out_particles = vec![$($particle_out),+];
+                let in_particles = [$($particle_in),+];
+                let out_particles = [$($particle_out),+];
                 let n_diags = DiagramGenerator::new(
                     &in_particles,
                     &out_particles,
@@ -168,7 +168,7 @@ fn diags_QCD_4F_UFO_uubar_uubar_loops_0() {
     let in_particles = ["u", "u~"];
     let out_particles = ["u", "u~"];
     let topos = TopologyGenerator::new(4, 0, TopologyModel::from(&model), None).generate();
-    let generator = DiagramGenerator::new(&in_particles, &out_particles, 0, model, None).unwrap();
+    let generator = DiagramGenerator::new(in_particles, out_particles, 0, model, None).unwrap();
     let diags = generator.assign_topology(&topos[0]).unwrap();
     assert_eq!(2, diags.len());
 }
@@ -181,22 +181,22 @@ fn diags_SMEFT_epem_epem_loops_2() {
     let in_particles = ["e+", "e-"];
     let out_particles = ["e+", "e-"];
     let topos = TopologyGenerator::new(4, 2, TopologyModel::from(&model), None).generate();
-    let generator = DiagramGenerator::new(&in_particles, &out_particles, 2, model, None).unwrap();
+    let generator = DiagramGenerator::new(in_particles, out_particles, 2, model, None).unwrap();
     let diags = generator.assign_topology(&topos[34]).unwrap();
-    assert!(diags.len() > 0);
+    assert!(!diags.is_empty());
 }
 
 #[test]
 fn diags_SM_uu_uug_loops_1() {
     let model = Model::sm();
-    let diag_gen = DiagramGenerator::new(&["u"; 2], &["u", "u", "g"], 1, model, None).unwrap();
+    let diag_gen = DiagramGenerator::new(["u"; 2], ["u", "u", "g"], 1, model, None).unwrap();
     diag_gen.generate();
 }
 
 #[test]
 fn diags_SM_g_g_loops_0() {
     let model = Model::sm();
-    let diag_gen = DiagramGenerator::new(&["g"], &["g"], 0, model, None).unwrap();
+    let diag_gen = DiagramGenerator::new(["g"], ["g"], 0, model, None).unwrap();
     assert_eq!(diag_gen.generate().len(), 1);
 }
 
@@ -232,7 +232,7 @@ fn diags_SM_bg_hb_loops_1_sign() {
     for q in ["u", "d", "s", "c", "t", "u~", "d~", "s~", "c~", "t~"] {
         s.select_propagator_count(q, 0);
     }
-    let diag_gen = DiagramGenerator::new(&["b", "g"], &["H", "b"], 1, model, Some(s)).unwrap();
+    let diag_gen = DiagramGenerator::new(["b", "g"], ["H", "b"], 1, model, Some(s)).unwrap();
     let diags = diag_gen.generate();
     assert_eq!(diags.len(), 13);
     for (i, d) in diags.views().enumerate() {
@@ -252,11 +252,11 @@ fn diags_QCD_g_gg_loops_1_sign() {
     m.push_vertex(
         "uug",
         vec!["u".to_owned(), "u~".to_owned(), "g".to_owned()],
-        rustc_hash::FxHashMap::from_iter([("QCD".to_owned(), 1usize)].into_iter()),
+        rustc_hash::FxHashMap::from_iter([("QCD".to_owned(), 1usize)]),
         &[1, 0, 0],
     )
     .unwrap();
-    let diag_gen = DiagramGenerator::new(&["g"], &["g", "g"], 1, Model::from_base(m), None).unwrap();
+    let diag_gen = DiagramGenerator::new(["g"], ["g", "g"], 1, Model::from_base(m), None).unwrap();
     let diags = diag_gen.generate();
     assert_eq!(diags.len(), 2);
     for d in diags.views() {

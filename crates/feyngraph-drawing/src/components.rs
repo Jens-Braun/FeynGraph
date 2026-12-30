@@ -147,7 +147,7 @@ impl Path {
         let t = self.arclen_parameterization(x[0]);
         let v = self.eval(t);
         let normal = self.unit_tangent(t).perp();
-        return v + x[1] * normal;
+        v + x[1] * normal
     }
 
     pub(crate) fn bounding_box(&self) -> (Vec2D, Vec2D) { self.segment.bounding_box(&self.start) }
@@ -326,16 +326,14 @@ impl Segment {
             return Vec2D::from([f64::NAN, f64::NAN]);
         }
         match self {
-            Self::Line(x2) => {
-                return (1. - t) * *x1 + t * *x2;
-            }
+            Self::Line(x2) => (1. - t) * *x1 + t * *x2,
             Self::QuadraticBezier(c, x2) => {
                 let tp = 1. - t;
-                return tp * (tp * *x1 + t * *c) + t * (tp * *c + t * *x2);
+                tp * (tp * *x1 + t * *c) + t * (tp * *c + t * *x2)
             }
             Self::CubicBezier(c1, c2, x2) => {
                 let tp = 1. - t;
-                return tp.powi(3) * *x1 + 3. * tp * tp * t * *c1 + 3. * tp * t * t * *c2 + t.powi(3) * *x2;
+                tp.powi(3) * *x1 + 3. * tp * tp * t * *c1 + 3. * tp * t * t * *c2 + t.powi(3) * *x2
             }
         }
     }
@@ -398,16 +396,14 @@ impl Segment {
             return Vec2D::from([f64::NAN, f64::NAN]);
         }
         match self {
-            Self::Line(x2) => {
-                return (*x2 - *x1).normalize();
-            }
+            Self::Line(x2) => (*x2 - *x1).normalize(),
             Self::QuadraticBezier(c, x2) => {
                 let tp = 1. - t;
-                return (*c - 2. * t * *c - tp * *x1 + t * *x2).normalize();
+                (*c - 2. * t * *c - tp * *x1 + t * *x2).normalize()
             }
             Self::CubicBezier(c1, c2, x2) => {
                 let tp = 1. - t;
-                return (*c2 * (2. - 3. * t) * t + *c1 * tp * (1. - 3. * t) - tp * tp * *x1 + t * t * *x2).normalize();
+                (*c2 * (2. - 3. * t) * t + *c1 * tp * (1. - 3. * t) - tp * tp * *x1 + t * t * *x2).normalize()
             }
         }
     }

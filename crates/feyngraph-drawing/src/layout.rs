@@ -43,7 +43,7 @@ impl TopologyLayout<'_> {
                 to_visit = Some(next);
             }
         }
-        return d;
+        d
     }
 
     fn calculate_distances(&mut self) {
@@ -61,7 +61,7 @@ impl Layout for TopologyLayout<'_> {
         if self.distances.is_none() {
             self.calculate_distances();
         }
-        return Matrix {
+        Matrix {
             dim: (self.topo.n_nodes(), self.topo.n_nodes()),
             data: self
                 .distances
@@ -70,7 +70,7 @@ impl Layout for TopologyLayout<'_> {
                 .iter()
                 .map(|row| row.iter().map(|x| *x as f64).collect_vec())
                 .collect_vec(),
-        };
+        }
     }
 
     /// The nodes are initially placed on a grid, where the external nodes $i$ are fixed to $x_i = 0$ and all
@@ -97,12 +97,12 @@ impl Layout for TopologyLayout<'_> {
                 vecs[k] = Vec2D { x: i as f64, y: j as f64 - shift + zero_shift }
             }
         }
-        return vecs;
+        vecs
     }
 
-    fn n_in(&self) -> usize { return self.topo.n_external() / 2; }
+    fn n_in(&self) -> usize { self.topo.n_external() / 2 }
 
-    fn n_out(&self) -> usize { return self.topo.n_external() - self.n_in(); }
+    fn n_out(&self) -> usize { self.topo.n_external() - self.n_in() }
 }
 
 impl<'a> From<&'a Topology> for TopologyLayout<'a> {
@@ -169,7 +169,7 @@ impl<M: ModelBase> DiagramLayout<'_, M> {
                 to_visit = Some(next);
             }
         }
-        return d;
+        d
     }
 
     fn calculate_distances(&mut self) {
@@ -191,7 +191,7 @@ impl<M: ModelBase> Layout for DiagramLayout<'_, M> {
         if self.distances.is_none() {
             self.calculate_distances();
         }
-        return Matrix {
+        Matrix {
             dim: (
                 self.diag.n_ext() + self.diag.vertices.len(),
                 self.diag.n_ext() + self.diag.vertices.len(),
@@ -203,7 +203,7 @@ impl<M: ModelBase> Layout for DiagramLayout<'_, M> {
                 .iter()
                 .map(|row| row.iter().map(|x| *x as f64).collect_vec())
                 .collect_vec(),
-        };
+        }
     }
 
     /// The vertices are initially placed on a grid, where the incoming nodes $i$ are fixed to $x_i = 0$ and all
@@ -229,16 +229,16 @@ impl<M: ModelBase> Layout for DiagramLayout<'_, M> {
                 vecs[k] = Vec2D { x: i as f64, y: j as f64 - shift + zero_shift }
             }
         }
-        return vecs;
+        vecs
     }
 
-    fn n_in(&self) -> usize { return self.diag.n_in(); }
+    fn n_in(&self) -> usize { self.diag.n_in() }
 
-    fn n_out(&self) -> usize { return self.diag.n_out(); }
+    fn n_out(&self) -> usize { self.diag.n_out() }
 }
 
 impl<'a, M: ModelBase> From<&'a DiagramView<'a, M>> for DiagramLayout<'a, M> {
-    fn from(view: &'a DiagramView<M>) -> Self { return Self { diag: view.diagram(), distances: None }; }
+    fn from(view: &'a DiagramView<M>) -> Self { Self { diag: view.diagram(), distances: None } }
 }
 
 /// Automatic layouting using stress majorization (10.1007/978-3-540-31843-9_25). The variable naming in this module
@@ -349,7 +349,7 @@ pub(crate) trait Layout {
             })
             .collect();
 
-        return NodeLayout { node_positions: X };
+        NodeLayout { node_positions: X }
     }
 }
 
@@ -364,13 +364,13 @@ impl NodeLayout {
         let xmax = self.node_positions.iter().map(|v| v[0]).reduce(f64::max).unwrap();
         let ymin = self.node_positions.iter().map(|v| v[1]).reduce(f64::min).unwrap();
         let ymax = self.node_positions.iter().map(|v| v[1]).reduce(f64::max).unwrap();
-        return (Vec2D::from([xmin, ymin]), Vec2D::from([xmax, ymax]));
+        (Vec2D::from([xmin, ymin]), Vec2D::from([xmax, ymax]))
     }
 }
 
 impl Deref for NodeLayout {
     type Target = Vec<Vec2D>;
-    fn deref(&self) -> &Self::Target { return &self.node_positions; }
+    fn deref(&self) -> &Self::Target { &self.node_positions }
 }
 
 /// Stress function according to equation (2),
@@ -484,7 +484,7 @@ fn linear_solve(A: &Matrix, b: &Vector, x0: Option<Vector>, eps: Option<f64>) ->
             assert!((*x - *y).abs() < eps.sqrt())
         });
     }
-    return x;
+    x
 }
 
 #[cfg(test)]
@@ -538,7 +538,7 @@ mod tests {
             Vec2D { x: 3., y: 0. },
             Vec2D { x: 3., y: 2. },
         ];
-        assert_relative_eq!(stress(&x, &w, &d), 0.82350677928631732201, max_relative = 1e-6);
+        assert_relative_eq!(stress(&x, &w, &d), 0.8235067792863173, max_relative = 1e-6);
     }
 
     #[test]
@@ -705,13 +705,11 @@ mod tests {
     fn propagator_layout_test() {
         let topos = TopologyGenerator::new(2, 1, TopologyModel::from(vec![3, 4]), None).generate();
         TopologyLayout::from(&topos[0]).layout();
-        assert!(true);
     }
 
     #[test]
     fn vacuum_bubble_layout_test() {
         let topos = TopologyGenerator::new(0, 2, TopologyModel::from(vec![3, 4]), None).generate();
         TopologyLayout::from(&topos[0]).layout();
-        assert!(true);
     }
 }

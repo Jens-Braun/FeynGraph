@@ -45,19 +45,19 @@ pub(crate) enum Token<'s> {
 impl<'s> Token<'s> {
     pub(crate) fn int(self) -> i64 {
         match self {
-            Self::Int(i) => return i,
+            Self::Int(i) => i,
             _ => unreachable!(),
         }
     }
     pub(crate) fn ident(self) -> &'s str {
         match self {
-            Self::Ident(s) => return s,
+            Self::Ident(s) => s,
             _ => unreachable!(),
         }
     }
     pub(crate) fn str(self) -> &'s str {
         match self {
-            Self::String(s) => return s,
+            Self::String(s) => s,
             _ => unreachable!(),
         }
     }
@@ -65,11 +65,9 @@ impl<'s> Token<'s> {
 
 impl<'s> Sep for Token<'s> {
     fn is_sep(&self) -> bool {
-        match self {
-            Self::BrackOpen | Self::BrackClose | Self::ParenOpen | Self::ParenClose | Self::Comma | Self::Semicolon => {
-                return true;
-            }
-            _ => return false,
-        }
+        matches!(
+            self,
+            Self::BrackOpen | Self::BrackClose | Self::ParenOpen | Self::ParenClose | Self::Comma | Self::Semicolon
+        )
     }
 }

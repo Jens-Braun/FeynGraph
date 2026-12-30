@@ -2,36 +2,19 @@
 name = "feyngraph-gui"
 version = "0.0.1"
 authors.workspace = true
-categories.workspace = true
-description.workspace = true
 edition.workspace = true
-keywords.workspace = true
-license.workspace = true
+description.workspace = true
 repository.workspace = true
+license.workspace = true
+keywords.workspace = true
+categories.workspace = true
 
 [dependencies]
-# Workaround: this development branch has a newer `vello-cpu` renderer than `master`. The revision is fixed by
-# `Cargo.lock`.
-iced = {
-    git = "https://github.com/iced-rs/iced",
-    branch = "vello-cpu-reloaded",
-    version = "0.15.0-dev",
-    default-features = false,
-    features = [
-        "advanced",
-        "vello-cpu",
-        "canvas",
-        "crisp",
-        "fira-sans",
-        "linux-theme-detection",
-        "tokio",
-        "wayland",
-        "wayland-dlopen",
-        "wayland-decorations"
-    ]
-}
 drawing = { package = "feyngraph-drawing", path = "../feyngraph-drawing", features = ["serde", "svg-tex"] }
 feyngraph-core = { path = "../feyngraph-core", features = ["rayon"] }
+# Workaround: this development branch has a newer `vello-cpu` renderer than `master`. The revision is fixed by
+# `Cargo.lock`.
+iced = { git = "https://github.com/iced-rs/iced", branch = "vello-cpu-reloaded", version = "0.15.0-dev", default-features = false, features = ["advanced", "canvas", "crisp", "fira-sans", "linux-theme-detection", "tokio", "vello-cpu", "wayland", "wayland-decorations", "wayland-dlopen"] }
 model = { package = "feyngraph-model", path = "../feyngraph-model" }
 qgraf = { package = "feyngraph-qgraf", path = "../feyngraph-qgraf" }
 rfd = "0.18"
@@ -51,13 +34,10 @@ color-eyre = { version = "0.6", default-features = false, features = ["track-cal
 tracing-subscriber = { version = "0.3", default-features = false, features = ["ansi", "env-filter"] }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
-iced = {
-    git = "https://github.com/iced-rs/iced",
-    branch = "vello-cpu-reloaded",
-    version = "0.15.0-dev",
-    default-features = false,
-    features = ["web-colors", "webgl", "wgpu"]
-}
 ariadne = { workspace = true }
+iced = { git = "https://github.com/iced-rs/iced", branch = "vello-cpu-reloaded", version = "0.15.0-dev", default-features = false, features = ["web-colors", "webgl", "wgpu"] }
 wasm-bindgen = "0.2"
 wasm-bindgen-futures = "0.4"
+
+[lints]
+workspace = true

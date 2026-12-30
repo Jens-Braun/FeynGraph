@@ -26,17 +26,15 @@ pub(crate) fn lorentz_atom<'s>(lex: &mut MathLex<'s>, sink: &mut DiagnosticSink)
             Some((head, args)) => match expexted_args(head.inner) {
                 None => {
                     sink.push(UnknownLorentzAtom::new(head.inner, head.span));
-                    return None;
+                    None
                 }
                 Some(n) => match args {
                     None => {
                         sink.push(InvalidAtomArgumentNumber::new(head.inner, n, 0, head.span));
-                        return None;
+                        None
                     }
                     Some(args) => match args.len() {
-                        m if n == m => {
-                            return Some(Expression::Atom(to_atom(head.inner, &args)));
-                        }
+                        m if n == m => Some(Expression::Atom(to_atom(head.inner, &args))),
                         m if m < n => {
                             sink.push(InvalidAtomArgumentNumber::new(
                                 head.inner,
@@ -44,12 +42,12 @@ pub(crate) fn lorentz_atom<'s>(lex: &mut MathLex<'s>, sink: &mut DiagnosticSink)
                                 m,
                                 args.last().unwrap().span.clone(),
                             ));
-                            return None;
+                            None
                         }
                         m => {
                             let span = args[n].span.start..args.last().unwrap().span.end;
                             sink.push(InvalidAtomArgumentNumber::new(head.inner, n, m, span));
-                            return None;
+                            None
                         }
                     },
                 },
@@ -58,7 +56,7 @@ pub(crate) fn lorentz_atom<'s>(lex: &mut MathLex<'s>, sink: &mut DiagnosticSink)
         _ => {
             let span = consume_until_sep(lex);
             sink.push(UnexpectedInput::expected_list(&["integer", "float", "lorentz atom"], span));
-            return None;
+            None
         }
     }
 }
@@ -80,7 +78,7 @@ fn expexted_args(head: &str) -> Option<usize> {
     }
 }
 
-fn to_atom(head: &str, args: &Vec<Spanned<i64>>) -> LorentzAtom {
+fn to_atom(head: &str, args: &[Spanned<i64>]) -> LorentzAtom {
     match head {
         "Identity" => LorentzAtom::Identity(args[0].inner, args[1].inner),
         "IdentityL" => LorentzAtom::IdentityL(args[0].inner, args[1].inner),

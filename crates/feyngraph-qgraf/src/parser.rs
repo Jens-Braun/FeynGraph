@@ -47,11 +47,7 @@ impl<'s> QGRAFParser<'s> {
                 None => success = false,
             }
         }
-        if success {
-            return Some(());
-        } else {
-            return None;
-        }
+        if success { Some(()) } else { None }
     }
 
     fn statement(&mut self) -> Option<()> {
@@ -83,10 +79,10 @@ impl<'s> QGRAFParser<'s> {
             None => {
                 self.sink.restore_checkpoint();
                 self.sink.push(UnknownStatement::new(open.start..close.end));
-                return Some(());
+                Some(())
             }
-            Some(false) => return None,
-            Some(true) => return Some(()),
+            Some(false) => None,
+            Some(true) => Some(()),
         }
     }
 
@@ -100,27 +96,27 @@ impl<'s> QGRAFParser<'s> {
                     self.consume_statement();
                     self.failed_fields.push(buf[0].inner);
                     self.failed_fields.push(buf[1].inner);
-                    return Some(false);
+                    Some(false)
                 }
-                Some(_) => return Some(true),
+                Some(_) => Some(true),
             },
             Ok(Token::Ident(_)) => match self.continue_vertex(buf) {
                 None => {
                     self.consume_statement();
-                    return Some(false);
+                    Some(false)
                 }
-                Some(_) => return Some(true),
+                Some(_) => Some(true),
             },
             _ => {
                 let span = self.consume_until_sep();
                 let _ = self.consume_statement();
                 self.sink.push(InvalidThird::new(span));
-                return Some(false);
+                Some(false)
             }
         }
     }
 
-    fn continue_field(&mut self, buf: &Vec<Spanned<&'s str>>) -> Option<()> {
+    fn continue_field(&mut self, buf: &[Spanned<&'s str>]) -> Option<()> {
         let fermi = match self.lex.peek_report("field sign", &mut self.sink).unwrap().tup() {
             (span, Ok(Token::Int(_))) => {
                 let i = self.int()?;
@@ -178,9 +174,9 @@ impl<'s> QGRAFParser<'s> {
                 keywords,
                 props.into_iter().map(|(s, v)| (s.to_owned(), v)).collect(),
             );
-            return Some(());
+            Some(())
         } else {
-            return None;
+            None
         }
     }
 
@@ -244,9 +240,9 @@ impl<'s> QGRAFParser<'s> {
                     constants,
                 )
                 .unwrap();
-            return Some(());
+            Some(())
         } else {
-            return None;
+            None
         }
     }
 
@@ -279,14 +275,14 @@ impl<'s> QGRAFParser<'s> {
             i += 1;
         }
         if !success {
-            return None;
+            None
         } else {
             if let Some(n) = n
                 && i != n
             {
                 return None;
             }
-            return Some(());
+            Some(())
         }
     }
 
@@ -310,11 +306,7 @@ impl<'s> QGRAFParser<'s> {
                 }
             }
         }
-        if !success {
-            return None;
-        } else {
-            return Some(());
-        }
+        if !success { None } else { Some(()) }
     }
 
     fn property(&mut self) -> Option<(&'s str, ConstValue)> {
@@ -332,7 +324,7 @@ impl<'s> QGRAFParser<'s> {
                 }
             }
         }
-        return None;
+        None
     }
 
     fn constant(&mut self) -> Option<ConstValue> {
@@ -341,13 +333,13 @@ impl<'s> QGRAFParser<'s> {
             .peek_report_list(&["integer", "string", "list"], &mut self.sink)?
             .inner
         {
-            Ok(Token::Int(_)) | Ok(Token::String(_)) => return self.literal(),
-            Ok(Token::ParenOpen) => return self.list(),
+            Ok(Token::Int(_)) | Ok(Token::String(_)) => self.literal(),
+            Ok(Token::ParenOpen) => self.list(),
             _ => {
                 let span = self.consume_until_sep();
                 self.sink
                     .push(UnexpectedInput::expected_list(&["integer", "string", "list"], span));
-                return None;
+                None
             }
         }
     }
@@ -383,16 +375,12 @@ impl<'s> QGRAFParser<'s> {
                         }
                     }
                 }
-                if success {
-                    return Some(ConstValue::List(res));
-                } else {
-                    return None;
-                }
+                if success { Some(ConstValue::List(res)) } else { None }
             }
             _ => {
                 let span = self.consume_until_sep();
                 self.sink.push(UnexpectedInput::expected("list", span));
-                return None;
+                None
             }
         }
     }
@@ -403,10 +391,10 @@ impl<'s> QGRAFParser<'s> {
                 let span = self.consume_until_sep();
                 self.sink
                     .push(UnexpectedInput::expected_list(&["integer", "string"], span));
-                return None;
+                None
             }
             Spanned { span, inner: Ok(t) } => match t {
-                Token::Int(_) => return self.int().map(|i| ConstValue::Int(i)),
+                Token::Int(_) => self.int().map(ConstValue::Int),
                 Token::String(_) => {
                     let span = span.clone();
                     let s = self.string()?;
@@ -417,13 +405,13 @@ impl<'s> QGRAFParser<'s> {
                         }
                         return Some(ConstValue::Int(i));
                     }
-                    return Some(ConstValue::String(s.to_owned()));
+                    Some(ConstValue::String(s.to_owned()))
                 }
                 _ => {
                     let span = self.consume_until_sep();
                     self.sink
                         .push(UnexpectedInput::expected_list(&["integer", "string"], span));
-                    return None;
+                    None
                 }
             },
         }
@@ -434,21 +422,17 @@ impl<'s> QGRAFParser<'s> {
             Err(_) => {
                 let span = self.consume_until_sep();
                 self.sink.push(InvalidInt::new(span));
-                return None;
+                None
             }
             Ok(t) => match t {
                 Token::Int(_) => {
                     let i = self.lex.next().unwrap().inner.unwrap().int();
-                    if self.lex.peek_sep() || self.lex.peek().is_none() {
-                        return Some(i);
-                    } else {
-                        return None;
-                    }
+                    if self.lex.peek_sep() || self.lex.peek().is_none() { Some(i) } else { None }
                 }
                 _ => {
                     let span = self.consume_until_sep();
                     self.sink.push(UnexpectedInput::expected("integer", span));
-                    return None;
+                    None
                 }
             },
         }
@@ -459,21 +443,17 @@ impl<'s> QGRAFParser<'s> {
             Err(_) => {
                 let span = self.consume_until_sep();
                 self.sink.push(InvalidString::new(span));
-                return None;
+                None
             }
             Ok(t) => match t {
                 Token::String(_) => {
                     let s = self.lex.next().unwrap().inner.unwrap().str();
-                    if self.lex.peek_sep() || self.lex.peek().is_none() {
-                        return Some(s);
-                    } else {
-                        return None;
-                    }
+                    if self.lex.peek_sep() || self.lex.peek().is_none() { Some(s) } else { None }
                 }
                 _ => {
                     let span = self.consume_until_sep();
                     self.sink.push(UnexpectedInput::expected("string", span));
-                    return None;
+                    None
                 }
             },
         }
@@ -484,7 +464,7 @@ impl<'s> QGRAFParser<'s> {
             Err(_) => {
                 let span = self.consume_until_sep();
                 self.sink.push(InvalidIdent::new(span));
-                return None;
+                None
             }
             Ok(t) => match t {
                 Token::Ident(_) => {
@@ -493,15 +473,15 @@ impl<'s> QGRAFParser<'s> {
                     if self.lex.peek_sep()
                         || matches!(self.lex.peek(), None | Some(Spanned { inner: Ok(Token::Eq), .. }))
                     {
-                        return Some(Spanned { inner: s, span });
+                        Some(Spanned { inner: s, span })
                     } else {
-                        return None;
+                        None
                     }
                 }
                 _ => {
                     let span = self.consume_until_sep();
                     self.sink.push(UnexpectedInput::expected("ident", span));
-                    return None;
+                    None
                 }
             },
         }
@@ -517,7 +497,7 @@ impl<'s> QGRAFParser<'s> {
             let t = self.lex.next().unwrap();
             span.end = t.span.end;
         }
-        return span;
+        span
     }
 
     fn consume_statement(&mut self) -> Range<usize> {
@@ -532,7 +512,7 @@ impl<'s> QGRAFParser<'s> {
             let t = self.lex.next().unwrap();
             span.end = t.span.end;
         }
-        return span;
+        span
     }
 
     fn consume_until_statement(&mut self) -> Range<usize> {
@@ -547,13 +527,13 @@ impl<'s> QGRAFParser<'s> {
             let t = self.lex.next().unwrap();
             span.end = t.span.end;
         }
-        return span;
+        span
     }
 
     fn check_statement_end(&mut self) -> Option<()> {
         match self.lex.peek() {
-            None | Some(Spanned { inner: Ok(Token::BrackClose), .. }) => return None,
-            _ => return Some(()),
+            None | Some(Spanned { inner: Ok(Token::BrackClose), .. }) => None,
+            _ => Some(()),
         }
     }
 }

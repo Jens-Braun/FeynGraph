@@ -174,8 +174,8 @@ impl<'a, M: ModelBase> AssignWorkspace<'a, M> {
                             .selector
                             .select(self.model.clone(), self.momentum_labels.clone(), &diagram)
                         {
-                            if self.count.is_some() {
-                                *self.count.as_mut().unwrap() += 1;
+                            if let Some(ref mut count) = self.count {
+                                *count += 1;
                             } else {
                                 self.diagram_buffer.inner_ref_mut().push(diagram);
                             }
@@ -189,8 +189,8 @@ impl<'a, M: ModelBase> AssignWorkspace<'a, M> {
                     .selector
                     .select(self.model.clone(), self.momentum_labels.clone(), &diagram)
                 {
-                    if self.count.is_some() {
-                        *self.count.as_mut().unwrap() += 1;
+                    if let Some(ref mut count) = self.count {
+                        *count += 1;
                     } else {
                         self.diagram_buffer.inner_ref_mut().push(diagram);
                     }
@@ -585,7 +585,7 @@ mod tests {
     #[test]
     fn assign_qcd_gluon_4point_tree_test() {
         let model = Model::from_base(SimpleModel::qcd());
-        let incoming = vec![model.particle_index_by_name("g").unwrap().clone(); 2];
+        let incoming = vec![model.particle_index_by_name("g").unwrap(); 2];
         let outgoing = incoming.clone();
         let topology = Topology {
             n_external: 4,
@@ -644,7 +644,7 @@ mod tests {
     #[test]
     fn assign_qcd_gluon_s_channel_tree_test() {
         let model = Model::from_base(SimpleModel::qcd());
-        let incoming = vec![model.particle_index_by_name("g").unwrap().clone(); 2];
+        let incoming = vec![model.particle_index_by_name("g").unwrap(); 2];
         let outgoing = incoming.clone();
         let topology = Topology {
             n_external: 4,
@@ -716,8 +716,8 @@ mod tests {
         let mut selector = DiagramSelector::new();
         selector.select_propagator_count("c", 0);
         selector.select_propagator_count("t", 0);
-        let particles_in = vec![model.particle_index_by_name("g").unwrap().clone()];
-        let particle_out = vec![model.particle_index_by_name("g").unwrap().clone()];
+        let particles_in = vec![model.particle_index_by_name("g").unwrap()];
+        let particle_out = vec![model.particle_index_by_name("g").unwrap()];
         let mut workspace = AssignWorkspace::new(&topo, Arc::new(model), &selector, &particles_in, &particle_out);
         let diagrams = workspace.assign();
         assert_eq!(diagrams.len(), 13);
@@ -728,8 +728,8 @@ mod tests {
         let topos = TopologyGenerator::new(4, 1, TopologyModel::from(vec![3, 4]), None).generate();
         let model = Model::from_base(SimpleModel::qcd());
         let selector = DiagramSelector::new();
-        let particles_in = vec![model.particle_index_by_name("g").unwrap().clone(); 2];
-        let particle_out = vec![model.particle_index_by_name("g").unwrap().clone(); 2];
+        let particles_in = vec![model.particle_index_by_name("g").unwrap(); 2];
+        let particle_out = vec![model.particle_index_by_name("g").unwrap(); 2];
         let mut workspace = AssignWorkspace::new(&topos[9], Arc::new(model), &selector, &particles_in, &particle_out);
         let diagrams = workspace.assign();
         assert_eq!(diagrams.len(), 1);

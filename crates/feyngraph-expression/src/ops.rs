@@ -5,7 +5,7 @@ use crate::{Expression, ExpressionAtom};
 impl<A: ExpressionAtom> Add<Expression<A>> for Expression<A> {
     type Output = Expression<A>;
     fn add(self, rhs: Expression<A>) -> Self::Output {
-        return match (self, rhs) {
+        match (self, rhs) {
             (Expression::Sum(mut x), Expression::Sum(mut y)) => {
                 x.append(&mut y);
                 Expression::Sum(x)
@@ -19,7 +19,7 @@ impl<A: ExpressionAtom> Add<Expression<A>> for Expression<A> {
                 Expression::Sum(y)
             }
             (x, y) => Expression::Sum(vec![x, y]),
-        };
+        }
     }
 }
 
@@ -68,7 +68,7 @@ impl<A: ExpressionAtom> SubAssign for Expression<A> {
 impl<A: ExpressionAtom> Mul<Expression<A>> for Expression<A> {
     type Output = Expression<A>;
     fn mul(self, rhs: Expression<A>) -> Self::Output {
-        return match (self, rhs) {
+        match (self, rhs) {
             (Expression::Product(mut x), Expression::Product(mut y)) => {
                 x.append(&mut y);
                 Expression::Product(x)
@@ -83,7 +83,7 @@ impl<A: ExpressionAtom> Mul<Expression<A>> for Expression<A> {
             }
             (Expression::Inverse(x), Expression::Inverse(y)) => Expression::Inverse(Box::new(*x * *y)),
             (x, y) => Expression::Product(vec![x, y]),
-        };
+        }
     }
 }
 
@@ -112,9 +112,11 @@ impl<A: ExpressionAtom> MulAssign for Expression<A> {
 
 impl<A: ExpressionAtom> Div<Expression<A>> for Expression<A> {
     type Output = Expression<A>;
+    #[allow(clippy::suspicious_arithmetic_impl)]
     fn div(self, rhs: Expression<A>) -> Self::Output { self * Expression::Inverse(Box::new(rhs)) }
 }
 
 impl<A: ExpressionAtom> DivAssign for Expression<A> {
+    #[allow(clippy::suspicious_op_assign_impl)]
     fn div_assign(&mut self, rhs: Self) { *self *= Expression::Inverse(Box::new(rhs)); }
 }

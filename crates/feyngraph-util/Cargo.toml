@@ -1,20 +1,22 @@
 [package]
-authors.workspace = true
-categories.workspace = true
-description.workspace = true
-edition.workspace = true
-keywords.workspace = true
-license.workspace = true
 name = "feyngraph-util"
-repository.workspace = true
 version = "0.0.1"
+authors.workspace = true
+edition.workspace = true
+description.workspace = true
+repository.workspace = true
+license.workspace = true
+keywords.workspace = true
+categories.workspace = true
 
 [features]
 serde = ["indexmap/serde"]
 
 [dependencies]
-indexmap = { workspace = true }
-rustc-hash = { workspace = true }
 ariadne = { workspace = true }
-unicode-ident = { workspace = true }
-logos = { workspace = true , features = ["std"]}
+indexmap = { workspace = true }
+logos = { workspace = true, features = ["std"] }
+rustc-hash = { workspace = true }
+
+[lints]
+workspace = true

@@ -4,7 +4,7 @@ use util::parsing::{PSLexer, Sep, Skip};
 pub(crate) type Lexer<'s> = PSLexer<'s, Token<'s>>;
 
 fn trim_str<'s>(lex: &mut logos::Lexer<'s, Token<'s>>) -> Option<&'s str> {
-    if lex.slice().starts_with(&['"', '\'']) {
+    if lex.slice().starts_with(['"', '\'']) {
         Some(&lex.slice()[1..lex.slice().len() - 1])
     } else {
         Some(&lex.slice()[2..lex.slice().len() - 1])
@@ -84,37 +84,37 @@ pub(crate) enum Token<'s> {
 impl<'s> Token<'s> {
     pub(crate) fn bool(self) -> bool {
         match self {
-            Self::Bool(b) => return b,
+            Self::Bool(b) => b,
             _ => unreachable!(),
         }
     }
     pub(crate) fn int(self) -> i64 {
         match self {
-            Self::Int(i) => return i,
+            Self::Int(i) => i,
             _ => unreachable!(),
         }
     }
     pub(crate) fn float(self) -> f64 {
         match self {
-            Self::Float(f) => return f,
+            Self::Float(f) => f,
             _ => unreachable!(),
         }
     }
     pub(crate) fn imaginary(self) -> f64 {
         match self {
-            Self::Imaginary(i) => return i,
+            Self::Imaginary(i) => i,
             _ => unreachable!(),
         }
     }
     pub(crate) fn ident(self) -> &'s str {
         match self {
-            Self::Ident(s) => return s,
+            Self::Ident(s) => s,
             _ => unreachable!(),
         }
     }
     pub(crate) fn str(self) -> &'s str {
         match self {
-            Self::String(s) => return s,
+            Self::String(s) => s,
             _ => unreachable!(),
         }
     }
@@ -122,29 +122,27 @@ impl<'s> Token<'s> {
 
 impl<'s> Sep for Token<'s> {
     fn is_sep(&self) -> bool {
-        match self {
+        matches!(
+            self,
             Self::LParen
-            | Self::RParen
-            | Self::LBrack
-            | Self::RBrack
-            | Self::LBrace
-            | Self::RBrace
-            | Self::Comma
-            | Self::Dot
-            | Self::Eq
-            | Self::Colon
-            | Self::Div
-            | Self::Import
-            | Self::As
-            | Self::From
-            | Self::Try
-            | Self::Except
-            | Self::Pass
-            | Self::Newline => {
-                return true;
-            }
-            _ => return false,
-        }
+                | Self::RParen
+                | Self::LBrack
+                | Self::RBrack
+                | Self::LBrace
+                | Self::RBrace
+                | Self::Comma
+                | Self::Dot
+                | Self::Eq
+                | Self::Colon
+                | Self::Div
+                | Self::Import
+                | Self::As
+                | Self::From
+                | Self::Try
+                | Self::Except
+                | Self::Pass
+                | Self::Newline
+        )
     }
 }
 

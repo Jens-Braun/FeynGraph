@@ -9,7 +9,7 @@ use feyngraph::{
 
 fn main() -> Result<(), Box<dyn Error>> {
     let m = Model::from_base(
-        UFOModel::read(&Path::new("tests/models/QCD_UFO"), ParseMethod::default())
+        UFOModel::read(Path::new("tests/models/QCD_UFO"), ParseMethod::default())
             .unwrap()
             .unwrap(),
     );
@@ -25,7 +25,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     dbg!(&topos[2]);
     let s = DiagramSelector::new();
     let timer = Instant::now();
-    let generator = DiagramGenerator::new(&["G", "G"], &["G", "G"], 1, m, Some(s)).unwrap();
+    let generator = DiagramGenerator::new(["G", "G"], ["G", "G"], 1, m, Some(s)).unwrap();
     let diags = generator.generate();
     diags.draw_svg("diags.svg").unwrap();
     let time = timer.elapsed();

@@ -32,9 +32,9 @@ impl PyPathStyle {
         n_segments: Option<usize>,
     ) -> Self {
         Self(PathStyle {
-            stroke: stroke.map(|s| s.into()).unwrap_or(Stroke::default()),
+            stroke: stroke.map(|s| s.into()).unwrap_or_default(),
             width: width.unwrap_or(0.006),
-            color: color.map(|c| c.0).unwrap_or(Color::default()),
+            color: color.map(|c| c.0).unwrap_or_default(),
             decoration: decoration.map(|d| d.0),
             n_segments: n_segments.unwrap_or(Theme::get_global().pattern_count),
             ..Default::default()
@@ -42,7 +42,7 @@ impl PyPathStyle {
     }
 
     #[getter]
-    fn get_stroke(&self) -> PyStroke { self.0.stroke.clone().into() }
+    fn get_stroke(&self) -> PyStroke { self.0.stroke.into() }
     #[setter]
     fn set_stroke(&mut self, stroke: PyStroke) { self.0.stroke = stroke.into(); }
     #[getter]
@@ -54,7 +54,7 @@ impl PyPathStyle {
     #[setter]
     fn set_color(&mut self, color: PyColor) { self.0.color = color.0; }
     #[getter]
-    fn get_decoration(&self) -> Option<PyDecoration> { self.0.decoration.clone().map(|d| PyDecoration(d)) }
+    fn get_decoration(&self) -> Option<PyDecoration> { self.0.decoration.map(PyDecoration) }
     #[setter]
     fn set_decoration(&mut self, decoration: PyDecoration) { self.0.decoration = Some(decoration.0); }
     #[getter]
@@ -117,7 +117,7 @@ impl PyDecoration {
             pos: pos.unwrap_or(0.5),
             rotate: angle.unwrap_or(0.),
             size: size.unwrap_or(Theme::get_global().decoration_size),
-            color: color.map(|c| c.0).unwrap_or(Color::default()),
+            color: color.map(|c| c.0).unwrap_or_default(),
             kind: kind.into(),
         })
     }
@@ -139,7 +139,7 @@ impl PyDecoration {
     #[setter]
     fn set_size(&mut self, size: f64) { self.0.size = size; }
     #[getter]
-    fn get_kind(&self) -> PyResult<PyDecorationKind> { Ok(self.0.kind.clone().into()) }
+    fn get_kind(&self) -> PyResult<PyDecorationKind> { Ok(self.0.kind.into()) }
     #[setter]
     fn set_kind(&mut self, kind: PyDecorationKind) { self.0.kind = kind.into(); }
 }

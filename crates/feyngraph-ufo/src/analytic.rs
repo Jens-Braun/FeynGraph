@@ -103,12 +103,10 @@ impl UFOAtom {
             Expression::Function { module, name, exprs } => Expression::Function {
                 module,
                 name,
-                exprs: exprs.into_iter().map(|e| Self::wrap_parameter(e)).collect(),
+                exprs: exprs.into_iter().map(Self::wrap_parameter).collect(),
             },
-            Expression::Sum(exprs) => Expression::Sum(exprs.into_iter().map(|e| Self::wrap_parameter(e)).collect()),
-            Expression::Product(exprs) => {
-                Expression::Product(exprs.into_iter().map(|e| Self::wrap_parameter(e)).collect())
-            }
+            Expression::Sum(exprs) => Expression::Sum(exprs.into_iter().map(Self::wrap_parameter).collect()),
+            Expression::Product(exprs) => Expression::Product(exprs.into_iter().map(Self::wrap_parameter).collect()),
         }
     }
 
@@ -124,10 +122,10 @@ impl UFOAtom {
             Expression::Function { module, name, exprs } => Expression::Function {
                 module,
                 name,
-                exprs: exprs.into_iter().map(|e| Self::wrap_color(e)).collect(),
+                exprs: exprs.into_iter().map(Self::wrap_color).collect(),
             },
-            Expression::Sum(exprs) => Expression::Sum(exprs.into_iter().map(|e| Self::wrap_color(e)).collect()),
-            Expression::Product(exprs) => Expression::Product(exprs.into_iter().map(|e| Self::wrap_color(e)).collect()),
+            Expression::Sum(exprs) => Expression::Sum(exprs.into_iter().map(Self::wrap_color).collect()),
+            Expression::Product(exprs) => Expression::Product(exprs.into_iter().map(Self::wrap_color).collect()),
         }
     }
 
@@ -143,12 +141,10 @@ impl UFOAtom {
             Expression::Function { module, name, exprs } => Expression::Function {
                 module,
                 name,
-                exprs: exprs.into_iter().map(|e| Self::wrap_lorentz(e)).collect(),
+                exprs: exprs.into_iter().map(Self::wrap_lorentz).collect(),
             },
-            Expression::Sum(exprs) => Expression::Sum(exprs.into_iter().map(|e| Self::wrap_lorentz(e)).collect()),
-            Expression::Product(exprs) => {
-                Expression::Product(exprs.into_iter().map(|e| Self::wrap_lorentz(e)).collect())
-            }
+            Expression::Sum(exprs) => Expression::Sum(exprs.into_iter().map(Self::wrap_lorentz).collect()),
+            Expression::Product(exprs) => Expression::Product(exprs.into_iter().map(Self::wrap_lorentz).collect()),
         }
     }
 
@@ -195,14 +191,14 @@ impl ChainIndices for UFOAtom {
                 LorentzAtom::IdentityL(..)
                 | LorentzAtom::Metric(..)
                 | LorentzAtom::P(..)
-                | LorentzAtom::Epsilon(..) => return None,
+                | LorentzAtom::Epsilon(..) => None,
                 LorentzAtom::Identity(i, j)
                 | LorentzAtom::Gamma(_, i, j)
                 | LorentzAtom::Gamma5(i, j)
                 | LorentzAtom::ProjM(i, j)
                 | LorentzAtom::ProjP(i, j)
                 | LorentzAtom::Sigma(.., i, j)
-                | LorentzAtom::C(i, j) => return Some((*i, *j)),
+                | LorentzAtom::C(i, j) => Some((*i, *j)),
             },
         }
     }

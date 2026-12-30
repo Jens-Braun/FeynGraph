@@ -70,36 +70,6 @@ impl<M: ModelBase> DiagramSelector<M> {
         };
     }
 
-    // pub fn ufo() -> Self<UFOModel> {
-    //     return Self {
-    //         opi_components: Vec::new(),
-    //         self_loops: Vec::new(),
-    //         tadpoles: Vec::new(),
-    //         on_shell: false,
-    //         coupling_powers: HashMap::default(),
-    //         propagator_counts: HashMap::default(),
-    //         vertex_counts: HashMap::default(),
-    //         vertex_degree_counts: Vec::new(),
-    //         custom_functions: Vec::new(),
-    //         topology_functions: Vec::new(),
-    //     };
-    // }
-
-    // pub fn qgraf() -> Self<QGRAFModel> {
-    //     return Self {
-    //         opi_components: Vec::new(),
-    //         self_loops: Vec::new(),
-    //         tadpoles: Vec::new(),
-    //         on_shell: false,
-    //         coupling_powers: HashMap::default(),
-    //         propagator_counts: HashMap::default(),
-    //         vertex_counts: HashMap::default(),
-    //         vertex_degree_counts: Vec::new(),
-    //         custom_functions: Vec::new(),
-    //         topology_functions: Vec::new(),
-    //     };
-    // }
-
     /// Add a criterion to keep only diagrams with `count` one-particle-irreducible components.
     pub fn select_opi_components(&mut self, count: usize) { self.opi_components.push(count); }
 
@@ -178,6 +148,7 @@ impl<M: ModelBase> DiagramSelector<M> {
     }
 
     /// Add a criterion to keep only diagrams for which the given function returns `true`.
+    #[allow(clippy::type_complexity)]
     pub fn add_custom_function(&mut self, function: Arc<dyn Fn(&DiagramView<M>) -> bool + Sync + Send>)
     where
         M: 'static,

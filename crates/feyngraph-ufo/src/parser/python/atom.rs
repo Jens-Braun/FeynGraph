@@ -69,11 +69,11 @@ pub(super) fn atom<'s>(lex: &mut Lexer<'s>, sink: &mut DiagnosticSink) -> Option
             }
         }),
         Ok(Token::Bool(_) | Token::Int(_) | Token::Float(_) | Token::Imaginary(_) | Token::String(_)) => {
-            literal(lex, sink).map(|l| Atom::Literal(l))
+            literal(lex, sink).map(Atom::Literal)
         }
-        Ok(Token::LParen) => tuple(lex, sink).map(|t| Atom::Tuple(t)),
-        Ok(Token::LBrack) => list(lex, sink).map(|t| Atom::List(t)),
-        Ok(Token::LBrace) => dict(lex, sink).map(|t| Atom::Dict(t)),
+        Ok(Token::LParen) => tuple(lex, sink).map(Atom::Tuple),
+        Ok(Token::LBrack) => list(lex, sink).map(Atom::List),
+        Ok(Token::LBrace) => dict(lex, sink).map(Atom::Dict),
         _ => {
             let span = consume_until_sep(lex);
             sink.push(UnexpectedInput::expected("atom", span));
@@ -128,16 +128,12 @@ fn dict<'s>(lex: &mut Lexer<'s>, sink: &mut DiagnosticSink) -> Option<Vec<(Atom,
                     }
                 }
             }
-            if success {
-                return Some(res);
-            } else {
-                return None;
-            }
+            if success { Some(res) } else { None }
         }
         _ => {
             let span = consume_until_sep(lex);
             sink.push(UnexpectedInput::expected("dict", span));
-            return None;
+            None
         }
     }
 }
@@ -175,16 +171,12 @@ fn tuple<'s>(lex: &mut Lexer<'s>, sink: &mut DiagnosticSink) -> Option<Vec<Atom>
                     }
                 }
             }
-            if success {
-                return Some(res);
-            } else {
-                return None;
-            }
+            if success { Some(res) } else { None }
         }
         _ => {
             let span = consume_until_sep(lex);
             sink.push(UnexpectedInput::expected("tuple", span));
-            return None;
+            None
         }
     }
 }
@@ -226,16 +218,12 @@ fn list<'s>(lex: &mut Lexer<'s>, sink: &mut DiagnosticSink) -> Option<Vec<Atom>>
                     }
                 }
             }
-            if success {
-                return Some(res);
-            } else {
-                return None;
-            }
+            if success { Some(res) } else { None }
         }
         _ => {
             let span = consume_until_sep(lex);
             sink.push(UnexpectedInput::expected("list", span));
-            return None;
+            None
         }
     }
 }

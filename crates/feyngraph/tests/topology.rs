@@ -31,10 +31,10 @@ macro_rules! test_topo {
                 common::write_qgraf_config(
                     &qgraf_config,
                     &qgraf_model.path().to_str().unwrap(),
-                    &vec![String::from("phi"); $n_legs],
-                    &vec![],
+                    &["phi"; $n_legs],
+                    &[""; 0],
                     $n_loops,
-                    &vec![]
+                    &[]
                 ).unwrap();
                 let n_qgraf = common::run_qgraf(qgraf_config.path().to_str().unwrap());
                 if let Ok(n_qgraf) = n_qgraf {

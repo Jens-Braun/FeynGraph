@@ -11,7 +11,7 @@ pub struct InvalidIdent {
 }
 
 impl InvalidIdent {
-    pub fn new(span: Range<usize>) -> Self { return Self { span }; }
+    pub fn new(span: Range<usize>) -> Self { Self { span } }
 }
 
 impl Diagnostic for InvalidIdent {
@@ -39,7 +39,7 @@ pub(crate) struct UnclosedList {
 }
 
 impl UnclosedList {
-    pub fn new(start: Range<usize>, end: Range<usize>) -> Self { return Self { start, end }; }
+    pub fn new(start: Range<usize>, end: Range<usize>) -> Self { Self { start, end } }
 }
 
 impl Diagnostic for UnclosedList {
@@ -54,7 +54,7 @@ impl Diagnostic for UnclosedList {
             )
             .with_label(
                 Label::new((name, self.end.clone()))
-                    .with_message(format!("Expected list to end before statement ends here"))
+                    .with_message("Expected list to end before statement ends here".to_string())
                     .with_color(Color::Red),
             )
             .finish()
@@ -68,7 +68,7 @@ pub(crate) struct UnclosedStatement {
 }
 
 impl UnclosedStatement {
-    pub fn new(start: Range<usize>, end: Range<usize>) -> Self { return Self { start, end }; }
+    pub fn new(start: Range<usize>, end: Range<usize>) -> Self { Self { start, end } }
 }
 
 impl Diagnostic for UnclosedStatement {
@@ -83,9 +83,9 @@ impl Diagnostic for UnclosedStatement {
             )
             .with_label(
                 Label::new((name, self.end.clone()))
-                    .with_message(format!(
-                        "Expected statement to end before next statement begins or input ends here"
-                    ))
+                    .with_message(
+                        "Expected statement to end before next statement begins or input ends here".to_string(),
+                    )
                     .with_color(Color::Red),
             )
             .finish()
@@ -98,7 +98,7 @@ pub struct InvalidThird {
 }
 
 impl InvalidThird {
-    pub fn new(span: Range<usize>) -> Self { return Self { span }; }
+    pub fn new(span: Range<usize>) -> Self { Self { span } }
 }
 
 impl Diagnostic for InvalidThird {
@@ -125,9 +125,7 @@ pub struct UndefinedParticle {
 }
 
 impl UndefinedParticle {
-    pub fn new(particle: impl Into<String>, span: Range<usize>) -> Self {
-        return Self { particle: particle.into(), span };
-    }
+    pub fn new(particle: impl Into<String>, span: Range<usize>) -> Self { Self { particle: particle.into(), span } }
 }
 
 impl Diagnostic for UndefinedParticle {
@@ -153,7 +151,7 @@ pub struct UnknownStatement {
 }
 
 impl UnknownStatement {
-    pub fn new(span: Range<usize>) -> Self { return Self { span }; }
+    pub fn new(span: Range<usize>) -> Self { Self { span } }
 }
 
 impl Diagnostic for UnknownStatement {
@@ -179,7 +177,7 @@ pub struct IntConversion {
 }
 
 impl IntConversion {
-    pub fn new(span: Range<usize>) -> Self { return Self { span }; }
+    pub fn new(span: Range<usize>) -> Self { Self { span } }
 }
 
 impl Diagnostic for IntConversion {

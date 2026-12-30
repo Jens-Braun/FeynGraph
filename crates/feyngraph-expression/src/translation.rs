@@ -172,7 +172,7 @@ where
         self.toggle_denominator();
         <LaTeXTranslator<'m, M> as Translator<A, D>>::expr(self, buf, expr)?;
         self.toggle_denominator();
-        buf.push_str("}");
+        buf.push('}');
         Ok(())
     }
 

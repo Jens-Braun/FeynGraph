@@ -7,7 +7,7 @@ use feyngraph::{
 
 fn main() -> Result<(), Box<dyn Error>> {
     let m = Model::from_base(
-        UFOModel::read(&Path::new("tests/models/Standard_Model_UFO"), ParseMethod::default())
+        UFOModel::read(Path::new("tests/models/Standard_Model_UFO"), ParseMethod::default())
             .unwrap()
             .unwrap(),
     );

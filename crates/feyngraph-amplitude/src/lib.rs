@@ -27,17 +27,14 @@ where
             f,
             "Scattering Amplitude {{
     numerator: {},
-    denominators: {}
+    denominators: [{}]
 }}",
             self.numerator,
-            format!(
-                "[{}]",
-                self.denominators
-                    .iter()
-                    .map(|d| d.to_string())
-                    .collect::<Vec<_>>()
-                    .join(", ")
-            )
+            self.denominators
+                .iter()
+                .map(|d| d.to_string())
+                .collect::<Vec<_>>()
+                .join(", ")
         )
     }
 }

@@ -80,10 +80,7 @@ fn generate_diagrams(
     } else {
         diagram_selector = PyDiagramSelector::new();
     }
-    return Ok(
-        PyDiagramGenerator::new(particles_in, particles_out, n_loops, model, Some(diagram_selector))?
-            .generate(py, threads)?,
-    );
+    PyDiagramGenerator::new(particles_in, particles_out, n_loops, model, Some(diagram_selector))?.generate(py, threads)
 }
 
 struct PyModelError(ModelError);
