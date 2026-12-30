@@ -513,6 +513,10 @@ impl<'a, M: ModelBase> LegView<'a, M> {
                 x => write!(&mut result, "{}*{}", x, self.diagram.momentum_labels[i]).unwrap(),
             }
         }
+        if result.is_empty() {
+            result.push('0');
+        }
+        result.shrink_to_fit();
         return result;
     }
 }
@@ -664,13 +668,13 @@ impl<'a, M: ModelBase> PropagatorView<'a, M> {
                                     return true;
                                 }
                             } else {
-                                return p.particle().is_anti();
+                                return !p.particle().is_anti();
                             }
                         } else {
                             if p.particle().is_self_anti() {
                                 return true;
                             } else {
-                                return !p.particle().is_anti();
+                                return p.particle().is_anti();
                             }
                         }
                     } else {
@@ -715,6 +719,10 @@ impl<'a, M: ModelBase> PropagatorView<'a, M> {
                 x => write!(&mut result, "{}{}*{}", sign, x, momentum_labels[i]).unwrap(),
             }
         }
+        if result.is_empty() {
+            result.push('0');
+        }
+        result.shrink_to_fit();
         return result;
     }
 }
