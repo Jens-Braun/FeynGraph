@@ -22,6 +22,32 @@ pub enum LorentzAtom {
 }
 impl ExpressionAtom for LorentzAtom {}
 
+pub(crate) trait InvertMomenta {
+    fn invert_momenta(&mut self);
+}
+
+impl InvertMomenta for LorentzExpression {
+    fn invert_momenta(&mut self) {
+        match self {
+            Self::Atom(LorentzAtom::P(_, i)) => {
+                if *i > 0 {
+                    *self *= Self::IConst(-1)
+                }
+            }
+            Self::IConst(_) | Self::FConst(_) => (),
+            Self::Atom(_) => (),
+            Self::Inverse(expr) => expr.invert_momenta(),
+            Self::Power(x, e) => {
+                x.invert_momenta();
+                e.invert_momenta();
+            }
+            Self::Sum(exprs) | Self::Product(exprs) | Self::Function { exprs, .. } => {
+                exprs.iter_mut().for_each(|expr| expr.invert_momenta());
+            }
+        }
+    }
+}
+
 impl ReplaceIndices for LorentzAtom {
     fn replace_indices(&mut self, queries: &[i64], targets: &[i64]) {
         let rep = |x: &mut i64, q: &[i64], t: &[i64]| -> Option<i64> {

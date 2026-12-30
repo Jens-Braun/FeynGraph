@@ -1,5 +1,4 @@
 use ariadne::{Color, Fmt, Label, Report, ReportKind, Source};
-use expression::ExpressionAtom;
 use std::{
     fmt::{Debug, Display},
     ops::{Deref, Range},
@@ -244,8 +243,6 @@ impl<T> Deref for Spanned<T> {
         &self.inner
     }
 }
-
-impl<T: ExpressionAtom> ExpressionAtom for Spanned<T> {}
 
 // -------------------- Errors --------------------
 

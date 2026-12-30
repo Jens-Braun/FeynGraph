@@ -39,7 +39,7 @@ use crate::{
     },
 };
 
-pub use analytic::{UFOAtom, UFOLaTeXDictionary};
+pub use analytic::{ExternalAtom, UFOAtom, UFOLaTeXDictionary};
 pub use error::{ErrorKind, UFOError};
 pub use parser::ParseMethod;
 

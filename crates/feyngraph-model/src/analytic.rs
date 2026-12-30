@@ -31,6 +31,7 @@ pub trait AnalyticVertex<A: ExpressionAtom, C: ?Sized> {
 
 pub trait AmplitudeAtom: ExpressionAtom {
     fn momentum(lorentz_index: i64, momentum_index: i64) -> Expression<Self>;
+    fn ray_momentum(&self) -> Option<(i64, i64)>;
 }
 
 pub trait ChainIndices {

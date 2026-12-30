@@ -28,7 +28,7 @@ impl From<String> for LineStyle {
             "wavy" => Self::Wavy,
             "curly" => Self::Curly,
             "scurly" => Self::Scurly,
-            "Swavy" => Self::Swavy,
+            "swavy" => Self::Swavy,
             "double" => Self::Double,
             "none" => Self::None,
             x => {

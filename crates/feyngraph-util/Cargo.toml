@@ -13,7 +13,6 @@ version = "0.0.1"
 serde = ["indexmap/serde"]
 
 [dependencies]
-expression = { package = "feyngraph-expression", path = "../feyngraph-expression/" }
 indexmap = { workspace = true }
 rustc-hash = { workspace = true }
 ariadne = { workspace = true }

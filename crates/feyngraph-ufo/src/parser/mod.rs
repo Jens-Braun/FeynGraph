@@ -6,7 +6,9 @@ use util::{
 
 use crate::{
     UFOModel,
-    components::{CTParameterType, CTParameterValue, CTVertexType, CouplingValue, ParameterValue},
+    components::{
+        CTParameterType, CTParameterValue, CTVertexType, CouplingValue, ParameterValue, lorentz::InvertMomenta,
+    },
     error::UFOError,
     parser::{
         expressions::{
@@ -134,6 +136,15 @@ impl UFOParser {
     ) {
         let mut success = true;
         let mut diagnostics = Vec::new();
+        let particles = particles
+            .into_iter()
+            .map(|p| {
+                self.res
+                    .particles
+                    .get(&p)
+                    .map_or(p.clone(), |part| if part.self_anti { p } else { part.anti_name.clone() })
+            })
+            .collect();
         let color = color
             .into_iter()
             .filter_map(|c| {
@@ -187,7 +198,9 @@ impl UFOParser {
         let mut expr = parse_lorentz(&structure, &name);
         self.diagnostics.append(&mut std::mem::take(&mut expr.diagnostics));
         if expr.is_some() {
-            match self.res.push_lorentz(name, spins, expr.get().unwrap()) {
+            let mut expr = expr.get().unwrap();
+            expr.invert_momenta();
+            match self.res.push_lorentz(name, spins, expr) {
                 Ok(()) => (),
                 Err(mut errs) => {
                     self.success = false;
@@ -311,6 +324,15 @@ impl UFOParser {
         loop_particles: Vec<Vec<Vec<String>>>,
     ) {
         let mut success = true;
+        let particles = particles
+            .into_iter()
+            .map(|p| {
+                self.res
+                    .particles
+                    .get(&p)
+                    .map_or(p.clone(), |part| if part.self_anti { p } else { part.anti_name.clone() })
+            })
+            .collect();
         let mut diagnostics = Vec::new();
         let color = color
             .into_iter()

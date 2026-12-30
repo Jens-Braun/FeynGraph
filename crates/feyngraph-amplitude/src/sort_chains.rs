@@ -62,7 +62,14 @@ impl<A: ExpressionAtom + ChainIndices> SortChains for Expression<A> {
                 }
                 *exprs = chains.into_iter().map(|i| exprs[i].clone()).collect::<Vec<_>>();
             }
-            Expression::Sum(exprs) => exprs.iter_mut().for_each(|e| e.sort_chains()),
+            Expression::Sum(exprs) | Expression::Function { exprs, .. } => {
+                exprs.iter_mut().for_each(|e| e.sort_chains())
+            }
+            Expression::Inverse(expr) => expr.sort_chains(),
+            Expression::Power(x, e) => {
+                x.sort_chains();
+                e.sort_chains();
+            }
             _ => (),
         }
     }

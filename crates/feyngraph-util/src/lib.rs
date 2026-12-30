@@ -70,7 +70,10 @@ pub fn contract_index_map(mut connections: Vec<(i64, i64)>) -> Vec<i64> {
 /// Contract all internal (negative) indices in a list of connected indices.
 pub fn resolve_negative(connections: &mut Vec<(i64, i64)>) {
     'outer: while let Some(i) = connections.iter().position(|(i, j)| *i < 0 || *j < 0) {
-        let (start, mut current) = connections.swap_remove(i);
+        let (mut start, mut current) = connections.swap_remove(i);
+        if current >= 0 {
+            std::mem::swap(&mut start, &mut current);
+        }
         while current < 0 {
             match connections.iter().position(|(k, l)| *k == current || *l == current) {
                 Some(i) => {
@@ -87,6 +90,42 @@ pub fn resolve_negative(connections: &mut Vec<(i64, i64)>) {
         connections.push((start, current));
     }
 }
+
+pub fn resolve_negative_to_chains(mut connections: Vec<(i64, i64)>) -> Vec<Vec<i64>> {
+    let mut chains: Vec<Vec<i64>> = connections
+        .extract_if(.., |(i, j)| *i > 0 && *j > 0)
+        .map(|(i, j)| vec![i, j])
+        .collect();
+    let mut single_occurrences = Vec::new();
+    for i in connections.iter().flat_map(|(i, j)| [*i, *j]) {
+        if let Some(k) = single_occurrences.iter().position(|j| *j == i) {
+            single_occurrences.swap_remove(k);
+        } else {
+            single_occurrences.push(i);
+        }
+    }
+    while !connections.is_empty() {
+        let (i, first) = match single_occurrences.pop() {
+            Some(end) => {
+                let position = connections.iter().position(|&(k, l)| k == end || l == end);
+                (position.expect("Unused ends are still in `connections`"), end)
+            }
+            None => (connections.len() - 1, connections[connections.len() - 1].0),
+        };
+        let (k, l) = connections.swap_remove(i);
+        let (start, mut current) = if k == first { (k, l) } else { (l, k) };
+        let mut chain = vec![start, current];
+        while let Some(i) = connections.iter().position(|(k, l)| *k == current || *l == current) {
+            let (k, l) = connections.swap_remove(i);
+            current = if current == k { l } else { k };
+            chain.push(current)
+        }
+        single_occurrences.retain(|&end| end != current);
+        chains.push(chain)
+    }
+    chains
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

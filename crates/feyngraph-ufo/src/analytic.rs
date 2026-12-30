@@ -3,7 +3,7 @@ use std::fmt::{Display, Write};
 use expression::{Dictionary, Expression, ExpressionAtom, LaTeXTranslator, ReplaceIndices};
 use model::{
     ParticleBase,
-    analytic::{AmplitudeAtom, AnalyticModel, AnalyticParticle, AnalyticVertex, Direction},
+    analytic::{AmplitudeAtom, AnalyticModel, AnalyticParticle, AnalyticVertex, ChainIndices, Direction},
 };
 use util::unicode::{index_sub, index_super};
 
@@ -78,6 +78,7 @@ pub enum UFOAtom {
     Lorentz(LorentzAtom),
     External(ExternalAtom),
 }
+
 impl Display for UFOAtom {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
@@ -150,6 +151,22 @@ impl UFOAtom {
             }
         }
     }
+
+    pub fn color_delta(&self) -> Option<(i64, i64)> {
+        match self {
+            Self::Color(ColorAtom::Identity(i, j)) => Some((*i, *j)),
+            _ => None,
+        }
+    }
+
+    pub fn lorentz_delta(&self) -> Option<(i64, i64)> {
+        match self {
+            Self::Lorentz(LorentzAtom::Identity(i, j) | LorentzAtom::IdentityL(i, j) | LorentzAtom::Metric(i, j)) => {
+                Some((*i, *j))
+            }
+            _ => None,
+        }
+    }
 }
 
 impl ExpressionAtom for UFOAtom {}
@@ -165,9 +182,42 @@ impl ReplaceIndices for UFOAtom {
     }
 }
 
+impl ChainIndices for UFOAtom {
+    fn chain_indices(&self) -> Option<(i64, i64)> {
+        match self {
+            Self::Color(_) | Self::Parameter(_) => None,
+            Self::External(a) => match a {
+                ExternalAtom::Ubar(s, _, _) | ExternalAtom::Vbar(s, _, _) => Some((0, *s)),
+                ExternalAtom::U(s, _, _) | ExternalAtom::V(s, _, _) => Some((*s, 0)),
+                _ => None,
+            },
+            Self::Lorentz(a) => match a {
+                LorentzAtom::IdentityL(..)
+                | LorentzAtom::Metric(..)
+                | LorentzAtom::P(..)
+                | LorentzAtom::Epsilon(..) => return None,
+                LorentzAtom::Identity(i, j)
+                | LorentzAtom::Gamma(_, i, j)
+                | LorentzAtom::Gamma5(i, j)
+                | LorentzAtom::ProjM(i, j)
+                | LorentzAtom::ProjP(i, j)
+                | LorentzAtom::Sigma(.., i, j)
+                | LorentzAtom::C(i, j) => return Some((*i, *j)),
+            },
+        }
+    }
+}
+
 impl AmplitudeAtom for UFOAtom {
     fn momentum(lorentz_index: i64, momentum_index: i64) -> Expression<Self> {
         Expression::Atom(Self::Lorentz(LorentzAtom::P(lorentz_index, momentum_index)))
+    }
+
+    fn ray_momentum(&self) -> Option<(i64, i64)> {
+        match self {
+            Self::Lorentz(LorentzAtom::P(mu, ray)) => Some((*mu, *ray)),
+            _ => None,
+        }
     }
 }
 
@@ -189,20 +239,22 @@ impl AnalyticVertex<UFOAtom, UFOModel> for Vertex {
                     },
                     {
                         let mut expr = self.color[*c].clone();
-                        *internal_offset -= expr.shift_negative(*internal_offset);
+                        *internal_offset -= expr.shift_negative(-*internal_offset - 1);
                         expr.replace_indices(
                             (1i64..=global_ray_indices.len() as i64).collect::<Vec<_>>().as_slice(),
                             global_ray_indices,
+                            &|_| true,
                         );
                         UFOAtom::wrap_color(expr)
                     },
                     {
                         let l = model.lorentz.get(&self.lorentz[*l]).unwrap();
                         let mut expr = l.structure.clone();
-                        *internal_offset -= expr.shift_negative(*internal_offset);
+                        *internal_offset -= expr.shift_negative(-*internal_offset - 1);
                         expr.replace_indices(
                             (1i64..=global_ray_indices.len() as i64).collect::<Vec<_>>().as_slice(),
                             global_ray_indices,
+                            &|_| true,
                         );
                         UFOAtom::wrap_lorentz(expr)
                     },
@@ -212,7 +264,7 @@ impl AnalyticVertex<UFOAtom, UFOModel> for Vertex {
         match exprs.len() {
             0 => Expression::IConst(0),
             1 => exprs.pop().unwrap(),
-            _ => Expression::Product(exprs),
+            _ => Expression::Sum(exprs),
         }
     }
 }
@@ -231,6 +283,24 @@ impl AnalyticParticle<UFOAtom> for Particle {
                 Expression::Atom(UFOAtom::Parameter(ParameterAtom::I)),
                 Expression::Atom(UFOAtom::Color(ColorAtom::Identity(ri[0], ri[1]))),
             ]),
+            (2, 3) => {
+                let tmp = Expression::Product(vec![
+                    Expression::Atom(UFOAtom::Parameter(ParameterAtom::I)),
+                    Expression::Atom(UFOAtom::Color(ColorAtom::Identity(ri[0], ri[1]))),
+                    Expression::Sum(vec![
+                        Expression::Product(vec![
+                            Expression::Atom(UFOAtom::Lorentz(LorentzAtom::Gamma(*internal_offset, ri[0], ri[1]))),
+                            momentum,
+                        ]),
+                        Expression::Product(vec![
+                            Expression::Atom(UFOAtom::Lorentz(LorentzAtom::Identity(ri[0], ri[1]))),
+                            Expression::Atom(UFOAtom::Parameter(ParameterAtom::Parameter(self.mass.clone()))),
+                        ]),
+                    ]),
+                ]);
+                *internal_offset -= 1;
+                tmp
+            }
             (2, _) => {
                 let tmp = Expression::Product(vec![
                     Expression::Atom(UFOAtom::Parameter(ParameterAtom::I)),
@@ -309,25 +379,25 @@ impl<'m> Dictionary<UFOAtom, String, LaTeXTranslator<'m, UFOModel>> for UFOLaTeX
                 }
             },
             UFOAtom::External(a) => match a {
-                ExternalAtom::U(i, s, m) => {
+                ExternalAtom::U(s, i, m) => {
                     let m = &ctx.model().parameters.get(m).unwrap().texname;
                     write!(buf, "u_{{s_{s}}}(p_{{{i}}}, {m})")
                 }
-                ExternalAtom::Ubar(i, s, m) => {
+                ExternalAtom::Ubar(s, i, m) => {
                     let m = &ctx.model().parameters.get(m).unwrap().texname;
                     write!(buf, "\\overline{{u}}_{{s_{s}}}(p_{{{i}}}, {m})")
                 }
-                ExternalAtom::V(i, s, m) => {
+                ExternalAtom::V(s, i, m) => {
                     let m = &ctx.model().parameters.get(m).unwrap().texname;
                     write!(buf, "v_{{s_{s}}}(p_{{{i}}}, {m})")
                 }
-                ExternalAtom::Vbar(i, s, m) => {
+                ExternalAtom::Vbar(s, i, m) => {
                     let m = &ctx.model().parameters.get(m).unwrap().texname;
 
                     write!(buf, "\\overline{{v}}_{{s_{s}}}(p_{{{i}}}, {m})")
                 }
-                ExternalAtom::Epsilon(i, mu) => write!(buf, "\\varepsilon_{{\\mu_{mu}}}(p_{{{i}}})"),
-                ExternalAtom::EpsilonConj(i, mu) => write!(buf, "\\varepsilon^{{*}}_{{\\mu_{mu}}}(p_{{{i}}})"),
+                ExternalAtom::Epsilon(mu, i) => write!(buf, "\\varepsilon_{{\\mu_{mu}}}(p_{{{i}}})"),
+                ExternalAtom::EpsilonConj(mu, i) => write!(buf, "\\varepsilon^{{*}}_{{\\mu_{mu}}}(p_{{{i}}})"),
             },
             UFOAtom::Color(a) => match a {
                 ColorAtom::Identity(i, j) => write!(buf, "\\delta_{{c_{{{i}}},c_{{{j}}}}}"),

@@ -1,11 +1,11 @@
-mod coupling;
-mod coupling_orders;
-mod ct_parameter;
-mod ct_vertex;
-mod lorentz;
-mod parameter;
-mod particle;
-mod vertex;
+pub(crate) mod coupling;
+pub(crate) mod coupling_orders;
+pub(crate) mod ct_parameter;
+pub(crate) mod ct_vertex;
+pub(crate) mod lorentz;
+pub(crate) mod parameter;
+pub(crate) mod particle;
+pub(crate) mod vertex;
 
 pub use coupling::{Coupling, CouplingExpression, CouplingValue};
 pub use coupling_orders::CouplingOrder;
