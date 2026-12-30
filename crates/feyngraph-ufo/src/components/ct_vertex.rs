@@ -1,6 +1,7 @@
-use crate::components::vertex::ColorAtom;
 use expression::Expression;
 use util::HashMap;
+
+use crate::components::vertex::ColorAtom;
 
 #[derive(Debug, PartialEq, Clone, Copy)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]

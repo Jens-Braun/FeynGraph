@@ -20,30 +20,12 @@ pub(crate) const LABEL_ANCHOR: f64 = 0.5;
 /// Support and control points for a cubic Bezier approximation of the parametric curve
 /// $$\begin{pmatrix} \left(2 + \frac{3}{4} t - 2 \cos t\right) / \left(2 + \frac{9 \pi}{4}\right) \\ -\frac{2}{2} \sin t\end{pmatrix}$$
 pub(crate) const CURL_SUPPORT: [Vec2D; 2] = [
-    Vec2D {
-        x: (32. + 6. * PI) / (16. + 9. * PI),
-        y: 0.,
-    },
-    Vec2D {
-        x: 12. * PI / (16. + 9. * PI),
-        y: 0.,
-    },
+    Vec2D { x: (32. + 6. * PI) / (16. + 9. * PI), y: 0. },
+    Vec2D { x: 12. * PI / (16. + 9. * PI), y: 0. },
 ];
 pub(crate) const CURL_CONTROL: [Vec2D; 4] = [
-    Vec2D {
-        x: 8. / (16. + 9. * PI),
-        y: -2. / 3.,
-    },
-    Vec2D {
-        x: -8. / (16. + 9. * PI),
-        y: -2. / 3.,
-    },
-    Vec2D {
-        x: 8. / (16. + 9. * PI),
-        y: 2. / 3.,
-    },
-    Vec2D {
-        x: -8. / (16. + 9. * PI),
-        y: 2. / 3.,
-    },
+    Vec2D { x: 8. / (16. + 9. * PI), y: -2. / 3. },
+    Vec2D { x: -8. / (16. + 9. * PI), y: -2. / 3. },
+    Vec2D { x: 8. / (16. + 9. * PI), y: 2. / 3. },
+    Vec2D { x: -8. / (16. + 9. * PI), y: 2. / 3. },
 ];

@@ -1,10 +1,10 @@
-use itertools::Itertools;
 use std::{
     error::Error,
     fmt::{Debug, Display},
     ops::Deref,
 };
 
+use itertools::Itertools;
 use util::{HashMap, IndexMap};
 
 pub mod analytic;
@@ -77,9 +77,7 @@ impl ModelError {
 }
 
 impl Display for ModelError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "{}", self.msg)
-    }
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result { write!(f, "{}", self.msg) }
 }
 
 #[derive(Debug)]
@@ -139,13 +137,9 @@ pub struct Model<M> {
 }
 
 impl Model<SimpleModel> {
-    pub fn qcd() -> Self {
-        Self::from_base(SimpleModel::qcd())
-    }
+    pub fn qcd() -> Self { Self::from_base(SimpleModel::qcd()) }
 
-    pub fn sm() -> Self {
-        Self::from_base(SimpleModel::sm())
-    }
+    pub fn sm() -> Self { Self::from_base(SimpleModel::sm()) }
 }
 
 impl<M: ModelBase> Model<M> {
@@ -203,20 +197,14 @@ impl<M: ModelBase> Model<M> {
         }
     }
 
-    pub fn anti_particle(&self, particle: usize) -> &M::Particle {
-        self.particle(self.anti_map[particle])
-    }
+    pub fn anti_particle(&self, particle: usize) -> &M::Particle { self.particle(self.anti_map[particle]) }
 
-    pub fn anti_particle_index(&self, particle: usize) -> usize {
-        self.anti_map[particle]
-    }
+    pub fn anti_particle_index(&self, particle: usize) -> usize { self.anti_map[particle] }
 }
 
 impl<M: ModelBase> Deref for Model<M> {
     type Target = M;
-    fn deref(&self) -> &Self::Target {
-        &self.base
-    }
+    fn deref(&self) -> &Self::Target { &self.base }
 }
 
 /// Reduced model object only containing topological properties.
@@ -234,14 +222,10 @@ pub struct TopologyModel {
 }
 
 impl TopologyModel {
-    pub fn get(&self, i: usize) -> usize {
-        return self.vertex_degrees[i];
-    }
+    pub fn get(&self, i: usize) -> usize { return self.vertex_degrees[i]; }
 
     /// Get an iterator over the allowed node degrees of the model.
-    pub fn degrees_iter(&self) -> impl Iterator<Item = usize> {
-        return self.vertex_degrees.clone().into_iter();
-    }
+    pub fn degrees_iter(&self) -> impl Iterator<Item = usize> { return self.vertex_degrees.clone().into_iter(); }
 }
 
 impl<M: ModelBase> From<&Model<M>> for TopologyModel {
@@ -272,9 +256,7 @@ impl<T> From<T> for TopologyModel
 where
     T: Into<Vec<usize>>,
 {
-    fn from(degrees: T) -> Self {
-        return Self { vertex_degrees: degrees.into() };
-    }
+    fn from(degrees: T) -> Self { return Self { vertex_degrees: degrees.into() }; }
 }
 
 // #[cfg(test)]

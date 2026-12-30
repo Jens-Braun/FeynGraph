@@ -1,7 +1,9 @@
 use util::parsing::{DiagnosticSink, InvalidFloat, InvalidInt, Spanned, UnexpectedInput, diagnostic::InvalidString};
 
-use super::consume_until_sep;
-use super::lexer::{Lexer, Token};
+use super::{
+    consume_until_sep,
+    lexer::{Lexer, Token},
+};
 use crate::parser::diagnostic::{InvalidBool, InvalidIdent, InvalidImaginary};
 
 #[derive(Debug, PartialEq, Clone)]
@@ -152,10 +154,7 @@ pub(super) fn float<'s>(lex: &mut Lexer<'s>, sink: &mut DiagnosticSink) -> Optio
             Token::Float(_) => {
                 let Spanned { span, inner: f } = lex.next().unwrap();
                 if lex.peek_sep() || lex.peek().is_none() {
-                    return Some(Spanned {
-                        span,
-                        inner: f.unwrap().float(),
-                    });
+                    return Some(Spanned { span, inner: f.unwrap().float() });
                 } else {
                     return None;
                 }
@@ -180,10 +179,7 @@ pub(super) fn imaginary<'s>(lex: &mut Lexer<'s>, sink: &mut DiagnosticSink) -> O
             Token::Imaginary(_) => {
                 let Spanned { span, inner: i } = lex.next().unwrap();
                 if lex.peek_sep() || lex.peek().is_none() {
-                    return Some(Spanned {
-                        span,
-                        inner: i.unwrap().imaginary(),
-                    });
+                    return Some(Spanned { span, inner: i.unwrap().imaginary() });
                 } else {
                     return None;
                 }

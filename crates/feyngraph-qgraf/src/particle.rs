@@ -51,33 +51,19 @@ impl QGRAFParticle {
 }
 
 impl ParticleBase for QGRAFParticle {
-    fn name(&self) -> &str {
-        &self.name
-    }
+    fn name(&self) -> &str { &self.name }
 
-    fn anti_name(&self) -> &str {
-        &self.anti_name
-    }
+    fn anti_name(&self) -> &str { &self.anti_name }
 
-    fn id(&self) -> i64 {
-        self.id
-    }
+    fn id(&self) -> i64 { self.id }
 
-    fn is_self_anti(&self) -> bool {
-        self.self_anti
-    }
+    fn is_self_anti(&self) -> bool { self.self_anti }
 
-    fn is_fermi(&self) -> bool {
-        self.fermi
-    }
+    fn is_fermi(&self) -> bool { self.fermi }
 }
 
 impl ParticleDraw for QGRAFParticle {
-    fn display_name(&self) -> &str {
-        &self.name
-    }
+    fn display_name(&self) -> &str { &self.name }
 
-    fn linestyle(&self) -> model::LineStyle {
-        model::LineStyle::None
-    }
+    fn linestyle(&self) -> model::LineStyle { model::LineStyle::None }
 }

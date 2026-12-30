@@ -2,9 +2,8 @@ use std::path::Path;
 
 use log::warn;
 use model::{ModelBase, ModelError};
-use util::{HashMap, IndexMap, parsing::diagnostic::DiagnosticContainer};
-
 pub use particle::QGRAFParticle;
+use util::{HashMap, IndexMap, parsing::diagnostic::DiagnosticContainer};
 pub use vertex::QGRAFVertex;
 
 mod diagnostic;
@@ -38,9 +37,7 @@ impl QGRAFModel {
         Ok(parser::QGRAFParser::parse(name, &source))
     }
 
-    pub fn read_str(name: &str, source: &str) -> DiagnosticContainer<Self> {
-        parser::QGRAFParser::parse(name, source)
-    }
+    pub fn read_str(name: &str, source: &str) -> DiagnosticContainer<Self> { parser::QGRAFParser::parse(name, source) }
 
     pub fn new() -> Self {
         Self {
@@ -51,13 +48,9 @@ impl QGRAFModel {
         }
     }
 
-    pub fn n_particles(&self) -> usize {
-        self.particles.len()
-    }
+    pub fn n_particles(&self) -> usize { self.particles.len() }
 
-    pub fn n_vertices(&self) -> usize {
-        self.vertices.len()
-    }
+    pub fn n_vertices(&self) -> usize { self.vertices.len() }
 
     pub fn push_particle(
         &mut self,
@@ -140,9 +133,7 @@ impl ModelBase for QGRAFModel {
     type Particle = QGRAFParticle;
     type Vertex = QGRAFVertex;
 
-    fn particle(&self, index: usize) -> &Self::Particle {
-        &self.particles[index]
-    }
+    fn particle(&self, index: usize) -> &Self::Particle { &self.particles[index] }
 
     fn particle_by_name(&self, name: impl AsRef<str>) -> Result<&Self::Particle, ModelError> {
         return self
@@ -158,23 +149,13 @@ impl ModelBase for QGRAFModel {
             .ok_or_else(|| ModelError::particle_not_found(name.as_ref()));
     }
 
-    fn vertex(&self, index: usize) -> &Self::Vertex {
-        &self.vertices[index]
-    }
+    fn vertex(&self, index: usize) -> &Self::Vertex { &self.vertices[index] }
 
-    fn particles(&self) -> impl ExactSizeIterator<Item = &Self::Particle> {
-        self.particles.values()
-    }
+    fn particles(&self) -> impl ExactSizeIterator<Item = &Self::Particle> { self.particles.values() }
 
-    fn vertices(&self) -> impl ExactSizeIterator<Item = &Self::Vertex> {
-        self.vertices.values()
-    }
+    fn vertices(&self) -> impl ExactSizeIterator<Item = &Self::Vertex> { self.vertices.values() }
 
-    fn couplings(&self) -> impl ExactSizeIterator<Item = impl AsRef<str>> {
-        self.couplings.iter()
-    }
+    fn couplings(&self) -> impl ExactSizeIterator<Item = impl AsRef<str>> { self.couplings.iter() }
 
-    fn supports_sign(&self) -> bool {
-        self.supports_sign
-    }
+    fn supports_sign(&self) -> bool { self.supports_sign }
 }

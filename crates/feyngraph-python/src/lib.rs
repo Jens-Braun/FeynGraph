@@ -1,12 +1,10 @@
+use feyngraph_core::InputError;
+use feyngraph_model::ModelError;
+use model::{PyInteraction, PyModel, PyParticle};
 use pyo3::{
     exceptions::{PyIOError, PySyntaxError, PyValueError},
     prelude::*,
 };
-
-use feyngraph_core::InputError;
-use feyngraph_model::ModelError;
-
-use model::{PyInteraction, PyModel, PyParticle};
 
 use crate::diagrams::{PyDiagramContainer, PyDiagramGenerator, PyDiagramSelector};
 
@@ -28,13 +26,11 @@ mod feyngraph {
     }
 
     #[pymodule_export]
-    use crate::generate_diagrams;
-
-    #[pymodule_export]
     use crate::diagrams::{
         PyDiagram, PyDiagramContainer, PyDiagramGenerator, PyDiagramSelector, PyLeg, PyPropagator, PyVertex,
     };
-
+    #[pymodule_export]
+    use crate::generate_diagrams;
     #[pymodule_export]
     use crate::model::{ModelKind, PyInteraction, PyModel, PyParticle};
 
@@ -93,9 +89,7 @@ fn generate_diagrams(
 struct PyModelError(ModelError);
 
 impl From<ModelError> for PyModelError {
-    fn from(err: ModelError) -> Self {
-        PyModelError(err)
-    }
+    fn from(err: ModelError) -> Self { PyModelError(err) }
 }
 
 impl From<PyModelError> for PyErr {
@@ -108,39 +102,31 @@ impl From<PyModelError> for PyErr {
 }
 
 impl From<PyErr> for PyModelError {
-    fn from(value: PyErr) -> Self {
-        PyModelError(ModelError::misc(format!("Python runtime error: {value}"), value))
-    }
+    fn from(value: PyErr) -> Self { PyModelError(ModelError::misc(format!("Python runtime error: {value}"), value)) }
 }
 
 impl From<PyModelError> for ModelError {
-    fn from(value: PyModelError) -> Self {
-        value.0
-    }
+    fn from(value: PyModelError) -> Self { value.0 }
 }
 
 struct PyInputError(InputError);
 
 impl From<InputError> for PyInputError {
-    fn from(err: InputError) -> Self {
-        PyInputError(err)
-    }
+    fn from(err: InputError) -> Self { PyInputError(err) }
 }
 
 impl From<PyInputError> for PyErr {
-    fn from(err: PyInputError) -> PyErr {
-        PyValueError::new_err(err.0.to_string())
-    }
+    fn from(err: PyInputError) -> PyErr { PyValueError::new_err(err.0.to_string()) }
 }
 
 #[cfg(test)]
 mod tests {
-    use crate::topology::{PyTopologyGenerator, PyTopologyModel, PyTopologySelector};
-
-    use super::*;
     use pretty_assertions::assert_eq;
     use pyo3_ffi::c_str;
     use test_log::test;
+
+    use super::*;
+    use crate::topology::{PyTopologyGenerator, PyTopologyModel, PyTopologySelector};
 
     #[test]
     fn py_topology_generator_py_function() {

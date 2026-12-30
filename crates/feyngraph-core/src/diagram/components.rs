@@ -1,5 +1,6 @@
-use crate::topology::Topology;
 use itertools::Itertools;
+
+use crate::topology::Topology;
 
 #[derive(Debug, Clone)]
 pub(crate) struct AssignVertex {
@@ -26,9 +27,7 @@ pub(crate) struct AssignPropagator {
 }
 
 impl AssignPropagator {
-    pub fn new() -> Self {
-        return Self { particle: None };
-    }
+    pub fn new() -> Self { return Self { particle: None }; }
 }
 
 #[derive(Clone)]

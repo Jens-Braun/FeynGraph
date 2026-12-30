@@ -1,8 +1,10 @@
+use std::{ffi::OsStr, path::Path};
+
 use pyo3::{
     prelude::*,
     types::{PyDict, PyList},
 };
-use std::{ffi::OsStr, path::Path};
+use util::HashMap;
 
 use crate::{
     components::*,
@@ -12,7 +14,6 @@ use crate::{
         expressions::{RawCTParameterValue, RawCouplingValue, RawParameterValue},
     },
 };
-use util::HashMap;
 
 macro_rules! extract {
     ($py:expr, $field:literal) => {
@@ -340,9 +341,7 @@ impl ParseDriver for CPythonDriver {
         }
     }
 
-    fn finish(self, _base: &mut UFOParser) {
-        return;
-    }
+    fn finish(self, _base: &mut UFOParser) { return; }
 }
 #[cfg(test)]
 mod tests {

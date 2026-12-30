@@ -61,11 +61,7 @@ pub struct Canvas {
 impl Default for Canvas {
     fn default() -> Self {
         Self {
-            layout: Transform {
-                scale: 1.,
-                offset: Vec2D::default(),
-                cell: PAGE.x,
-            },
+            layout: Transform { scale: 1., offset: Vec2D::default(), cell: PAGE.x },
             zoom: 1.,
             translation: Vec2D::default(),
             selected: None,
@@ -201,10 +197,7 @@ impl Canvas {
     }
 
     pub fn screen(&self, size: Size, theme: &drawing::Theme) -> Transform {
-        let size = Vec2D {
-            x: size.width.into(),
-            y: size.height.into(),
-        };
+        let size = Vec2D { x: size.width.into(), y: size.height.into() };
         let page = (1. + 2. * theme.border_size) * PAGE;
         let scale = self.zoom * (size.x / page.x).min(size.y / page.y);
         Transform {

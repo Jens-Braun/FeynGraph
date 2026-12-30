@@ -1,4 +1,5 @@
 use std::{fmt::Debug, path::Path};
+
 use util::{
     HashMap,
     parsing::diagnostic::{DiagnosticContainer, DiagnosticContext},
@@ -42,9 +43,7 @@ impl UFOParser {
         }
     }
 
-    pub(crate) fn model(&self) -> &UFOModel {
-        &self.res
-    }
+    pub(crate) fn model(&self) -> &UFOModel { &self.res }
 
     pub(crate) fn push_diagnostic(&mut self, diagnostic: DiagnosticContext) {
         self.success = self.success

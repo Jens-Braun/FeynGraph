@@ -1,6 +1,5 @@
-use util::HashMap;
-
 use expression::Expression;
+use util::HashMap;
 
 use crate::components::ParameterAtom;
 

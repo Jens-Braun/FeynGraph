@@ -1,6 +1,7 @@
+use std::{fmt::Write, path::Path};
+
 use itertools::Itertools;
 use log::warn;
-use std::{fmt::Write, path::Path};
 
 mod analytic;
 pub mod components;
@@ -10,16 +11,18 @@ mod parser;
 #[cfg(feature = "serde")]
 mod serde_util;
 
+pub use analytic::{ExternalAtom, UFOAtom, UFOLaTeXDictionary};
+use components::{
+    CTParameter, CTVertex, ColorAtom, Coupling, CouplingOrder, Lorentz, Parameter, Particle, Rank, SpinMap, Vertex,
+};
+pub use error::{ErrorKind, UFOError};
 use expression::Expression;
 use model::{LineStyle, ModelBase, ModelError};
+pub use parser::ParseMethod;
 use util::{
     HashMap, IndexMap,
     parsing::diagnostic::{DiagnosticContainer, DiagnosticContext},
     unicode::index_super,
-};
-
-use components::{
-    CTParameter, CTVertex, ColorAtom, Coupling, CouplingOrder, Lorentz, Parameter, Particle, Rank, SpinMap, Vertex,
 };
 
 #[cfg(feature = "cpython")]
@@ -38,10 +41,6 @@ use crate::{
         native::NativeDriver,
     },
 };
-
-pub use analytic::{ExternalAtom, UFOAtom, UFOLaTeXDictionary};
-pub use error::{ErrorKind, UFOError};
-pub use parser::ParseMethod;
 
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[derive(PartialEq, Debug, Clone)]
@@ -276,16 +275,10 @@ impl UFOModel {
         if let Some(r) = rank
             && let Ok(Some(s)) = spin_map
         {
-            match self.lorentz.insert(
-                name.clone(),
-                Lorentz {
-                    name,
-                    spins,
-                    structure: expr,
-                    rank: r,
-                    spin_map: s,
-                },
-            ) {
+            match self
+                .lorentz
+                .insert(name.clone(), Lorentz { name, spins, structure: expr, rank: r, spin_map: s })
+            {
                 None => (),
                 Some(l) => warn!(
                     "The Lorentz structure `{}` appears multiple times in the model, overwriting previous.",
@@ -403,15 +396,10 @@ impl UFOModel {
         texname: impl Into<String>,
     ) {
         let name = name.into();
-        match self.ct_parameters.insert(
-            name.clone(),
-            CTParameter {
-                name,
-                value,
-                r#type,
-                texname: texname.into(),
-            },
-        ) {
+        match self
+            .ct_parameters
+            .insert(name.clone(), CTParameter { name, value, r#type, texname: texname.into() })
+        {
             None => (),
             Some(p) => warn!(
                 "The CT parameter `{}` appears multiple times in the model, overwriting previous.",
@@ -592,9 +580,7 @@ impl ModelBase for UFOModel {
     type Particle = Particle;
     type Vertex = Vertex;
 
-    fn particle(&self, index: usize) -> &Self::Particle {
-        &self.particles[index]
-    }
+    fn particle(&self, index: usize) -> &Self::Particle { &self.particles[index] }
 
     fn particle_by_name(&self, name: impl AsRef<str>) -> Result<&Self::Particle, model::ModelError> {
         return self
@@ -610,25 +596,15 @@ impl ModelBase for UFOModel {
             .ok_or_else(|| ModelError::particle_not_found(name.as_ref()));
     }
 
-    fn vertex(&self, index: usize) -> &Self::Vertex {
-        &self.vertices[index]
-    }
+    fn vertex(&self, index: usize) -> &Self::Vertex { &self.vertices[index] }
 
-    fn particles(&self) -> impl ExactSizeIterator<Item = &Self::Particle> {
-        self.particles.values()
-    }
+    fn particles(&self) -> impl ExactSizeIterator<Item = &Self::Particle> { self.particles.values() }
 
-    fn vertices(&self) -> impl ExactSizeIterator<Item = &Self::Vertex> {
-        self.vertices.values()
-    }
+    fn vertices(&self) -> impl ExactSizeIterator<Item = &Self::Vertex> { self.vertices.values() }
 
-    fn couplings(&self) -> impl ExactSizeIterator<Item = impl AsRef<str>> {
-        self.orders.values().map(|c| &c.name)
-    }
+    fn couplings(&self) -> impl ExactSizeIterator<Item = impl AsRef<str>> { self.orders.values().map(|c| &c.name) }
 
-    fn supports_sign(&self) -> bool {
-        self.supports_sign
-    }
+    fn supports_sign(&self) -> bool { self.supports_sign }
 }
 
 fn split_vertex<'a>(

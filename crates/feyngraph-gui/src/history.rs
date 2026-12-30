@@ -74,9 +74,9 @@ impl History {
             | Event::Touch(touch::Event::FingerLifted { .. } | touch::Event::FingerLost { .. }) => {
                 Some(Message::Commit)
             }
-            Event::Keyboard(keyboard::Event::KeyPressed {
-                key, physical_key, modifiers, ..
-            }) if status == Status::Ignored && modifiers.command() && key.to_latin(physical_key) == Some('z') => {
+            Event::Keyboard(keyboard::Event::KeyPressed { key, physical_key, modifiers, .. })
+                if status == Status::Ignored && modifiers.command() && key.to_latin(physical_key) == Some('z') =>
+            {
                 Some(if modifiers.shift() { Message::Redo } else { Message::Undo })
             }
             _ => None,

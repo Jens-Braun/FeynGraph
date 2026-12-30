@@ -78,9 +78,7 @@ pub trait ParticleBase {
     fn is_self_anti(&self) -> bool;
     fn is_fermi(&self) -> bool;
 
-    fn is_anti(&self) -> bool {
-        self.id() < 0
-    }
+    fn is_anti(&self) -> bool { self.id() < 0 }
 }
 
 pub trait ParticleDraw {

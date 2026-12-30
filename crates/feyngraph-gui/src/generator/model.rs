@@ -134,10 +134,7 @@ where
         .map_err(|error| error.to_string())?
         .par_generate();
         info!("Generated {} diagrams in {:.2?}", diagrams.len(), start.elapsed());
-        Ok(Arc::new(TypedDiagrams {
-            diagrams,
-            components: self.components.clone(),
-        }))
+        Ok(Arc::new(TypedDiagrams { diagrams, components: self.components.clone() }))
     }
 }
 

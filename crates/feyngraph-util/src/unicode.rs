@@ -32,13 +32,9 @@ pub fn digit_sub(c: &char) -> char {
     }
 }
 
-pub fn index_super(i: i64) -> String {
-    i.to_string().chars().map(|c| digit_super(&c)).collect::<String>()
-}
+pub fn index_super(i: i64) -> String { i.to_string().chars().map(|c| digit_super(&c)).collect::<String>() }
 
-pub fn index_sub(i: i64) -> String {
-    i.to_string().chars().map(|c| digit_sub(&c)).collect::<String>()
-}
+pub fn index_sub(i: i64) -> String { i.to_string().chars().map(|c| digit_sub(&c)).collect::<String>() }
 
 pub fn indices_super(indices: &[i64]) -> String {
     indices

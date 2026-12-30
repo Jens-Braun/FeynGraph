@@ -5,12 +5,13 @@ pub mod diagram;
 pub mod topology;
 pub(crate) mod util;
 
+pub(crate) use model::{Model, ModelBase, ModelError};
+
 use crate::diagram::DiagramContainer;
 pub use crate::{
     diagram::{DiagramGenerator, DiagramSelector},
     util::InputError,
 };
-pub(crate) use model::{Model, ModelBase, ModelError};
 
 /// Convenience function for the generation of Feynman diagrams.
 ///

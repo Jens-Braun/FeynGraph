@@ -552,10 +552,7 @@ impl<'s> QGRAFParser<'s> {
 
     fn check_statement_end(&mut self) -> Option<()> {
         match self.lex.peek() {
-            None
-            | Some(Spanned {
-                inner: Ok(Token::BrackClose), ..
-            }) => return None,
+            None | Some(Spanned { inner: Ok(Token::BrackClose), .. }) => return None,
             _ => return Some(()),
         }
     }

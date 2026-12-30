@@ -5,11 +5,12 @@ use util::{
     parsing::{DiagnosticSink, Sep, Spanned, UnexpectedInput},
 };
 
+use super::{
+    atom::{Atom, atom},
+    consume_until_sep,
+    lexer::{Lexer, Token},
+};
 use crate::parser::python::dot_path;
-
-use super::atom::{Atom, atom};
-use super::consume_until_sep;
-use super::lexer::{Lexer, Token};
 
 #[derive(Debug, PartialEq, Clone)]
 pub(crate) struct Call {
@@ -160,36 +161,21 @@ mod tests {
         assert_eq!(
             call.args,
             vec![
-                Atom::Literal(Spanned {
-                    inner: Literal::String("u".to_owned()),
-                    span: 0..0
-                }),
+                Atom::Literal(Spanned { inner: Literal::String("u".to_owned()), span: 0..0 }),
                 Atom::Literal(Spanned {
                     inner: Literal::String("u~".to_owned()),
                     span: 0..0
                 }),
-                Atom::Literal(Spanned {
-                    inner: Literal::Int(2),
-                    span: 0..0
-                })
+                Atom::Literal(Spanned { inner: Literal::Int(2), span: 0..0 })
             ]
         );
         assert_eq!(
             call.kwargs,
             HashMap::from_iter([
-                (
-                    "spin".to_owned(),
-                    Atom::Literal(Spanned {
-                        inner: Literal::Int(2),
-                        span: 0..0
-                    })
-                ),
+                ("spin".to_owned(), Atom::Literal(Spanned { inner: Literal::Int(2), span: 0..0 })),
                 (
                     "color".to_owned(),
-                    Atom::Literal(Spanned {
-                        inner: Literal::Int(3),
-                        span: 0..0
-                    })
+                    Atom::Literal(Spanned { inner: Literal::Int(3), span: 0..0 })
                 )
             ])
         );

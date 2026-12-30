@@ -71,11 +71,7 @@ impl<A: ExpressionAtom> Expression<A> {
                 // Move remaining expressions and do final merge + sort
                 result.append(&mut norm_exprs);
 
-                if result.is_empty() {
-                    Self::IConst(0)
-                } else {
-                    Self::merge_terms(result)
-                }
+                if result.is_empty() { Self::IConst(0) } else { Self::merge_terms(result) }
             }
             Self::Product(exprs) => {
                 let mut norm_exprs: Vec<Self> = exprs.into_iter().map(|e| e.normalize()).collect();
@@ -116,9 +112,7 @@ impl<A: ExpressionAtom> Expression<A> {
                 match denom_exprs.len() {
                     0 => (),
                     1 => result.push(Expression::Inverse(Box::new(denom_exprs.pop().unwrap().normalize()))),
-                    _ => result.push(Expression::Inverse(Box::new(
-                        Expression::Product(denom_exprs).normalize(),
-                    ))),
+                    _ => result.push(Expression::Inverse(Box::new(Expression::Product(denom_exprs).normalize()))),
                 };
 
                 // Flatten nested products

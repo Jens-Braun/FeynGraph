@@ -56,14 +56,7 @@ impl Shape {
                 frame.stroke(&path, stroke);
             }
             Self::Fill { path, color } => frame.fill(&path, color),
-            Self::Formula {
-                pieces,
-                color,
-                pos,
-                origin,
-                size,
-                rotate,
-            } => frame.with_save(|frame| {
+            Self::Formula { pieces, color, pos, origin, size, rotate } => frame.with_save(|frame| {
                 frame.translate(Vector::new(pos.x, pos.y));
                 if rotate != 0. {
                     frame.rotate(Radians(rotate));

@@ -95,9 +95,10 @@ fn to_atom(head: &str, args: &Vec<Spanned<i64>>) -> ColorAtom {
 
 #[cfg(test)]
 mod tests {
+    use expression::Expression;
+
     use super::parse_color;
     use crate::components::ColorAtom;
-    use expression::Expression;
 
     #[test]
     fn parse_basic_color_test() {

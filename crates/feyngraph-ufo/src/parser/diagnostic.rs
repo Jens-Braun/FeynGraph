@@ -11,9 +11,7 @@ pub struct InvalidIdent {
 }
 
 impl InvalidIdent {
-    pub fn new(span: Range<usize>) -> Self {
-        return Self { span };
-    }
+    pub fn new(span: Range<usize>) -> Self { return Self { span }; }
 }
 
 impl Diagnostic for InvalidIdent {
@@ -33,12 +31,8 @@ impl Diagnostic for InvalidIdent {
             .finish()
     }
 
-    fn try_merge_expected(&mut self, _span: &Range<usize>, _expected: &[String]) -> bool {
-        false
-    }
-    fn expected(&self) -> Option<(&Range<usize>, &[String])> {
-        None
-    }
+    fn try_merge_expected(&mut self, _span: &Range<usize>, _expected: &[String]) -> bool { false }
+    fn expected(&self) -> Option<(&Range<usize>, &[String])> { None }
 }
 
 #[derive(Debug)]
@@ -47,9 +41,7 @@ pub struct InvalidBool {
 }
 
 impl InvalidBool {
-    pub fn new(span: Range<usize>) -> Self {
-        return Self { span };
-    }
+    pub fn new(span: Range<usize>) -> Self { return Self { span }; }
 }
 
 impl Diagnostic for InvalidBool {
@@ -77,9 +69,7 @@ pub struct InvalidImaginary {
 }
 
 impl InvalidImaginary {
-    pub fn new(span: Range<usize>) -> Self {
-        return Self { span };
-    }
+    pub fn new(span: Range<usize>) -> Self { return Self { span }; }
 }
 
 impl Diagnostic for InvalidImaginary {
@@ -107,9 +97,7 @@ pub struct NegativeInt {
 }
 
 impl NegativeInt {
-    pub fn new(span: Range<usize>) -> Self {
-        return Self { span };
-    }
+    pub fn new(span: Range<usize>) -> Self { return Self { span }; }
 }
 
 impl Diagnostic for NegativeInt {
@@ -133,9 +121,7 @@ pub(crate) struct UnclosedList {
 }
 
 impl UnclosedList {
-    pub fn new(start: Range<usize>, end: Range<usize>) -> Self {
-        return Self { start, end };
-    }
+    pub fn new(start: Range<usize>, end: Range<usize>) -> Self { return Self { start, end }; }
 }
 
 impl Diagnostic for UnclosedList {
@@ -164,9 +150,7 @@ pub(crate) struct InvalidTupleLength {
 }
 
 impl InvalidTupleLength {
-    pub fn new(span: Range<usize>, len: usize) -> Self {
-        return Self { span, len };
-    }
+    pub fn new(span: Range<usize>, len: usize) -> Self { return Self { span, len }; }
 }
 
 impl Diagnostic for InvalidTupleLength {
@@ -192,11 +176,7 @@ pub(crate) struct InvalidArgumentType {
 
 impl InvalidArgumentType {
     pub fn new(name: impl Into<String>, expected: impl Into<String>, span: Range<usize>) -> Self {
-        return Self {
-            name: name.into(),
-            expected: expected.into(),
-            span,
-        };
+        return Self { name: name.into(), expected: expected.into(), span };
     }
 }
 
@@ -227,11 +207,7 @@ pub(crate) struct MissingArgument {
 
 impl MissingArgument {
     pub fn new(name: impl Into<String>, argument: impl Into<String>, span: Range<usize>) -> Self {
-        return Self {
-            name: name.into(),
-            argument: argument.into(),
-            span,
-        };
+        return Self { name: name.into(), argument: argument.into(), span };
     }
 }
 
@@ -260,9 +236,7 @@ pub(crate) struct UnresolvedReference {
 }
 
 impl UnresolvedReference {
-    pub fn new(name: impl Into<String>, span: Range<usize>) -> Self {
-        return Self { name: name.into(), span };
-    }
+    pub fn new(name: impl Into<String>, span: Range<usize>) -> Self { return Self { name: name.into(), span }; }
 }
 
 impl Diagnostic for UnresolvedReference {
@@ -289,12 +263,7 @@ pub struct InvalidAtomArgumentNumber {
 
 impl InvalidAtomArgumentNumber {
     pub(crate) fn new(atom: impl Into<String>, expected: usize, found: usize, span: Range<usize>) -> Self {
-        return Self {
-            atom: atom.into(),
-            expected,
-            found,
-            span,
-        };
+        return Self { atom: atom.into(), expected, found, span };
     }
 }
 
@@ -405,9 +374,7 @@ pub struct AmbiguousLorentzRank {
 }
 
 impl AmbiguousLorentzRank {
-    pub(crate) fn new(ranks: Vec<i64>, spans: Vec<Range<usize>>) -> Self {
-        return Self { ranks, spans };
-    }
+    pub(crate) fn new(ranks: Vec<i64>, spans: Vec<Range<usize>>) -> Self { return Self { ranks, spans }; }
 }
 
 impl Diagnostic for AmbiguousLorentzRank {
@@ -433,9 +400,7 @@ pub struct AmbiguousLorentzSpinMap {
 }
 
 impl AmbiguousLorentzSpinMap {
-    pub(crate) fn new(maps: Vec<Vec<i64>>, spans: Vec<Range<usize>>) -> Self {
-        return Self { maps, spans };
-    }
+    pub(crate) fn new(maps: Vec<Vec<i64>>, spans: Vec<Range<usize>>) -> Self { return Self { maps, spans }; }
 }
 
 impl Diagnostic for AmbiguousLorentzSpinMap {
@@ -470,9 +435,7 @@ pub struct UncontractedSpinIndex {
 }
 
 impl UncontractedSpinIndex {
-    pub(crate) fn new(index: i64, span: Range<usize>) -> Self {
-        return Self { index, span };
-    }
+    pub(crate) fn new(index: i64, span: Range<usize>) -> Self { return Self { index, span }; }
 
     pub(crate) fn locate_span(s: &str, index: i64) -> Range<usize> {
         let index_str = index_sub(index).chars().collect::<Vec<_>>();
@@ -610,9 +573,7 @@ pub struct AmbiguousVertexRank {
 }
 
 impl AmbiguousVertexRank {
-    pub(crate) fn new(ranks: Vec<i64>, spans: Vec<Range<usize>>) -> Self {
-        return Self { ranks, spans };
-    }
+    pub(crate) fn new(ranks: Vec<i64>, spans: Vec<Range<usize>>) -> Self { return Self { ranks, spans }; }
 }
 
 impl Diagnostic for AmbiguousVertexRank {
@@ -629,9 +590,7 @@ impl Diagnostic for AmbiguousVertexRank {
         }
         return report.finish();
     }
-    fn kind(&self) -> util::parsing::diagnostic::Kind {
-        util::parsing::diagnostic::Kind::Warning
-    }
+    fn kind(&self) -> util::parsing::diagnostic::Kind { util::parsing::diagnostic::Kind::Warning }
 }
 
 #[derive(Debug)]
@@ -641,9 +600,7 @@ pub struct AmbiguousVertexSpinMap {
 }
 
 impl AmbiguousVertexSpinMap {
-    pub(crate) fn new(maps: Vec<Vec<i64>>, spans: Vec<Range<usize>>) -> Self {
-        return Self { maps, spans };
-    }
+    pub(crate) fn new(maps: Vec<Vec<i64>>, spans: Vec<Range<usize>>) -> Self { return Self { maps, spans }; }
 }
 
 impl Diagnostic for AmbiguousVertexSpinMap {
@@ -669,9 +626,7 @@ impl Diagnostic for AmbiguousVertexSpinMap {
         }
         return report.finish();
     }
-    fn kind(&self) -> util::parsing::diagnostic::Kind {
-        util::parsing::diagnostic::Kind::Warning
-    }
+    fn kind(&self) -> util::parsing::diagnostic::Kind { util::parsing::diagnostic::Kind::Warning }
 }
 
 #[derive(Debug)]
@@ -703,9 +658,7 @@ impl Diagnostic for AmbiguousCouplingOrder {
         }
         return report.finish();
     }
-    fn kind(&self) -> util::parsing::diagnostic::Kind {
-        util::parsing::diagnostic::Kind::Warning
-    }
+    fn kind(&self) -> util::parsing::diagnostic::Kind { util::parsing::diagnostic::Kind::Warning }
 }
 
 #[derive(Debug)]
@@ -717,11 +670,7 @@ pub struct ShadowedImport {
 
 impl ShadowedImport {
     pub(crate) fn new(symbol: impl Into<String>, first: Range<usize>, second: Range<usize>) -> Self {
-        return Self {
-            symbol: symbol.into(),
-            first,
-            second,
-        };
+        return Self { symbol: symbol.into(), first, second };
     }
 }
 
@@ -748,7 +697,5 @@ impl Diagnostic for ShadowedImport {
             )
             .finish()
     }
-    fn kind(&self) -> util::parsing::diagnostic::Kind {
-        util::parsing::diagnostic::Kind::Warning
-    }
+    fn kind(&self) -> util::parsing::diagnostic::Kind { util::parsing::diagnostic::Kind::Warning }
 }

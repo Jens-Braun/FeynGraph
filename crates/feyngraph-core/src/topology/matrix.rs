@@ -97,10 +97,12 @@ impl std::fmt::Debug for SymmetricMatrix {
 
 #[cfg(test)]
 mod test {
-    use super::SymmetricMatrix;
-    use pretty_assertions::assert_eq;
     use std::cmp::Ordering;
+
+    use pretty_assertions::assert_eq;
     use test_log::test;
+
+    use super::SymmetricMatrix;
 
     #[test]
     fn cmp_test() {

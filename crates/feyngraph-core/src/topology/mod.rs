@@ -1,4 +1,9 @@
-use crate::util::{InputError, factorial, find_partitions};
+use std::{
+    cmp::min,
+    fmt::Write,
+    ops::{Deref, Index},
+};
+
 use components::NodeClassification;
 pub use filter::TopologySelector;
 use itertools::Itertools;
@@ -6,10 +11,9 @@ use matrix::SymmetricMatrix;
 use model::TopologyModel;
 #[cfg(feature = "rayon")]
 use rayon::prelude::*;
-use std::cmp::min;
-use std::fmt::Write;
-use std::ops::{Deref, Index};
 use workspace::TopologyWorkspace;
+
+use crate::util::{InputError, factorial, find_partitions};
 
 pub(crate) mod components;
 pub(crate) mod filter;
@@ -26,9 +30,7 @@ pub struct Node {
 }
 
 impl Node {
-    fn new(degree: usize, adjacent_nodes: Vec<usize>) -> Self {
-        return Self { degree, adjacent_nodes };
-    }
+    fn new(degree: usize, adjacent_nodes: Vec<usize>) -> Self { return Self { degree, adjacent_nodes }; }
 
     fn from_matrix(degree: usize, matrix: &SymmetricMatrix, node_index: usize) -> Self {
         return Self {
@@ -51,19 +53,9 @@ pub struct Edge {
 }
 
 impl Edge {
-    fn new(connected_nodes: [usize; 2], momenta: Option<Vec<i8>>) -> Self {
-        return Self {
-            connected_nodes,
-            momenta,
-        };
-    }
+    fn new(connected_nodes: [usize; 2], momenta: Option<Vec<i8>>) -> Self { return Self { connected_nodes, momenta }; }
 
-    fn empty(connected_nodes: [usize; 2]) -> Self {
-        return Self {
-            connected_nodes,
-            momenta: None,
-        };
-    }
+    fn empty(connected_nodes: [usize; 2]) -> Self { return Self { connected_nodes, momenta: None }; }
 }
 
 /// An undirected graph with a given number of loops and external legs.
@@ -368,14 +360,10 @@ impl Topology {
     }
 
     /// Return the bridges of the topology. A bridge is an edge that would make the graph disconnected when cut.
-    pub fn bridges(&self) -> Vec<(usize, usize)> {
-        return self.bridges.clone();
-    }
+    pub fn bridges(&self) -> Vec<(usize, usize)> { return self.bridges.clone(); }
 
     /// Count the number of one-particle-irreducible components of the topology.
-    pub fn count_opi_componenets(&self) -> usize {
-        return self.bridges().len() + 1;
-    }
+    pub fn count_opi_componenets(&self) -> usize { return self.bridges().len() + 1; }
 
     /// Count the number of self-loops in the topology. A self-loop is defined as an edge which ends on the same
     /// node it started on.
@@ -427,60 +415,36 @@ impl Topology {
     }
 
     /// Return a reference to the topology's `i`-th node.
-    pub fn get_node(&self, i: usize) -> &Node {
-        return &self.nodes[i];
-    }
+    pub fn get_node(&self, i: usize) -> &Node { return &self.nodes[i]; }
 
     /// Return an iterator over the topology's edges.
-    pub fn nodes_iter(&self) -> impl Iterator<Item = &Node> {
-        return self.nodes.iter();
-    }
+    pub fn nodes_iter(&self) -> impl Iterator<Item = &Node> { return self.nodes.iter(); }
 
     /// Return a reference to the `i`-th edge.
-    pub fn get_edge(&self, i: usize) -> &Edge {
-        return &self.edges[i];
-    }
+    pub fn get_edge(&self, i: usize) -> &Edge { return &self.edges[i]; }
 
     /// Return an iterator over the topology's edges.
-    pub fn edges_iter(&self) -> impl Iterator<Item = &Edge> {
-        return self.edges.iter();
-    }
+    pub fn edges_iter(&self) -> impl Iterator<Item = &Edge> { return self.edges.iter(); }
 
     /// Return the ids of the edges connected to node `i`, including `i` if it is connected to itself via a self-loop.
-    pub fn adjacent_nodes(&self, i: usize) -> &Vec<usize> {
-        return &self.nodes[i].adjacent_nodes;
-    }
+    pub fn adjacent_nodes(&self, i: usize) -> &Vec<usize> { return &self.nodes[i].adjacent_nodes; }
 
     /// Return the number of nodes.
-    pub fn n_nodes(&self) -> usize {
-        return self.nodes.len();
-    }
+    pub fn n_nodes(&self) -> usize { return self.nodes.len(); }
 
     /// Return the number of edges.
-    pub fn n_edges(&self) -> usize {
-        return self.edges.len();
-    }
+    pub fn n_edges(&self) -> usize { return self.edges.len(); }
 
     /// Return the number of external legs.
-    pub fn n_external(&self) -> usize {
-        return self.n_external;
-    }
+    pub fn n_external(&self) -> usize { return self.n_external; }
 
-    pub(crate) fn get_classification(&self) -> &NodeClassification {
-        return &self.node_classification;
-    }
+    pub(crate) fn get_classification(&self) -> &NodeClassification { return &self.node_classification; }
 
-    pub(crate) fn get_node_symmetry(&self) -> usize {
-        return self.node_symmetry;
-    }
+    pub(crate) fn get_node_symmetry(&self) -> usize { return self.node_symmetry; }
 
-    pub(crate) fn get_edge_symmetry(&self) -> usize {
-        return self.edge_symmetry;
-    }
+    pub(crate) fn get_edge_symmetry(&self) -> usize { return self.edge_symmetry; }
 
-    pub fn symmetry_factor(&self) -> usize {
-        return self.node_symmetry * self.edge_symmetry;
-    }
+    pub fn symmetry_factor(&self) -> usize { return self.node_symmetry * self.edge_symmetry; }
 
     /// Get the momentum of edge `edge_index` as a formatted string.
     pub fn momentum_string(&self, edge_index: usize) -> String {
@@ -545,42 +509,24 @@ pub struct TopologyContainer {
 }
 
 impl TopologyContainer {
-    fn new() -> Self {
-        return TopologyContainer { data: Vec::new() };
-    }
+    fn new() -> Self { return TopologyContainer { data: Vec::new() }; }
 
-    fn with_capacity(capacity: usize) -> Self {
-        return TopologyContainer {
-            data: Vec::with_capacity(capacity),
-        };
-    }
+    fn with_capacity(capacity: usize) -> Self { return TopologyContainer { data: Vec::with_capacity(capacity) }; }
 
-    fn push(&mut self, topology: Topology) {
-        self.data.push(topology);
-    }
+    fn push(&mut self, topology: Topology) { self.data.push(topology); }
 
-    pub(crate) fn inner_ref(&self) -> &Vec<Topology> {
-        return &self.data;
-    }
+    pub(crate) fn inner_ref(&self) -> &Vec<Topology> { return &self.data; }
 
-    fn inner_ref_mut(&mut self) -> &mut Vec<Topology> {
-        return &mut self.data;
-    }
+    fn inner_ref_mut(&mut self) -> &mut Vec<Topology> { return &mut self.data; }
 
     /// Return the number of topologies in the container.
-    pub fn len(&self) -> usize {
-        return self.data.len();
-    }
+    pub fn len(&self) -> usize { return self.data.len(); }
 
     /// Check whether the container is empty or not.
-    pub fn is_empty(&self) -> bool {
-        return self.data.is_empty();
-    }
+    pub fn is_empty(&self) -> bool { return self.data.is_empty(); }
 
     /// Return a reference to the `i`-th diagram in the container.
-    pub fn get(&self, i: usize) -> &Topology {
-        return &self.data[i];
-    }
+    pub fn get(&self, i: usize) -> &Topology { return &self.data[i]; }
 
     /// Search for topologies which would be selected by `selector`. Returns the index of the first selected diagram
     /// or `None` if no diagram is selected.
@@ -605,17 +551,13 @@ impl From<Vec<TopologyContainer>> for TopologyContainer {
 
 impl Index<usize> for TopologyContainer {
     type Output = Topology;
-    fn index(&self, i: usize) -> &Self::Output {
-        return &self.data[i];
-    }
+    fn index(&self, i: usize) -> &Self::Output { return &self.data[i]; }
 }
 
 impl Deref for TopologyContainer {
     type Target = Vec<Topology>;
 
-    fn deref(&self) -> &Self::Target {
-        return &self.data;
-    }
+    fn deref(&self) -> &Self::Target { return &self.data; }
 }
 
 /// The central object of the topology module, generating all possible topologies for a given problem.
@@ -697,21 +639,19 @@ impl TopologyGenerator {
         //      \sum_{k=3}^\infty (k-2) N_k = 2 L - 2 + E                                        (1)
         // where L is the number of loops and E is the number of external particles.
         // The full set of diagrams is then the sum of all node partitions {N_k}, such that (1) is satisfied.
-        let node_partitions = find_partitions(
-            self.model.degrees_iter().map(|d| d - 2),
-            2 * self.n_loops + self.n_external - 2,
-        )
-        .into_iter()
-        .filter(|partition| {
-            self.selector.select_partition(
-                partition
-                    .iter()
-                    .enumerate()
-                    .map(|(i, count)| (degrees[i], *count))
-                    .collect_vec(),
-            )
-        })
-        .collect_vec();
+        let node_partitions =
+            find_partitions(self.model.degrees_iter().map(|d| d - 2), 2 * self.n_loops + self.n_external - 2)
+                .into_iter()
+                .filter(|partition| {
+                    self.selector.select_partition(
+                        partition
+                            .iter()
+                            .enumerate()
+                            .map(|(i, count)| (degrees[i], *count))
+                            .collect_vec(),
+                    )
+                })
+                .collect_vec();
 
         let containers = node_partitions
             .into_iter()
@@ -742,21 +682,19 @@ impl TopologyGenerator {
         //      \sum_{k=3}^\infty (k-2) N_k = 2 L - 2 + E                                        (1)
         // where L is the number of loops and E is the number of external particles.
         // The full set of diagrams is then the sum of all node partitions {N_k}, such that (1) is satisfied.
-        let node_partitions = find_partitions(
-            self.model.degrees_iter().map(|d| d - 2),
-            2 * self.n_loops + self.n_external - 2,
-        )
-        .into_iter()
-        .filter(|partition| {
-            self.selector.select_partition(
-                partition
-                    .iter()
-                    .enumerate()
-                    .map(|(i, count)| (degrees[i], *count))
-                    .collect_vec(),
-            )
-        })
-        .collect_vec();
+        let node_partitions =
+            find_partitions(self.model.degrees_iter().map(|d| d - 2), 2 * self.n_loops + self.n_external - 2)
+                .into_iter()
+                .filter(|partition| {
+                    self.selector.select_partition(
+                        partition
+                            .iter()
+                            .enumerate()
+                            .map(|(i, count)| (degrees[i], *count))
+                            .collect_vec(),
+                    )
+                })
+                .collect_vec();
 
         let mut containers = Vec::new();
         node_partitions
@@ -783,21 +721,19 @@ impl TopologyGenerator {
     /// Generate and count the topologies without saving them
     pub fn count(&self) -> usize {
         let degrees = self.model.degrees_iter().collect_vec();
-        let node_partitions = find_partitions(
-            self.model.degrees_iter().map(|d| d - 2),
-            2 * self.n_loops + self.n_external - 2,
-        )
-        .into_iter()
-        .filter(|partition| {
-            self.selector.select_partition(
-                partition
-                    .iter()
-                    .enumerate()
-                    .map(|(i, count)| (degrees[i], *count))
-                    .collect_vec(),
-            )
-        })
-        .collect_vec();
+        let node_partitions =
+            find_partitions(self.model.degrees_iter().map(|d| d - 2), 2 * self.n_loops + self.n_external - 2)
+                .into_iter()
+                .filter(|partition| {
+                    self.selector.select_partition(
+                        partition
+                            .iter()
+                            .enumerate()
+                            .map(|(i, count)| (degrees[i], *count))
+                            .collect_vec(),
+                    )
+                })
+                .collect_vec();
         node_partitions
             .into_iter()
             .map(|partition| {
@@ -819,21 +755,19 @@ impl TopologyGenerator {
     #[cfg(feature = "rayon")]
     pub fn par_count(&self) -> usize {
         let degrees = self.model.degrees_iter().collect_vec();
-        let node_partitions = find_partitions(
-            self.model.degrees_iter().map(|d| d - 2),
-            2 * self.n_loops + self.n_external - 2,
-        )
-        .into_iter()
-        .filter(|partition| {
-            self.selector.select_partition(
-                partition
-                    .iter()
-                    .enumerate()
-                    .map(|(i, count)| (degrees[i], *count))
-                    .collect_vec(),
-            )
-        })
-        .collect_vec();
+        let node_partitions =
+            find_partitions(self.model.degrees_iter().map(|d| d - 2), 2 * self.n_loops + self.n_external - 2)
+                .into_iter()
+                .filter(|partition| {
+                    self.selector.select_partition(
+                        partition
+                            .iter()
+                            .enumerate()
+                            .map(|(i, count)| (degrees[i], *count))
+                            .collect_vec(),
+                    )
+                })
+                .collect_vec();
         node_partitions
             .into_par_iter()
             .map(|partition| {
@@ -854,11 +788,12 @@ impl TopologyGenerator {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
+    use std::{collections::HashSet, sync::Arc};
+
     use pretty_assertions::assert_eq;
-    use std::collections::HashSet;
-    use std::sync::Arc;
     use test_log::test;
+
+    use super::*;
 
     #[test]
     fn topology_generator_custom_function_test() {

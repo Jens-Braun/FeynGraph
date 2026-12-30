@@ -1,5 +1,6 @@
-use crate::{Expression, ExpressionAtom};
 use std::fmt::{Error, Write};
+
+use crate::{Expression, ExpressionAtom};
 
 pub trait Translator<A: ExpressionAtom, D: Dictionary<A, Self::Output, Self>> {
     type Output: Write;
@@ -19,17 +20,11 @@ pub trait Translator<A: ExpressionAtom, D: Dictionary<A, Self::Output, Self>> {
         }
     }
 
-    fn iconst(&mut self, buf: &mut Self::Output, i: i64) -> Result<(), Error> {
-        write!(buf, "{}", i)
-    }
+    fn iconst(&mut self, buf: &mut Self::Output, i: i64) -> Result<(), Error> { write!(buf, "{}", i) }
 
-    fn fconst(&mut self, buf: &mut Self::Output, f: f64) -> Result<(), Error> {
-        write!(buf, "{}", f)
-    }
+    fn fconst(&mut self, buf: &mut Self::Output, f: f64) -> Result<(), Error> { write!(buf, "{}", f) }
 
-    fn atom(&mut self, buf: &mut Self::Output, atom: &A) -> Result<(), Error> {
-        D::atom(buf, atom, self)
-    }
+    fn atom(&mut self, buf: &mut Self::Output, atom: &A) -> Result<(), Error> { D::atom(buf, atom, self) }
 
     fn power(&mut self, buf: &mut Self::Output, x: &Expression<A>, e: &Expression<A>) -> Result<(), Error> {
         buf.write_str(D::L_PAREN)?;
@@ -114,21 +109,13 @@ pub struct LaTeXTranslator<'m, M> {
 }
 
 impl<'m, M> LaTeXTranslator<'m, M> {
-    pub fn new(model: &'m M) -> Self {
-        Self { model, denominator: false }
-    }
+    pub fn new(model: &'m M) -> Self { Self { model, denominator: false } }
 
-    pub fn model(&self) -> &'m M {
-        self.model
-    }
+    pub fn model(&self) -> &'m M { self.model }
 
-    pub fn toggle_denominator(&mut self) {
-        self.denominator = !self.denominator;
-    }
+    pub fn toggle_denominator(&mut self) { self.denominator = !self.denominator; }
 
-    pub fn denominator(&self) -> bool {
-        self.denominator
-    }
+    pub fn denominator(&self) -> bool { self.denominator }
 }
 
 impl<'m, M, A: ExpressionAtom, D> Translator<A, D> for LaTeXTranslator<'m, M>

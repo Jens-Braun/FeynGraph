@@ -10,9 +10,7 @@ pub struct TikzBackend {
 }
 
 impl TikzBackend {
-    fn fmt_color(color: &Color) -> String {
-        format!("{{rgb,255:red,{};green,{};blue,{}}}", color.r, color.g, color.b)
-    }
+    fn fmt_color(color: &Color) -> String { format!("{{rgb,255:red,{};green,{};blue,{}}}", color.r, color.g, color.b) }
 
     fn style(&mut self, style: &PathStyle) {
         write!(
@@ -39,9 +37,7 @@ impl Backend for TikzBackend {
     const BASE_SIZE_Y: f64 = 10.;
     type Output = String;
 
-    fn label_text(text: &LabelText) -> &str {
-        &text.display_name
-    }
+    fn label_text(text: &LabelText) -> &str { &text.display_name }
 
     fn init(_size_x: f64, _size_y: f64, theme: &Theme) -> Self {
         let mut buf = String::new();
@@ -220,6 +216,4 @@ impl Backend for TikzBackend {
     }
 }
 
-fn cubic_controls(start: Vec2D, c: Vec2D, end: Vec2D) -> [Vec2D; 2] {
-    [(start + 2. * c) / 3., (end + 2. * c) / 3.]
-}
+fn cubic_controls(start: Vec2D, c: Vec2D, end: Vec2D) -> [Vec2D; 2] { [(start + 2. * c) / 3., (end + 2. * c) / 3.] }

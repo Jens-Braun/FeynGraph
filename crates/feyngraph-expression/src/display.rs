@@ -9,11 +9,7 @@ impl<A: ExpressionAtom + Display> Display for Expression<A> {
             Self::FConst(x) => write!(f, "{}", x),
             Self::Atom(a) => write!(f, "{}", a),
             Self::Power(x, e) => write!(f, "{}^({})", x, e),
-            Self::Function {
-                module,
-                name,
-                exprs,
-            } => {
+            Self::Function { module, name, exprs } => {
                 if let Some(m) = module {
                     write!(f, "{}.", m)?;
                 }
@@ -21,11 +17,7 @@ impl<A: ExpressionAtom + Display> Display for Expression<A> {
                     f,
                     "{}({})",
                     name,
-                    exprs
-                        .iter()
-                        .map(|e| e.to_string())
-                        .collect::<Vec<_>>()
-                        .join(",")
+                    exprs.iter().map(|e| e.to_string()).collect::<Vec<_>>().join(",")
                 )
             }
             Self::Sum(exprs) => {

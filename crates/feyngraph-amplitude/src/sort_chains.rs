@@ -1,14 +1,13 @@
-use crate::Amplitude;
 use expression::{Expression, ExpressionAtom};
 use model::analytic::{AnalyticModel, ChainIndices};
+
+use crate::Amplitude;
 
 impl<M: AnalyticModel> Amplitude<M>
 where
     M::Atom: ChainIndices,
 {
-    pub fn sort_chains(&mut self) {
-        self.numerator.sort_chains()
-    }
+    pub fn sort_chains(&mut self) { self.numerator.sort_chains() }
 }
 
 trait SortChains {

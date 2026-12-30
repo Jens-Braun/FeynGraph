@@ -258,10 +258,8 @@ impl Gui {
     }
 
     fn page_position(&self, position: Point) -> Vec2D {
-        self.screen().invert(Vec2D {
-            x: position.x.into(),
-            y: position.y.into(),
-        })
+        self.screen()
+            .invert(Vec2D { x: position.x.into(), y: position.y.into() })
     }
 
     fn position(&self, pos: Vec2D) -> Point {
@@ -277,10 +275,7 @@ impl Gui {
         let Editor { diagram, canvas, .. } = self.editor();
         let label = &diagram.labels[label];
         let center = label_bounds(label, &self.app.themes.light).center();
-        let center = Vec2D {
-            x: center.x.into(),
-            y: center.y.into(),
-        };
+        let center = Vec2D { x: center.x.into(), y: center.y.into() };
         let Vec2D { x, y } = self
             .screen()
             .apply(diagram.label_position(label, &canvas.layout) + center);

@@ -17,12 +17,7 @@ pub struct Thumbnail {
 }
 
 impl Thumbnail {
-    pub fn new(diagram: drawing::Canvas) -> Self {
-        Self {
-            diagram,
-            caches: Caches::default(),
-        }
-    }
+    pub fn new(diagram: drawing::Canvas) -> Self { Self { diagram, caches: Caches::default() } }
 
     pub fn redraw(&self) { self.caches.clear(); }
 }

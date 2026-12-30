@@ -170,11 +170,7 @@ impl Area {
         let x = (pos.x / bounds.width).clamp(0., 1.);
         let y = (pos.y / bounds.height).clamp(0., 1.);
         let hsv = match self.component {
-            Component::SaturationValue => HSVColor {
-                saturation: x,
-                value: 1. - y,
-                ..self.hsv
-            },
+            Component::SaturationValue => HSVColor { saturation: x, value: 1. - y, ..self.hsv },
             Component::Hue => HSVColor { hue: 360. * x, ..self.hsv },
         };
         Action::publish(Message::Pick(hsv)).and_capture()

@@ -1,7 +1,9 @@
-use crate::parser::diagnostic::UncontractedSpinIndex;
-use expression::{Expression, ExpressionAtom, ReplaceIndices, ShiftNegative};
 use std::{fmt::Display, panic};
+
+use expression::{Expression, ExpressionAtom, ReplaceIndices, ShiftNegative};
 use util::unicode::{digit_super, index_sub, index_super, indices_sub, indices_super};
+
+use crate::parser::diagnostic::UncontractedSpinIndex;
 
 pub type LorentzExpression = Expression<LorentzAtom>;
 
@@ -372,11 +374,12 @@ impl SpinMap for LorentzExpression {
 
 #[cfg(test)]
 mod tests {
+    use expression::Expression;
+
     use crate::components::{
         LorentzAtom,
         lorentz::{LorentzExpression, Rank},
     };
-    use expression::Expression;
 
     #[test]
     fn rank_test() {

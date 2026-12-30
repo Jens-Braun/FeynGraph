@@ -1,6 +1,8 @@
-use crate::topology::matrix::SymmetricMatrix;
-use itertools::{Itertools, izip};
 use std::cmp::Ordering;
+
+use itertools::{Itertools, izip};
+
+use crate::topology::matrix::SymmetricMatrix;
 
 /// Node struct used internally by [TopologyWorkspace] during the generation of topologies
 #[derive(Debug, Copy, Clone)]
@@ -11,12 +13,7 @@ pub(crate) struct TopologyNode {
 
 impl TopologyNode {
     /// Create isolated node with degree `max_connections`
-    pub fn empty(max_connections: usize) -> Self {
-        return Self {
-            max_connections,
-            open_connections: max_connections,
-        };
-    }
+    pub fn empty(max_connections: usize) -> Self { return Self { max_connections, open_connections: max_connections }; }
 }
 
 /// Classification struct used by [TopologyWorkspace] during the generation of topologies to keep and refine the
@@ -35,12 +32,7 @@ pub(crate) struct NodeClassification {
 
 impl NodeClassification {
     /// Create an empty node classification
-    pub(crate) fn empty() -> Self {
-        return Self {
-            boundaries: Vec::new(),
-            matrix: Vec::new(),
-        };
-    }
+    pub(crate) fn empty() -> Self { return Self { boundaries: Vec::new(), matrix: Vec::new() }; }
 
     /// Create a new classification of a list of node degrees. The degrees are assumed to be sorted in ascending
     /// order. The initial classification is only based on the degrees, where nodes with identical degrees are
@@ -107,9 +99,7 @@ impl NodeClassification {
         return self.boundaries.len() - 1;
     }
 
-    pub(crate) fn n_classes(&self) -> usize {
-        return self.boundaries.len() - 1;
-    }
+    pub(crate) fn n_classes(&self) -> usize { return self.boundaries.len() - 1; }
 
     /// Return a list of the sizes of the classes.
     pub(crate) fn get_class_sizes(&self) -> Vec<usize> {

@@ -1,12 +1,16 @@
-use crate::topology::filter::TopologySelector;
-use crate::topology::{Topology, TopologyContainer};
-use crate::topology::{
-    components::{NodeClassification, TopologyNode},
-    matrix::SymmetricMatrix,
-};
-use crate::util::generate_permutations;
-use itertools::{FoldWhile, Itertools};
 use std::cmp::{Ordering, min};
+
+use itertools::{FoldWhile, Itertools};
+
+use crate::{
+    topology::{
+        Topology, TopologyContainer,
+        components::{NodeClassification, TopologyNode},
+        filter::TopologySelector,
+        matrix::SymmetricMatrix,
+    },
+    util::generate_permutations,
+};
 
 /// Workspace struct for the generation of all topologies of a given list of nodes.
 #[derive(Debug)]
@@ -65,9 +69,7 @@ impl TopologyWorkspace {
     }
 
     /// Set the names of the momenta
-    pub(crate) fn set_momentum_labels(&mut self, labels: Vec<String>) {
-        self.momentum_labels = labels;
-    }
+    pub(crate) fn set_momentum_labels(&mut self, labels: Vec<String>) { self.momentum_labels = labels; }
 
     /// Return the root of the spanning tree to which `node` belongs. Flattens the tree in the process.
     fn find_root(&mut self, node: usize) -> usize {
@@ -356,10 +358,7 @@ impl TopologyWorkspace {
                             // Only exception is for vacuum diagrams with exactly two nodes
                             1..=(self.nodes[node].max_connections - 1)
                         } else {
-                            1..=min(
-                                self.nodes[node].open_connections,
-                                self.nodes[target_node].open_connections,
-                            )
+                            1..=min(self.nodes[node].open_connections, self.nodes[target_node].open_connections)
                         }
                         .rev()
                         {
@@ -400,12 +399,12 @@ impl TopologyWorkspace {
 
 #[cfg(test)]
 mod test {
-    use super::*;
-    use crate::topology::matrix::SymmetricMatrix;
-    use crate::topology::{Edge, Node, Topology, TopologyContainer};
     use itertools::Itertools;
     use pretty_assertions::assert_eq;
     use test_log::test;
+
+    use super::*;
+    use crate::topology::{Edge, Node, Topology, TopologyContainer, matrix::SymmetricMatrix};
 
     #[test]
     fn connection_test() {

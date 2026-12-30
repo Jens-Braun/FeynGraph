@@ -1,4 +1,3 @@
-use pyo3::prelude::*;
 use std::{path::PathBuf, sync::Arc};
 
 use amplitude::{Amplitude, ToAmplitude};
@@ -6,6 +5,7 @@ use expression::{Expression, LaTeXTranslator, Translator};
 use feyngraph_core::{DiagramGenerator, diagram::DiagramContainer};
 use feyngraph_model::Model;
 use feyngraph_ufo::{UFOAtom, UFOLaTeXDictionary, UFOModel};
+use pyo3::prelude::*;
 
 #[pyfunction]
 #[pyo3(signature = (
@@ -34,10 +34,7 @@ pub fn construct_amplitude(
     let m = Arc::new(model);
     Ok(diags
         .views()
-        .map(|d| PyAmplitude {
-            amp: d.to_amplitude(),
-            model: m.clone(),
-        })
+        .map(|d| PyAmplitude { amp: d.to_amplitude(), model: m.clone() })
         .collect())
 }
 

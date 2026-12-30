@@ -1,6 +1,7 @@
-use crate::{LineStyle, ModelBase, ModelError, ParticleBase, ParticleDraw, VertexBase};
 use log::warn;
 use util::{HashMap, IndexMap, indexmap, map};
+
+use crate::{LineStyle, ModelBase, ModelError, ParticleBase, ParticleDraw, VertexBase};
 
 #[derive(Debug, Clone)]
 pub struct SimpleModel {
@@ -78,9 +79,7 @@ impl ModelBase for SimpleModel {
     type Particle = SimpleParticle;
     type Vertex = SimpleVertex;
 
-    fn particle(&self, index: usize) -> &Self::Particle {
-        &self.particles[index]
-    }
+    fn particle(&self, index: usize) -> &Self::Particle { &self.particles[index] }
 
     fn particle_by_name(&self, name: impl AsRef<str>) -> Result<&Self::Particle, ModelError> {
         return self
@@ -96,25 +95,15 @@ impl ModelBase for SimpleModel {
             .ok_or_else(|| ModelError::particle_not_found(name.as_ref()));
     }
 
-    fn vertex(&self, index: usize) -> &Self::Vertex {
-        &self.vertices[index]
-    }
+    fn vertex(&self, index: usize) -> &Self::Vertex { &self.vertices[index] }
 
-    fn particles(&self) -> impl ExactSizeIterator<Item = &Self::Particle> {
-        self.particles.values()
-    }
+    fn particles(&self) -> impl ExactSizeIterator<Item = &Self::Particle> { self.particles.values() }
 
-    fn vertices(&self) -> impl ExactSizeIterator<Item = &Self::Vertex> {
-        self.vertices.values()
-    }
+    fn vertices(&self) -> impl ExactSizeIterator<Item = &Self::Vertex> { self.vertices.values() }
 
-    fn couplings(&self) -> impl ExactSizeIterator<Item = impl AsRef<str>> {
-        self.couplings.iter()
-    }
+    fn couplings(&self) -> impl ExactSizeIterator<Item = impl AsRef<str>> { self.couplings.iter() }
 
-    fn supports_sign(&self) -> bool {
-        true
-    }
+    fn supports_sign(&self) -> bool { true }
 }
 
 #[derive(Debug, Clone)]
@@ -132,14 +121,7 @@ impl SimpleParticle {
         let name = name.into();
         let anti_name = anti_name.into();
         let self_anti = name == anti_name;
-        Self {
-            id,
-            name,
-            anti_name,
-            self_anti,
-            fermi,
-            style,
-        }
+        Self { id, name, anti_name, self_anti, fermi, style }
     }
 
     pub fn into_anti(self) -> Self {
@@ -155,35 +137,21 @@ impl SimpleParticle {
 }
 
 impl ParticleBase for SimpleParticle {
-    fn name(&self) -> &str {
-        &self.name
-    }
+    fn name(&self) -> &str { &self.name }
 
-    fn anti_name(&self) -> &str {
-        &self.anti_name
-    }
+    fn anti_name(&self) -> &str { &self.anti_name }
 
-    fn id(&self) -> i64 {
-        self.id
-    }
+    fn id(&self) -> i64 { self.id }
 
-    fn is_self_anti(&self) -> bool {
-        self.self_anti
-    }
+    fn is_self_anti(&self) -> bool { self.self_anti }
 
-    fn is_fermi(&self) -> bool {
-        self.fermi
-    }
+    fn is_fermi(&self) -> bool { self.fermi }
 }
 
 impl ParticleDraw for SimpleParticle {
-    fn display_name(&self) -> &str {
-        &self.name
-    }
+    fn display_name(&self) -> &str { &self.name }
 
-    fn linestyle(&self) -> LineStyle {
-        self.style
-    }
+    fn linestyle(&self) -> LineStyle { self.style }
 }
 
 #[derive(Debug, Clone)]
@@ -211,21 +179,13 @@ impl SimpleVertex {
 }
 
 impl VertexBase for SimpleVertex {
-    fn name(&self) -> &str {
-        &self.name
-    }
+    fn name(&self) -> &str { &self.name }
 
-    fn particles(&self) -> &[impl AsRef<str>] {
-        &self.particles
-    }
+    fn particles(&self) -> &[impl AsRef<str>] { &self.particles }
 
-    fn coupling_orders(&self) -> &HashMap<String, usize> {
-        &self.coupling_orders
-    }
+    fn coupling_orders(&self) -> &HashMap<String, usize> { &self.coupling_orders }
 
-    fn fermi_map(&self, in_ray: usize) -> i64 {
-        self.fermi_map[in_ray]
-    }
+    fn fermi_map(&self, in_ray: usize) -> i64 { self.fermi_map[in_ray] }
 }
 
 impl SimpleModel {

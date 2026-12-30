@@ -57,12 +57,7 @@ pub struct StyleEditor {
 }
 
 impl StyleEditor {
-    pub fn open(&mut self, set: Set) {
-        *self = Self {
-            set: Some(set),
-            ..Self::default()
-        }
-    }
+    pub fn open(&mut self, set: Set) { *self = Self { set: Some(set), ..Self::default() } }
 
     pub fn close(&mut self) -> Action { if std::mem::take(self).is_changed { Action::Restyle } else { Action::None } }
 
@@ -123,11 +118,7 @@ impl StyleEditor {
                     .enumerate()
                     .filter(|(_, particle)| self.matches(&[&particle.name]))
                     .map(|(i, particle)| {
-                        let sample = Sample {
-                            item: Item::Particle(particle),
-                            components,
-                            themes,
-                        };
+                        let sample = Sample { item: Item::Particle(particle), components, themes };
                         self.tile(i, sample, PARTICLE_HEIGHT, &particle.name, None)
                     })
                     .collect();
@@ -146,11 +137,7 @@ impl StyleEditor {
                         self.matches(&legs.chain([vertex.name.as_str()]).collect::<Vec<_>>())
                     })
                     .map(|(i, vertex)| {
-                        let sample = Sample {
-                            item: Item::Vertex(vertex),
-                            components,
-                            themes,
-                        };
+                        let sample = Sample { item: Item::Vertex(vertex), components, themes };
                         let legs = particle_names(components, vertex);
                         self.tile(i, sample, VERTEX_HEIGHT, &vertex.name, Some(legs))
                     })

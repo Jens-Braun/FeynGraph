@@ -2,14 +2,16 @@ use std::{path::PathBuf, sync::Arc};
 
 use feyngraph_model::{LineStyle, ModelBase, ModelError, ParticleBase, ParticleColor, ParticleDraw, VertexBase};
 use feyngraph_qgraf::{ConstValue, QGRAFModel, QGRAFParticle, QGRAFVertex};
-use feyngraph_ufo::{ParseMethod, UFOModel, components::Particle as UFOParticle, components::Vertex as UFOVertex};
-use util::{HashMap, IndexMap};
-
+use feyngraph_ufo::{
+    ParseMethod, UFOModel,
+    components::{Particle as UFOParticle, Vertex as UFOVertex},
+};
 use pyo3::{
     exceptions::PySyntaxError,
     prelude::*,
     types::{PyInt, PyList, PyString},
 };
+use util::{HashMap, IndexMap};
 
 use crate::PyModelError;
 
@@ -87,13 +89,9 @@ impl PyModel {
     }
 
     #[staticmethod]
-    fn new_custom<'py>(value: Bound<'py, PyAny>) -> PyResult<Self> {
-        Self::from_py(value)
-    }
+    fn new_custom<'py>(value: Bound<'py, PyAny>) -> PyResult<Self> { Self::from_py(value) }
 
-    fn kind(&self) -> ModelKind {
-        self.kind
-    }
+    fn kind(&self) -> ModelKind { self.kind }
 
     fn splittings(&self) -> PyResult<HashMap<String, HashMap<String, Vec<usize>>>> {
         if let Some(v) = &self.splittings {
@@ -111,9 +109,7 @@ impl PyModel {
         }
     }
 
-    fn particle(&self, index: usize) -> PyParticle {
-        self.particles[index].clone()
-    }
+    fn particle(&self, index: usize) -> PyParticle { self.particles[index].clone() }
 
     fn particle_by_name(&self, name: String) -> PyResult<PyParticle> {
         return self
@@ -130,34 +126,22 @@ impl PyModel {
             .ok_or_else(|| PyModelError::from(ModelError::particle_not_found(&name)).into());
     }
 
-    fn vertex(&self, index: usize) -> PyInteraction {
-        self.vertices[index].clone()
-    }
+    fn vertex(&self, index: usize) -> PyInteraction { self.vertices[index].clone() }
 
-    fn particles(&self) -> Vec<PyParticle> {
-        self.particles.values().cloned().collect()
-    }
+    fn particles(&self) -> Vec<PyParticle> { self.particles.values().cloned().collect() }
 
-    fn vertices(&self) -> Vec<PyInteraction> {
-        self.vertices.values().cloned().collect()
-    }
+    fn vertices(&self) -> Vec<PyInteraction> { self.vertices.values().cloned().collect() }
 
-    fn couplings(&self) -> Vec<String> {
-        self.couplings.clone()
-    }
+    fn couplings(&self) -> Vec<String> { self.couplings.clone() }
 
-    fn supports_sign(&self) -> bool {
-        self.supports_sign
-    }
+    fn supports_sign(&self) -> bool { self.supports_sign }
 }
 
 impl ModelBase for PyModel {
     type Particle = PyParticle;
     type Vertex = PyInteraction;
 
-    fn particle(&self, index: usize) -> &Self::Particle {
-        &self.particles[index]
-    }
+    fn particle(&self, index: usize) -> &Self::Particle { &self.particles[index] }
 
     fn particle_by_name(&self, name: impl AsRef<str>) -> Result<&Self::Particle, ModelError> {
         return self
@@ -173,25 +157,15 @@ impl ModelBase for PyModel {
             .ok_or_else(|| ModelError::particle_not_found(name.as_ref()));
     }
 
-    fn vertex(&self, index: usize) -> &Self::Vertex {
-        &self.vertices[index]
-    }
+    fn vertex(&self, index: usize) -> &Self::Vertex { &self.vertices[index] }
 
-    fn particles(&self) -> impl ExactSizeIterator<Item = &Self::Particle> {
-        self.particles.values()
-    }
+    fn particles(&self) -> impl ExactSizeIterator<Item = &Self::Particle> { self.particles.values() }
 
-    fn vertices(&self) -> impl ExactSizeIterator<Item = &Self::Vertex> {
-        self.vertices.values()
-    }
+    fn vertices(&self) -> impl ExactSizeIterator<Item = &Self::Vertex> { self.vertices.values() }
 
-    fn couplings(&self) -> impl ExactSizeIterator<Item = impl AsRef<str>> {
-        self.couplings.iter()
-    }
+    fn couplings(&self) -> impl ExactSizeIterator<Item = impl AsRef<str>> { self.couplings.iter() }
 
-    fn supports_sign(&self) -> bool {
-        self.supports_sign
-    }
+    fn supports_sign(&self) -> bool { self.supports_sign }
 }
 
 impl From<QGRAFModel> for PyModel {
@@ -303,9 +277,7 @@ pub struct PyParticle {
 
 #[pymethods]
 impl PyParticle {
-    fn kind(&self) -> ModelKind {
-        self.kind
-    }
+    fn kind(&self) -> ModelKind { self.kind }
 
     fn keywords(&self) -> PyResult<Vec<String>> {
         if let Some(k) = &self.keywords {
@@ -350,29 +322,17 @@ impl PyParticle {
         }
     }
 
-    fn name(&self) -> String {
-        self.name.clone()
-    }
+    fn name(&self) -> String { self.name.clone() }
 
-    fn anti_name(&self) -> String {
-        self.anti_name.clone()
-    }
+    fn anti_name(&self) -> String { self.anti_name.clone() }
 
-    fn id(&self) -> i64 {
-        self.id
-    }
+    fn id(&self) -> i64 { self.id }
 
-    fn is_self_anti(&self) -> bool {
-        self.self_anti
-    }
+    fn is_self_anti(&self) -> bool { self.self_anti }
 
-    fn is_fermi(&self) -> bool {
-        self.fermi
-    }
+    fn is_fermi(&self) -> bool { self.fermi }
 
-    fn display_name(&self) -> &str {
-        if let Some(s) = &self.display_name { s } else { &self.name }
-    }
+    fn display_name(&self) -> &str { if let Some(s) = &self.display_name { s } else { &self.name } }
 
     fn linestyle(&self) -> String {
         if let Some(ls) = self.linestyle {
@@ -384,35 +344,21 @@ impl PyParticle {
 }
 
 impl ParticleBase for PyParticle {
-    fn name(&self) -> &str {
-        &self.name
-    }
+    fn name(&self) -> &str { &self.name }
 
-    fn anti_name(&self) -> &str {
-        &self.anti_name
-    }
+    fn anti_name(&self) -> &str { &self.anti_name }
 
-    fn id(&self) -> i64 {
-        self.id
-    }
+    fn id(&self) -> i64 { self.id }
 
-    fn is_self_anti(&self) -> bool {
-        self.self_anti
-    }
+    fn is_self_anti(&self) -> bool { self.self_anti }
 
-    fn is_fermi(&self) -> bool {
-        self.fermi
-    }
+    fn is_fermi(&self) -> bool { self.fermi }
 }
 
 impl ParticleDraw for PyParticle {
-    fn display_name(&self) -> &str {
-        if let Some(s) = &self.display_name { s } else { &self.name }
-    }
+    fn display_name(&self) -> &str { if let Some(s) = &self.display_name { s } else { &self.name } }
 
-    fn linestyle(&self) -> LineStyle {
-        if let Some(ls) = self.linestyle { ls } else { LineStyle::None }
-    }
+    fn linestyle(&self) -> LineStyle { if let Some(ls) = self.linestyle { ls } else { LineStyle::None } }
 }
 
 impl ParticleColor for PyParticle {
@@ -525,9 +471,7 @@ pub struct PyInteraction {
 
 #[pymethods]
 impl PyInteraction {
-    fn kind(&self) -> ModelKind {
-        self.kind
-    }
+    fn kind(&self) -> ModelKind { self.kind }
 
     fn constants(&self, py: Python<'_>) -> PyResult<HashMap<String, Py<PyAny>>> {
         if let Some(v) = &self.constants {
@@ -545,39 +489,23 @@ impl PyInteraction {
         }
     }
 
-    fn name(&self) -> String {
-        self.name.clone()
-    }
+    fn name(&self) -> String { self.name.clone() }
 
-    fn particles(&self) -> Vec<String> {
-        self.particles.clone()
-    }
+    fn particles(&self) -> Vec<String> { self.particles.clone() }
 
-    fn coupling_orders(&self) -> HashMap<String, usize> {
-        self.coupling_orders.clone()
-    }
+    fn coupling_orders(&self) -> HashMap<String, usize> { self.coupling_orders.clone() }
 
-    fn fermi_map(&self, in_ray: usize) -> i64 {
-        self.fermi_map[in_ray]
-    }
+    fn fermi_map(&self, in_ray: usize) -> i64 { self.fermi_map[in_ray] }
 }
 
 impl VertexBase for PyInteraction {
-    fn name(&self) -> &str {
-        &self.name
-    }
+    fn name(&self) -> &str { &self.name }
 
-    fn particles(&self) -> &[impl AsRef<str>] {
-        &self.particles
-    }
+    fn particles(&self) -> &[impl AsRef<str>] { &self.particles }
 
-    fn coupling_orders(&self) -> &HashMap<String, usize> {
-        &self.coupling_orders
-    }
+    fn coupling_orders(&self) -> &HashMap<String, usize> { &self.coupling_orders }
 
-    fn fermi_map(&self, in_ray: usize) -> i64 {
-        self.fermi_map[in_ray]
-    }
+    fn fermi_map(&self, in_ray: usize) -> i64 { self.fermi_map[in_ray] }
 }
 
 impl From<QGRAFVertex> for PyInteraction {

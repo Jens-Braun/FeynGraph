@@ -57,10 +57,7 @@ impl<'a, B: Backend> CanvasGrid<'a, B> {
             x: ((1. + 2. * theme.border_size) * col as f64 + theme.border_size) * B::BASE_SIZE_X,
             y: (theme.title_size + row as f64 * (1. + theme.title_size + theme.border_size)) * B::BASE_SIZE_Y,
         };
-        let size = Vec2D {
-            x: B::BASE_SIZE_X,
-            y: B::BASE_SIZE_Y,
-        };
+        let size = Vec2D { x: B::BASE_SIZE_X, y: B::BASE_SIZE_Y };
         let transform = canvas.fit(size, theme).translate(origin);
         canvas.draw(&mut self.backend, &transform, theme);
     }
@@ -154,10 +151,7 @@ impl Canvas {
     }
 
     pub fn render<B: Backend>(&self, theme: &Theme) -> B::Output {
-        let size = Vec2D {
-            x: B::BASE_SIZE_X,
-            y: B::BASE_SIZE_Y,
-        };
+        let size = Vec2D { x: B::BASE_SIZE_X, y: B::BASE_SIZE_Y };
         let border = theme.border_size * size;
         let mut backend = B::init(size.x + 2. * border.x, size.y + 2. * border.y, theme);
         self.draw(&mut backend, &self.fit(size, theme).translate(border), theme);
@@ -247,10 +241,7 @@ impl Canvas {
         let v = (pos - transform.apply(p.eval(LABEL_ANCHOR))) / transform.cell;
         LabelPos::Path {
             path,
-            offset: Vec2D {
-                x: v * tangent,
-                y: v * tangent.perp(),
-            },
+            offset: Vec2D { x: v * tangent, y: v * tangent.perp() },
         }
     }
 }
@@ -267,23 +258,12 @@ impl Transform {
 
     pub fn invert(&self, v: Vec2D) -> Vec2D { (v - self.offset) / self.scale }
 
-    pub fn translate(self, v: Vec2D) -> Self {
-        Self {
-            offset: self.offset + v,
-            ..self
-        }
-    }
+    pub fn translate(self, v: Vec2D) -> Self { Self { offset: self.offset + v, ..self } }
 }
 
 fn merge_boxes(a: (Vec2D, Vec2D), b: (Vec2D, Vec2D)) -> (Vec2D, Vec2D) {
     (
-        Vec2D {
-            x: a.0.x.min(b.0.x),
-            y: a.0.y.min(b.0.y),
-        },
-        Vec2D {
-            x: a.1.x.max(b.1.x),
-            y: a.1.y.max(b.1.y),
-        },
+        Vec2D { x: a.0.x.min(b.0.x), y: a.0.y.min(b.0.y) },
+        Vec2D { x: a.1.x.max(b.1.x), y: a.1.y.max(b.1.y) },
     )
 }

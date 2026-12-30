@@ -64,9 +64,7 @@ impl<'source, Token: Logos<'source>> PSLexer<'source, Token> {
         }
     }
 
-    pub fn span(&self) -> Range<usize> {
-        self.inner.span()
-    }
+    pub fn span(&self) -> Range<usize> { self.inner.span() }
 }
 
 impl<'source, Token: Logos<'source>> Iterator for PSLexer<'source, Token> {

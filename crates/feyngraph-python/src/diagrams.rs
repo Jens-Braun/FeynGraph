@@ -1,14 +1,8 @@
-use either::Either;
-use itertools::Itertools;
-use pyo3::{
-    exceptions::{PyBaseException, PyIndexError},
-    prelude::*,
-    types::PyDict,
-};
 use std::{fmt::Write, path::PathBuf, sync::Arc};
 
 #[cfg(feature = "drawing")]
 use drawing::{Draw, DrawGrid};
+use either::Either;
 use feyngraph_core::{
     diagram::{
         Diagram, DiagramContainer, DiagramGenerator, DiagramSelector, Leg, Propagator, Vertex, view::DiagramView,
@@ -16,6 +10,12 @@ use feyngraph_core::{
     topology::Topology,
 };
 use feyngraph_model::{Model, ModelBase, ParticleBase, ParticleColor, VertexBase};
+use itertools::Itertools;
+use pyo3::{
+    exceptions::{PyBaseException, PyIndexError},
+    prelude::*,
+    types::PyDict,
+};
 use util::HashMap;
 
 use super::{PyInteraction, PyModel, PyParticle, topology::PyTopology};
@@ -35,17 +35,11 @@ pub(crate) struct PyLeg {
 
 #[pymethods]
 impl PyLeg {
-    fn __repr__(&self) -> String {
-        return format!("{:#?}", self.leg);
-    }
+    fn __repr__(&self) -> String { return format!("{:#?}", self.leg); }
 
-    fn __str__(&self) -> String {
-        return format!("{}", self);
-    }
+    fn __str__(&self) -> String { return format!("{}", self); }
 
-    fn __eq__(&self, other: &PyLeg) -> bool {
-        return self.leg_index == other.leg_index;
-    }
+    fn __eq__(&self, other: &PyLeg) -> bool { return self.leg_index == other.leg_index; }
 
     pub fn vertices(&self) -> Vec<PyVertex> {
         return vec![PyVertex {
@@ -94,9 +88,7 @@ impl PyLeg {
             .unwrap();
     }
 
-    pub fn id(&self) -> usize {
-        return self.leg_index;
-    }
+    pub fn id(&self) -> usize { return self.leg_index; }
 
     pub fn momentum(&self) -> Vec<i8> {
         return if self.invert_momentum {
@@ -168,17 +160,11 @@ pub(crate) struct PyPropagator {
 
 #[pymethods]
 impl PyPropagator {
-    fn __repr__(&self) -> String {
-        return format!("{:#?}", self.propagator);
-    }
+    fn __repr__(&self) -> String { return format!("{:#?}", self.propagator); }
 
-    fn __str__(&self) -> String {
-        return format!("{}", self);
-    }
+    fn __str__(&self) -> String { return format!("{}", self); }
 
-    fn __eq__(&self, other: &PyPropagator) -> bool {
-        return self.index == other.index;
-    }
+    fn __eq__(&self, other: &PyPropagator) -> bool { return self.index == other.index; }
 
     pub fn normalize(&self) -> PyPropagator {
         return if self.particle().is_anti() {
@@ -340,9 +326,7 @@ impl PyPropagator {
         return result;
     }
 
-    pub fn id(&self) -> usize {
-        return self.index + self.diagram.n_ext();
-    }
+    pub fn id(&self) -> usize { return self.index + self.diagram.n_ext(); }
 }
 
 impl std::fmt::Display for PyPropagator {
@@ -382,17 +366,11 @@ pub(crate) struct PyVertex {
 
 #[pymethods]
 impl PyVertex {
-    fn __repr__(&self) -> String {
-        return format!("{:#?}", self.vertex);
-    }
+    fn __repr__(&self) -> String { return format!("{:#?}", self.vertex); }
 
-    fn __str__(&self) -> String {
-        return format!("{}", self);
-    }
+    fn __str__(&self) -> String { return format!("{}", self); }
 
-    fn __eq__(&self, other: &PyVertex) -> bool {
-        return self.index == other.index;
-    }
+    fn __eq__(&self, other: &PyVertex) -> bool { return self.index == other.index; }
 
     pub fn propagators(&self) -> Vec<Either<PyLeg, PyPropagator>> {
         return self
@@ -471,13 +449,9 @@ impl PyVertex {
             .collect_vec();
     }
 
-    pub fn id(&self) -> usize {
-        return self.index;
-    }
+    pub fn id(&self) -> usize { return self.index; }
 
-    pub fn degree(&self) -> usize {
-        return self.vertex.propagators.len();
-    }
+    pub fn degree(&self) -> usize { return self.vertex.propagators.len(); }
 
     pub fn match_particles(&self, query: Vec<String>) -> bool {
         return self.interaction().match_particles(query.iter());
@@ -521,9 +495,7 @@ pub(crate) struct PyDiagram {
 
 #[pymethods]
 impl PyDiagram {
-    fn __repr__(&self) -> String {
-        return format!("{:#?}", self.diagram);
-    }
+    fn __repr__(&self) -> String { return format!("{:#?}", self.diagram); }
 
     fn __str__(&self) -> String {
         return format!(
@@ -754,17 +726,13 @@ impl PyDiagram {
         return self.diagram.bridges.iter().map(|i| self.propagator(*i)).collect_vec();
     }
 
-    pub(crate) fn n_ext(&self) -> usize {
-        return self.diagram.incoming_legs.len() + self.diagram.outgoing_legs.len();
-    }
+    pub(crate) fn n_ext(&self) -> usize { return self.diagram.incoming_legs.len() + self.diagram.outgoing_legs.len(); }
 
     pub(crate) fn symmetry_factor(&self) -> usize {
         return self.diagram.vertex_symmetry * self.diagram.propagator_symmetry;
     }
 
-    pub(crate) fn sign(&self) -> i8 {
-        return self.diagram.sign;
-    }
+    pub(crate) fn sign(&self) -> i8 { return self.diagram.sign; }
 
     pub(crate) fn order(&self, coupling: String) -> usize {
         return self
@@ -823,13 +791,9 @@ impl PyDiagram {
             == 1;
     }
 
-    pub(crate) fn n_in(&self) -> usize {
-        return self.diagram.n_in();
-    }
+    pub(crate) fn n_in(&self) -> usize { return self.diagram.n_in(); }
 
-    pub(crate) fn n_out(&self) -> usize {
-        return self.diagram.n_out();
-    }
+    pub(crate) fn n_out(&self) -> usize { return self.diagram.n_out(); }
 }
 
 #[derive(Clone)]
@@ -839,34 +803,20 @@ pub(crate) struct PyDiagramSelector(DiagramSelector<PyModel>);
 
 #[pymethods]
 impl PyDiagramSelector {
-    pub fn __str__(&self) -> String {
-        return format!("{:#?}", self.0);
-    }
+    pub fn __str__(&self) -> String { return format!("{:#?}", self.0); }
 
-    fn __repr__(&self) -> String {
-        return format!("{:#?}", self.0);
-    }
+    fn __repr__(&self) -> String { return format!("{:#?}", self.0); }
 
     #[new]
-    pub fn new() -> Self {
-        return Self(DiagramSelector::default());
-    }
+    pub fn new() -> Self { return Self(DiagramSelector::default()); }
 
-    pub fn select_opi_components(&mut self, opi_count: usize) {
-        self.0.select_opi_components(opi_count);
-    }
+    pub fn select_opi_components(&mut self, opi_count: usize) { self.0.select_opi_components(opi_count); }
 
-    fn select_self_loops(&mut self, count: usize) {
-        self.0.select_self_loops(count);
-    }
+    fn select_self_loops(&mut self, count: usize) { self.0.select_self_loops(count); }
 
-    fn select_tadpoles(&mut self, count: usize) {
-        self.0.select_tadpoles(count);
-    }
+    fn select_tadpoles(&mut self, count: usize) { self.0.select_tadpoles(count); }
 
-    fn select_on_shell(&mut self) {
-        self.0.select_on_shell();
-    }
+    fn select_on_shell(&mut self) { self.0.select_on_shell(); }
 
     fn add_custom_function(&mut self, py_function: Py<PyAny>) {
         self.0.add_unwrapped_custom_function(Arc::new(
@@ -908,13 +858,9 @@ impl PyDiagramSelector {
         self.0.select_vertex_count(particles, count);
     }
 
-    fn select_vertex_degree(&mut self, degree: usize, count: usize) {
-        self.0.select_vertex_degree(degree, count);
-    }
+    fn select_vertex_degree(&mut self, degree: usize, count: usize) { self.0.select_vertex_degree(degree, count); }
 
-    fn __deepcopy__(&self, _memo: Py<PyDict>) -> Self {
-        return self.clone();
-    }
+    fn __deepcopy__(&self, _memo: Py<PyDict>) -> Self { return self.clone(); }
 }
 
 #[derive(Clone)]
@@ -924,9 +870,7 @@ pub(crate) struct PyDiagramContainer(pub(crate) Arc<DiagramContainer<PyModel>>);
 
 #[pymethods]
 impl PyDiagramContainer {
-    fn query(&self, selector: &PyDiagramSelector) -> Option<usize> {
-        return self.0.query(&selector.0);
-    }
+    fn query(&self, selector: &PyDiagramSelector) -> Option<usize> { return self.0.query(&selector.0); }
 
     fn query_function(&self, py: Python<'_>, f: Py<PyAny>) -> Option<usize> {
         return if let Some((i, _)) = self.0.iter().find_position(|diagram| {
@@ -965,9 +909,7 @@ impl PyDiagramContainer {
         return self.0.draw_typst_string(&diagrams, n_cols);
     }
 
-    fn __len__(&self) -> usize {
-        return self.0.len();
-    }
+    fn __len__(&self) -> usize { return self.0.len(); }
 
     fn __getitem__(&self, i: usize) -> PyResult<PyDiagram> {
         if i >= self.0.len() {

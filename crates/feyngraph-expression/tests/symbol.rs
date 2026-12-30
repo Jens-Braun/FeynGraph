@@ -1,16 +1,13 @@
 use std::fmt::{Display, Error, Write};
 
 use feyngraph_expression::{Dictionary, Expression, ExpressionAtom, Translator};
-
 use pretty_assertions::assert_eq;
 
 #[derive(Debug, PartialEq, Clone, Copy, PartialOrd, Eq, Ord)]
 struct Symbol<'a>(&'a str);
 
 impl<'a> Display for Symbol<'a> {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "{}", self.0)
-    }
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result { write!(f, "{}", self.0) }
 }
 
 impl<'a> ExpressionAtom for Symbol<'a> {}

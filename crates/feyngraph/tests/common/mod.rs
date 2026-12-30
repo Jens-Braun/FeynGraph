@@ -1,12 +1,15 @@
 #![allow(dead_code, non_snake_case)]
+use std::{
+    error::Error,
+    io::{Error as IOError, ErrorKind},
+    process::Command,
+};
+
 use feyngraph::{
     model::{ModelBase, ParticleBase, VertexBase},
     topology::TopologyModel,
 };
 use regex::Regex;
-use std::error::Error;
-use std::io::{Error as IOError, ErrorKind};
-use std::process::Command;
 
 pub fn write_qgraf_model<M: ModelBase>(mut out: impl std::io::Write, model: &M) -> Result<(), Box<dyn Error>> {
     writeln!(out, "% Particles")?;
@@ -107,10 +110,7 @@ pub fn run_qgraf(config_path: &str) -> Result<usize, Box<dyn Error>> {
     let res = re.captures(&std::str::from_utf8(&output.stdout)?);
     if res.is_none() {
         println!("{}", std::str::from_utf8(&output.stdout)?);
-        return Err(Box::new(IOError::new(
-            ErrorKind::Other,
-            std::str::from_utf8(&output.stdout)?,
-        )));
+        return Err(Box::new(IOError::new(ErrorKind::Other, std::str::from_utf8(&output.stdout)?)));
     }
     Ok(res.unwrap()[1].parse()?)
 }

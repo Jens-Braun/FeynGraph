@@ -1,16 +1,15 @@
 //! Public interface objects for the internal representation of diagrams.
 
+use std::{borrow::Borrow, fmt::Write, hash::Hash};
+
+use either::{Either, for_both};
+use itertools::Itertools;
+use model::{Model, ModelBase, ParticleBase, ParticleColor, VertexBase};
+
 use crate::{
     diagram::{Diagram, Leg, Propagator, Vertex},
     util::HashMap,
 };
-use either::Either;
-use either::for_both;
-use itertools::Itertools;
-use model::{Model, ModelBase, ParticleBase, ParticleColor, VertexBase};
-use std::borrow::Borrow;
-use std::fmt::Write;
-use std::hash::Hash;
 
 /// Public interface object of a [`Diagram`].
 pub struct DiagramView<'a, M> {
@@ -22,26 +21,16 @@ pub struct DiagramView<'a, M> {
 #[cfg(feature = "_internal_api")]
 impl<'a, M: ModelBase> DiagramView<'a, M> {
     pub fn new(model: &'a Model<M>, diagram: &'a Diagram<M>, momentum_labels: &'a Vec<String>) -> Self {
-        return Self {
-            model,
-            diagram,
-            momentum_labels,
-        };
+        return Self { model, diagram, momentum_labels };
     }
 
-    pub fn diagram(&self) -> &Diagram<M> {
-        return self.diagram;
-    }
+    pub fn diagram(&self) -> &Diagram<M> { return self.diagram; }
 }
 
 impl<'a, M: ModelBase> DiagramView<'a, M> {
     #[cfg(not(feature = "_internal_api"))]
     pub(crate) fn new(model: &'a Model<M>, diagram: &'a Diagram<M>, momentum_labels: &'a Vec<String>) -> Self {
-        return Self {
-            model,
-            diagram,
-            momentum_labels,
-        };
+        return Self { model, diagram, momentum_labels };
     }
 
     /// Get an iterator over the incoming legs.
@@ -172,14 +161,10 @@ impl<'a, M: ModelBase> DiagramView<'a, M> {
     }
 
     /// Get the number of external legs.
-    pub fn n_ext(&self) -> usize {
-        return self.diagram.incoming_legs.len() + self.diagram.outgoing_legs.len();
-    }
+    pub fn n_ext(&self) -> usize { return self.diagram.incoming_legs.len() + self.diagram.outgoing_legs.len(); }
 
     /// Get the diagram's symmetry factor.
-    pub fn symmetry_factor(&self) -> usize {
-        return self.diagram.vertex_symmetry * self.diagram.propagator_symmetry;
-    }
+    pub fn symmetry_factor(&self) -> usize { return self.diagram.vertex_symmetry * self.diagram.propagator_symmetry; }
 
     /// Get the diagram's order in the given coupling.
     pub fn order<Q>(&self, coupling: &Q) -> usize
@@ -222,9 +207,7 @@ impl<'a, M: ModelBase> DiagramView<'a, M> {
         return self.vertices().filter(|v| v.match_particles(particles.iter())).count();
     }
 
-    pub fn model(&self) -> &'a M {
-        self.model
-    }
+    pub fn model(&self) -> &'a M { self.model }
 
     #[cfg(any(feature = "check_momenta", test, debug_assertions))]
     pub(crate) fn check_momenta(&self) {
@@ -252,9 +235,7 @@ impl<'a, M: ModelBase> DiagramView<'a, M> {
     }
 
     /// Get the diagram's relative sign.
-    pub fn sign(&self) -> i8 {
-        return self.diagram.sign;
-    }
+    pub fn sign(&self) -> i8 { return self.diagram.sign; }
 
     fn trace_fermi_line(
         &self,
@@ -429,26 +410,18 @@ pub struct LegView<'a, M> {
 impl<M> Copy for LegView<'_, M> {}
 
 impl<M> Clone for LegView<'_, M> {
-    fn clone(&self) -> Self {
-        *self
-    }
+    fn clone(&self) -> Self { *self }
 }
 
 impl<'a, M: ModelBase> LegView<'a, M> {
     #[cfg(feature = "_internal_api")]
-    pub fn leg(&self) -> &Leg {
-        return self.leg;
-    }
+    pub fn leg(&self) -> &Leg { return self.leg; }
 
     /// Get the ID of the leg, i.e. the index in the list of external legs.
-    pub fn id(&self) -> usize {
-        return self.leg_index;
-    }
+    pub fn id(&self) -> usize { return self.leg_index; }
 
     /// Get the vertex the leg is attached to.
-    pub fn vertex(&self) -> VertexView<'a, M> {
-        return self.diagram.vertex(self.leg.vertex);
-    }
+    pub fn vertex(&self) -> VertexView<'a, M> { return self.diagram.vertex(self.leg.vertex); }
 
     /// Get the particle assigned to the leg
     pub fn particle(&self) -> &'a M::Particle {
@@ -558,16 +531,12 @@ pub struct PropagatorView<'a, M> {
 impl<M> Copy for PropagatorView<'_, M> {}
 
 impl<M> Clone for PropagatorView<'_, M> {
-    fn clone(&self) -> Self {
-        *self
-    }
+    fn clone(&self) -> Self { *self }
 }
 
 impl<'a, M: ModelBase> PropagatorView<'a, M> {
     #[cfg(feature = "_internal_api")]
-    pub fn propagator(&self) -> &Propagator {
-        return self.propagator;
-    }
+    pub fn propagator(&self) -> &Propagator { return self.propagator; }
 
     /// Normalize the propagator, i.e. get an inverted version of it if it carries an anti particle.
     pub fn normalize(&self) -> PropagatorView<'a, M> {
@@ -763,9 +732,7 @@ pub struct VertexView<'a, M> {
 impl<M> Copy for VertexView<'_, M> {}
 
 impl<M> Clone for VertexView<'_, M> {
-    fn clone(&self) -> Self {
-        *self
-    }
+    fn clone(&self) -> Self { *self }
 }
 
 impl<'a, M: ModelBase> VertexView<'a, M>
@@ -773,9 +740,7 @@ where
     Self: 'a,
 {
     #[cfg(feature = "_internal_api")]
-    pub fn vertex(&self) -> &Vertex {
-        return self.vertex;
-    }
+    pub fn vertex(&self) -> &Vertex { return self.vertex; }
 
     /// Get an iterator over the propagators connected to the vertex.
     pub fn propagators(&self) -> impl Iterator<Item = Either<LegView<'a, M>, PropagatorView<'a, M>>> + use<'a, M> {
@@ -839,9 +804,7 @@ where
     }
 
     /// Get the interaction assigned to the vertex.
-    pub fn interaction(&self) -> &'a M::Vertex {
-        return self.model.vertex(self.vertex.interaction);
-    }
+    pub fn interaction(&self) -> &'a M::Vertex { return self.model.vertex(self.vertex.interaction); }
 
     /// Check whether the given particle names match the interaction of the vertex. "_" can be used as a wildcard to
     /// match all particles.
@@ -869,9 +832,7 @@ where
     }
 
     /// Get the vertex' internal ID
-    pub fn id(&self) -> usize {
-        return self.index;
-    }
+    pub fn id(&self) -> usize { return self.index; }
 }
 
 impl<M: ModelBase> std::fmt::Display for VertexView<'_, M> {

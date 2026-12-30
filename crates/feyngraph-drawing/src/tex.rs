@@ -70,10 +70,7 @@ impl Formula {
         } else {
             ratex_parser::parse(&format!("\\text{{{tex}}}"))
         };
-        let options = LayoutOptions {
-            color: FOREGROUND,
-            ..LayoutOptions::default()
-        };
+        let options = LayoutOptions { color: FOREGROUND, ..LayoutOptions::default() };
         let list = to_display_list(&layout(&nodes.ok()?, &options));
         Some(Self {
             width: list.width,
@@ -95,13 +92,7 @@ struct Pen {
 }
 
 impl Pen {
-    fn new(origin: Vec2D, scale: Vec2D) -> Self {
-        Self {
-            outlines: Vec::new(),
-            origin,
-            scale,
-        }
-    }
+    fn new(origin: Vec2D, scale: Vec2D) -> Self { Self { outlines: Vec::new(), origin, scale } }
 
     fn point(&self, x: f64, y: f64) -> Vec2D {
         Vec2D {
@@ -111,11 +102,8 @@ impl Pen {
     }
 
     fn start(&mut self, start: Vec2D) {
-        self.outlines.push(Outline {
-            start,
-            segments: Vec::new(),
-            close: false,
-        });
+        self.outlines
+            .push(Outline { start, segments: Vec::new(), close: false });
     }
 
     fn push(&mut self, segment: Segment) {
@@ -132,13 +120,9 @@ impl Pen {
 }
 
 impl OutlineBuilder for Pen {
-    fn move_to(&mut self, x: f32, y: f32) {
-        self.start(self.point(x.into(), y.into()));
-    }
+    fn move_to(&mut self, x: f32, y: f32) { self.start(self.point(x.into(), y.into())); }
 
-    fn line_to(&mut self, x: f32, y: f32) {
-        self.push(Segment::Line(self.point(x.into(), y.into())));
-    }
+    fn line_to(&mut self, x: f32, y: f32) { self.push(Segment::Line(self.point(x.into(), y.into()))); }
 
     fn quad_to(&mut self, x1: f32, y1: f32, x: f32, y: f32) {
         self.push(Segment::QuadraticBezier(
@@ -155,22 +139,13 @@ impl OutlineBuilder for Pen {
         ));
     }
 
-    fn close(&mut self) {
-        self.finish();
-    }
+    fn close(&mut self) { self.finish(); }
 }
 
 fn piece(item: &DisplayItem, baseline: f64) -> Option<Piece> {
     let pen = |x: f64, y: f64| Pen::new(Vec2D { x, y: y - baseline }, Vec2D { x: 1., y: 1. });
     let (pen, color, fill) = match item {
-        DisplayItem::GlyphPath {
-            x,
-            y,
-            scale,
-            font,
-            char_code,
-            color,
-        } => {
+        DisplayItem::GlyphPath { x, y, scale, font, char_code, color } => {
             let face = FACES.get(font.as_str())?;
             let glyph = face.glyph_index(char::from_u32(*char_code)?)?;
             let scale = scale / f64::from(face.units_per_em());
@@ -178,9 +153,9 @@ fn piece(item: &DisplayItem, baseline: f64) -> Option<Piece> {
             face.outline_glyph(glyph, &mut pen);
             (pen, color, true)
         }
-        DisplayItem::Line {
-            x, y, width, thickness, color, ..
-        } => (rectangle(pen(*x, y - 0.5 * thickness), *width, *thickness), color, true),
+        DisplayItem::Line { x, y, width, thickness, color, .. } => {
+            (rectangle(pen(*x, y - 0.5 * thickness), *width, *thickness), color, true)
+        }
         DisplayItem::Rect { x, y, width, height, color } => (rectangle(pen(*x, *y), *width, *height), color, true),
         DisplayItem::Path { x, y, commands, fill, color } => {
             let mut pen = pen(*x, *y);

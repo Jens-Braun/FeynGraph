@@ -11,9 +11,7 @@ pub struct InvalidIdent {
 }
 
 impl InvalidIdent {
-    pub fn new(span: Range<usize>) -> Self {
-        return Self { span };
-    }
+    pub fn new(span: Range<usize>) -> Self { return Self { span }; }
 }
 
 impl Diagnostic for InvalidIdent {
@@ -41,9 +39,7 @@ pub(crate) struct UnclosedList {
 }
 
 impl UnclosedList {
-    pub fn new(start: Range<usize>, end: Range<usize>) -> Self {
-        return Self { start, end };
-    }
+    pub fn new(start: Range<usize>, end: Range<usize>) -> Self { return Self { start, end }; }
 }
 
 impl Diagnostic for UnclosedList {
@@ -72,9 +68,7 @@ pub(crate) struct UnclosedStatement {
 }
 
 impl UnclosedStatement {
-    pub fn new(start: Range<usize>, end: Range<usize>) -> Self {
-        return Self { start, end };
-    }
+    pub fn new(start: Range<usize>, end: Range<usize>) -> Self { return Self { start, end }; }
 }
 
 impl Diagnostic for UnclosedStatement {
@@ -104,9 +98,7 @@ pub struct InvalidThird {
 }
 
 impl InvalidThird {
-    pub fn new(span: Range<usize>) -> Self {
-        return Self { span };
-    }
+    pub fn new(span: Range<usize>) -> Self { return Self { span }; }
 }
 
 impl Diagnostic for InvalidThird {
@@ -134,10 +126,7 @@ pub struct UndefinedParticle {
 
 impl UndefinedParticle {
     pub fn new(particle: impl Into<String>, span: Range<usize>) -> Self {
-        return Self {
-            particle: particle.into(),
-            span,
-        };
+        return Self { particle: particle.into(), span };
     }
 }
 
@@ -164,9 +153,7 @@ pub struct UnknownStatement {
 }
 
 impl UnknownStatement {
-    pub fn new(span: Range<usize>) -> Self {
-        return Self { span };
-    }
+    pub fn new(span: Range<usize>) -> Self { return Self { span }; }
 }
 
 impl Diagnostic for UnknownStatement {
@@ -183,9 +170,7 @@ impl Diagnostic for UnknownStatement {
             .finish()
     }
 
-    fn kind(&self) -> util::parsing::diagnostic::Kind {
-        util::parsing::diagnostic::Kind::Warning
-    }
+    fn kind(&self) -> util::parsing::diagnostic::Kind { util::parsing::diagnostic::Kind::Warning }
 }
 
 #[derive(Debug)]
@@ -194,9 +179,7 @@ pub struct IntConversion {
 }
 
 impl IntConversion {
-    pub fn new(span: Range<usize>) -> Self {
-        return Self { span };
-    }
+    pub fn new(span: Range<usize>) -> Self { return Self { span }; }
 }
 
 impl Diagnostic for IntConversion {
@@ -213,7 +196,5 @@ impl Diagnostic for IntConversion {
             .finish()
     }
 
-    fn kind(&self) -> util::parsing::diagnostic::Kind {
-        util::parsing::diagnostic::Kind::Warning
-    }
+    fn kind(&self) -> util::parsing::diagnostic::Kind { util::parsing::diagnostic::Kind::Warning }
 }

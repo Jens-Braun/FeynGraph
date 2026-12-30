@@ -190,10 +190,7 @@ impl Generator {
             Message::ExportTo(folder, format) => {
                 let run = self.start_run();
                 let is_cancelled = Arc::new(AtomicBool::new(false));
-                self.operation = Operation::Exporting {
-                    run,
-                    is_cancelled: is_cancelled.clone(),
-                };
+                self.operation = Operation::Exporting { run, is_cancelled: is_cancelled.clone() };
                 return Action::Export {
                     run,
                     request: Request { format, folder, is_cancelled },
@@ -389,10 +386,7 @@ impl Generator {
         };
         let run = self.start_run();
         let is_cancelled = Arc::new(AtomicBool::new(false));
-        self.operation = Operation::Generating {
-            run,
-            is_cancelled: is_cancelled.clone(),
-        };
+        self.operation = Operation::Generating { run, is_cancelled: is_cancelled.clone() };
         let model = self.loaded.model.clone();
         // Workaround: the executor drops panicking tasks silently, and the GUI would wait for the result forever.
         Action::Run(Task::future(async move {

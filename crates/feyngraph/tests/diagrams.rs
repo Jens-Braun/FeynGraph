@@ -1,4 +1,6 @@
 #![allow(dead_code, non_snake_case)]
+use std::{path::PathBuf, sync::Arc};
+
 use feyngraph::{
     diagram::{DiagramGenerator, DiagramSelector},
     model::{
@@ -11,8 +13,6 @@ use feyngraph::{
 use feyngraph_model::LineStyle;
 use itertools::Itertools;
 use paste::paste;
-use std::path::PathBuf;
-use std::sync::Arc;
 use tempfile::NamedTempFile;
 mod common;
 use pretty_assertions::assert_eq;

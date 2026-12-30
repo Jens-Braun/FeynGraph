@@ -94,10 +94,7 @@ impl Layout for TopologyLayout<'_> {
         for (i, members) in class_members.into_iter().enumerate() {
             let shift = members.len() as f64 / 2.;
             for (j, k) in members.into_iter().enumerate() {
-                vecs[k] = Vec2D {
-                    x: i as f64,
-                    y: j as f64 - shift + zero_shift,
-                }
+                vecs[k] = Vec2D { x: i as f64, y: j as f64 - shift + zero_shift }
             }
         }
         return vecs;
@@ -229,10 +226,7 @@ impl<M: ModelBase> Layout for DiagramLayout<'_, M> {
         for (i, members) in class_members.into_iter().enumerate() {
             let shift = members.len() as f64 / 2.;
             for (j, k) in members.into_iter().enumerate() {
-                vecs[k] = Vec2D {
-                    x: i as f64,
-                    y: j as f64 - shift + zero_shift,
-                }
+                vecs[k] = Vec2D { x: i as f64, y: j as f64 - shift + zero_shift }
             }
         }
         return vecs;
@@ -244,12 +238,7 @@ impl<M: ModelBase> Layout for DiagramLayout<'_, M> {
 }
 
 impl<'a, M: ModelBase> From<&'a DiagramView<'a, M>> for DiagramLayout<'a, M> {
-    fn from(view: &'a DiagramView<M>) -> Self {
-        return Self {
-            diag: view.diagram(),
-            distances: None,
-        };
-    }
+    fn from(view: &'a DiagramView<M>) -> Self { return Self { diag: view.diagram(), distances: None }; }
 }
 
 /// Automatic layouting using stress majorization (10.1007/978-3-540-31843-9_25). The variable naming in this module
@@ -676,43 +665,17 @@ mod tests {
     fn diag_layout_test() {
         let diag = Diagram {
             incoming_legs: vec![
-                Leg {
-                    vertex: 0,
-                    particle: 0,
-                    momentum: vec![],
-                },
-                Leg {
-                    vertex: 0,
-                    particle: 0,
-                    momentum: vec![],
-                },
+                Leg { vertex: 0, particle: 0, momentum: vec![] },
+                Leg { vertex: 0, particle: 0, momentum: vec![] },
             ],
             outgoing_legs: vec![
-                Leg {
-                    vertex: 1,
-                    particle: 0,
-                    momentum: vec![],
-                },
-                Leg {
-                    vertex: 1,
-                    particle: 0,
-                    momentum: vec![],
-                },
+                Leg { vertex: 1, particle: 0, momentum: vec![] },
+                Leg { vertex: 1, particle: 0, momentum: vec![] },
             ],
-            propagators: vec![Propagator {
-                vertices: [0, 1],
-                particle: 0,
-                momentum: vec![],
-            }],
+            propagators: vec![Propagator { vertices: [0, 1], particle: 0, momentum: vec![] }],
             vertices: vec![
-                Vertex {
-                    propagators: vec![-4, -3, 0],
-                    interaction: 0,
-                },
-                Vertex {
-                    propagators: vec![-2, -1, 0],
-                    interaction: 0,
-                },
+                Vertex { propagators: vec![-4, -3, 0], interaction: 0 },
+                Vertex { propagators: vec![-2, -1, 0], interaction: 0 },
             ],
             vertex_symmetry: 0,
             propagator_symmetry: 0,

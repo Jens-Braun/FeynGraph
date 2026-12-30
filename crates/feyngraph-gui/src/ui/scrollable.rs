@@ -29,10 +29,7 @@ fn style(theme: &Theme, status: Status) -> Style {
         vertical_rail: Rail {
             background: None,
             border,
-            scroller: Scroller {
-                background: overlay(theme, opacity).into(),
-                border,
-            },
+            scroller: Scroller { background: overlay(theme, opacity).into(), border },
         },
         ..default(theme, status)
     }

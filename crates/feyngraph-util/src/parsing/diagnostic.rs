@@ -1,8 +1,9 @@
-use ariadne::{Color, Fmt, Label, Report, ReportKind, Source};
 use std::{
     fmt::{Debug, Display},
     ops::{Deref, Range},
 };
+
+use ariadne::{Color, Fmt, Label, Report, ReportKind, Source};
 
 #[derive(Debug)]
 pub struct DiagnosticContext {
@@ -13,11 +14,7 @@ pub struct DiagnosticContext {
 
 impl DiagnosticContext {
     pub fn new(name: impl Into<String>, input: impl Into<String>, sink: DiagnosticSink) -> Self {
-        Self {
-            name: name.into(),
-            input: input.into(),
-            sink,
-        }
+        Self { name: name.into(), input: input.into(), sink }
     }
     pub fn single(name: impl Into<String>, input: impl Into<String>, diagnostic: impl Diagnostic + 'static) -> Self {
         Self {
@@ -29,15 +26,9 @@ impl DiagnosticContext {
             },
         }
     }
-    pub fn emit(&self) -> std::io::Result<()> {
-        self.sink.emit(&self.name, &self.input)
-    }
-    pub fn emit_err(&self) -> std::io::Result<()> {
-        self.sink.emit_err(&self.name, &self.input)
-    }
-    pub fn emit_warn(&self) -> std::io::Result<()> {
-        self.sink.emit_warn(&self.name, &self.input)
-    }
+    pub fn emit(&self) -> std::io::Result<()> { self.sink.emit(&self.name, &self.input) }
+    pub fn emit_err(&self) -> std::io::Result<()> { self.sink.emit_err(&self.name, &self.input) }
+    pub fn emit_warn(&self) -> std::io::Result<()> { self.sink.emit_warn(&self.name, &self.input) }
 }
 
 pub struct DiagnosticContainer<T> {
@@ -46,9 +37,7 @@ pub struct DiagnosticContainer<T> {
 }
 
 impl<T> DiagnosticContainer<T> {
-    pub fn new(result: Option<T>, diagnostics: Vec<DiagnosticContext>) -> Self {
-        Self { result, diagnostics }
-    }
+    pub fn new(result: Option<T>, diagnostics: Vec<DiagnosticContext>) -> Self { Self { result, diagnostics } }
     pub fn single(result: Option<T>, sink: DiagnosticSink, name: impl Into<String>, input: impl Into<String>) -> Self {
         Self {
             result,
@@ -61,24 +50,12 @@ impl<T> DiagnosticContainer<T> {
         }
         self.result.unwrap()
     }
-    pub fn get(self) -> Option<T> {
-        self.result
-    }
-    pub fn split(self) -> (Option<T>, Vec<DiagnosticContext>) {
-        (self.result, self.diagnostics)
-    }
-    pub fn is_some(&self) -> bool {
-        self.result.is_some()
-    }
-    pub fn emit(&self) -> std::io::Result<()> {
-        self.diagnostics.iter().map(|d| d.emit()).collect()
-    }
-    pub fn emit_err(&self) -> std::io::Result<()> {
-        self.diagnostics.iter().map(|d| d.emit_err()).collect()
-    }
-    pub fn emit_warn(&self) -> std::io::Result<()> {
-        self.diagnostics.iter().map(|d| d.emit_warn()).collect()
-    }
+    pub fn get(self) -> Option<T> { self.result }
+    pub fn split(self) -> (Option<T>, Vec<DiagnosticContext>) { (self.result, self.diagnostics) }
+    pub fn is_some(&self) -> bool { self.result.is_some() }
+    pub fn emit(&self) -> std::io::Result<()> { self.diagnostics.iter().map(|d| d.emit()).collect() }
+    pub fn emit_err(&self) -> std::io::Result<()> { self.diagnostics.iter().map(|d| d.emit_err()).collect() }
+    pub fn emit_warn(&self) -> std::io::Result<()> { self.diagnostics.iter().map(|d| d.emit_warn()).collect() }
 }
 
 #[derive(Debug, PartialEq)]
@@ -91,25 +68,17 @@ pub enum Kind {
 pub trait Diagnostic: Debug {
     fn build<'a>(&self, name: &'a str) -> Report<'a, (&'a str, Range<usize>)>;
 
-    fn emit(&self, name: &str, src: &str) -> std::io::Result<()> {
-        self.build(name).eprint((name, Source::from(src)))
-    }
+    fn emit(&self, name: &str, src: &str) -> std::io::Result<()> { self.build(name).eprint((name, Source::from(src))) }
 
     fn emit_cached(&self, name: &str, src: &Source<&str>) -> std::io::Result<()> {
         self.build(name).eprint((name, src))
     }
 
-    fn kind(&self) -> Kind {
-        Kind::Error
-    }
+    fn kind(&self) -> Kind { Kind::Error }
 
-    fn try_merge_expected(&mut self, _span: &Range<usize>, _expected: &[String]) -> bool {
-        false
-    }
+    fn try_merge_expected(&mut self, _span: &Range<usize>, _expected: &[String]) -> bool { false }
 
-    fn expected(&self) -> Option<(&Range<usize>, &[String])> {
-        None
-    }
+    fn expected(&self) -> Option<(&Range<usize>, &[String])> { None }
 }
 
 #[derive(Debug)]
@@ -119,12 +88,7 @@ pub struct DiagnosticSink {
 }
 
 impl DiagnosticSink {
-    pub fn new() -> Self {
-        Self {
-            diagnostics: Vec::new(),
-            checkpoint: None,
-        }
-    }
+    pub fn new() -> Self { Self { diagnostics: Vec::new(), checkpoint: None } }
 
     pub fn push(&mut self, err: impl Diagnostic + 'static) {
         if let Some(e) = self.diagnostics.last_mut()
@@ -137,9 +101,7 @@ impl DiagnosticSink {
         self.diagnostics.push(Box::new(err) as Box<dyn Diagnostic>);
     }
 
-    pub fn set_checkpoint(&mut self) {
-        self.checkpoint = Some(self.diagnostics.len());
-    }
+    pub fn set_checkpoint(&mut self) { self.checkpoint = Some(self.diagnostics.len()); }
 
     pub fn restore_checkpoint(&mut self) {
         if let Some(n) = self.checkpoint {
@@ -194,54 +156,35 @@ pub struct Spanned<T> {
 }
 
 impl<T> Spanned<T> {
-    pub fn tup(&self) -> (Range<usize>, &T) {
-        (self.span.clone(), &self.inner)
-    }
+    pub fn tup(&self) -> (Range<usize>, &T) { (self.span.clone(), &self.inner) }
 
-    pub fn map<U>(self, f: impl FnOnce(T) -> U) -> Spanned<U> {
-        Spanned {
-            span: self.span,
-            inner: f(self.inner),
-        }
-    }
+    pub fn map<U>(self, f: impl FnOnce(T) -> U) -> Spanned<U> { Spanned { span: self.span, inner: f(self.inner) } }
 }
 
 impl<T> From<(T, Range<usize>)> for Spanned<T> {
-    fn from(value: (T, Range<usize>)) -> Self {
-        Self { inner: value.0, span: value.1 }
-    }
+    fn from(value: (T, Range<usize>)) -> Self { Self { inner: value.0, span: value.1 } }
 }
 
 impl<T: PartialEq> PartialEq<T> for Spanned<T> {
-    fn eq(&self, other: &T) -> bool {
-        other.eq(&self.inner)
-    }
+    fn eq(&self, other: &T) -> bool { other.eq(&self.inner) }
 }
 
 impl<T: PartialEq> PartialEq for Spanned<T> {
-    fn eq(&self, other: &Spanned<T>) -> bool {
-        other.inner.eq(&self.inner)
-    }
+    fn eq(&self, other: &Spanned<T>) -> bool { other.inner.eq(&self.inner) }
 }
 
 impl<T: PartialOrd> PartialOrd<T> for Spanned<T> {
-    fn partial_cmp(&self, other: &T) -> Option<std::cmp::Ordering> {
-        self.inner.partial_cmp(other)
-    }
+    fn partial_cmp(&self, other: &T) -> Option<std::cmp::Ordering> { self.inner.partial_cmp(other) }
 }
 
 impl<T: PartialOrd> PartialOrd for Spanned<T> {
-    fn partial_cmp(&self, other: &Spanned<T>) -> Option<std::cmp::Ordering> {
-        self.inner.partial_cmp(&other.inner)
-    }
+    fn partial_cmp(&self, other: &Spanned<T>) -> Option<std::cmp::Ordering> { self.inner.partial_cmp(&other.inner) }
 }
 
 impl<T> Deref for Spanned<T> {
     type Target = T;
 
-    fn deref(&self) -> &Self::Target {
-        &self.inner
-    }
+    fn deref(&self) -> &Self::Target { &self.inner }
 }
 
 // -------------------- Errors --------------------
@@ -253,9 +196,7 @@ pub struct UnexpectedEOF {
 }
 
 impl UnexpectedEOF {
-    pub fn new(span: Range<usize>) -> Self {
-        Self { expected: None, span }
-    }
+    pub fn new(span: Range<usize>) -> Self { Self { expected: None, span } }
 
     pub fn expected(expected: impl Into<String>, span: Range<usize>) -> Self {
         Self {
@@ -326,9 +267,7 @@ pub struct UnexpectedInput {
 }
 
 impl UnexpectedInput {
-    pub fn new(span: Range<usize>) -> Self {
-        Self { expected: None, span }
-    }
+    pub fn new(span: Range<usize>) -> Self { Self { expected: None, span } }
 
     pub fn expected(expected: impl Into<String>, span: Range<usize>) -> Self {
         Self {
@@ -398,9 +337,7 @@ pub struct InvalidInt {
 }
 
 impl InvalidInt {
-    pub fn new(span: Range<usize>) -> Self {
-        return Self { span };
-    }
+    pub fn new(span: Range<usize>) -> Self { return Self { span }; }
 }
 
 impl Diagnostic for InvalidInt {
@@ -424,9 +361,7 @@ pub struct InvalidFloat {
 }
 
 impl InvalidFloat {
-    pub fn new(span: Range<usize>) -> Self {
-        return Self { span };
-    }
+    pub fn new(span: Range<usize>) -> Self { return Self { span }; }
 }
 
 impl Diagnostic for InvalidFloat {
@@ -453,9 +388,7 @@ pub struct InvalidString {
 }
 
 impl InvalidString {
-    pub fn new(span: Range<usize>) -> Self {
-        return Self { span };
-    }
+    pub fn new(span: Range<usize>) -> Self { return Self { span }; }
 }
 
 impl Diagnostic for InvalidString {

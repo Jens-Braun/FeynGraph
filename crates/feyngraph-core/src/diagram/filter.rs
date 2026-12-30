@@ -1,12 +1,13 @@
-use crate::diagram::Diagram;
-use crate::diagram::view::DiagramView;
-use crate::topology::Topology;
-use crate::topology::filter::TopologySelector;
-use crate::util::HashMap;
+use std::{fmt::Formatter, sync::Arc};
+
 use itertools::Itertools;
 use model::{Model, ModelBase, ParticleBase, VertexBase};
-use std::fmt::Formatter;
-use std::sync::Arc;
+
+use crate::{
+    diagram::{Diagram, view::DiagramView},
+    topology::{Topology, filter::TopologySelector},
+    util::HashMap,
+};
 
 /// A struct that decides whether a diagram is to be kept or discarded. Only diagrams for which
 /// `selector.select(&topology) == true` are kept. Multiple criteria can be added, the selector will
@@ -50,9 +51,7 @@ pub struct DiagramSelector<M> {
 }
 
 impl<M: ModelBase> Default for DiagramSelector<M> {
-    fn default() -> Self {
-        Self::new()
-    }
+    fn default() -> Self { Self::new() }
 }
 
 impl<M: ModelBase> DiagramSelector<M> {
@@ -102,28 +101,20 @@ impl<M: ModelBase> DiagramSelector<M> {
     // }
 
     /// Add a criterion to keep only diagrams with `count` one-particle-irreducible components.
-    pub fn select_opi_components(&mut self, count: usize) {
-        self.opi_components.push(count);
-    }
+    pub fn select_opi_components(&mut self, count: usize) { self.opi_components.push(count); }
 
     /// Add a criterion to only keep diagrams with `count` self-loops. A self-loop is defined as a propagator which ends
     /// on the same vertex it started on.
-    pub fn select_self_loops(&mut self, count: usize) {
-        self.self_loops.push(count);
-    }
+    pub fn select_self_loops(&mut self, count: usize) { self.self_loops.push(count); }
 
     /// Add a criterion to only keep diagrams with `count` tadpoles. A tadpole is defined as a subdiagram without any
     /// external legs connected to the remaining vertices only by a single propagator carrying no momentum.
-    pub fn select_tadpoles(&mut self, count: usize) {
-        self.tadpoles.push(count);
-    }
+    pub fn select_tadpoles(&mut self, count: usize) { self.tadpoles.push(count); }
 
     /// Toggle the on-shell criterion. If true, only diagrams with no self-energy insertions on external legs are
     /// kept. This implementation considers internal propagators carrying a single external momentum and no loop
     /// momentum, which is equivalent to a self-energy insertion on an external edge.
-    pub fn select_on_shell(&mut self) {
-        self.on_shell = !self.on_shell;
-    }
+    pub fn select_on_shell(&mut self) { self.on_shell = !self.on_shell; }
 
     /// Add a criterion to only keep diagrams which have power `power` in the given coupling `coupling`.
     pub fn select_coupling_power(&mut self, coupling: &str, power: usize) {

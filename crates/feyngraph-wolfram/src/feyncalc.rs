@@ -271,17 +271,11 @@ enum IndexType {
 }
 
 impl Index {
-    fn lorentz(index: i64) -> Self {
-        Self { index, kind: IndexType::Lorentz }
-    }
+    fn lorentz(index: i64) -> Self { Self { index, kind: IndexType::Lorentz } }
 
-    fn fundamental(index: i64) -> Self {
-        Self { index, kind: IndexType::Fundamental }
-    }
+    fn fundamental(index: i64) -> Self { Self { index, kind: IndexType::Fundamental } }
 
-    fn adjoint(index: i64) -> Self {
-        Self { index, kind: IndexType::Adjoint }
-    }
+    fn adjoint(index: i64) -> Self { Self { index, kind: IndexType::Adjoint } }
 }
 
 impl Display for IndexType {

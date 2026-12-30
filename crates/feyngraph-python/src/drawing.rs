@@ -7,21 +7,13 @@ pub(crate) struct PyTheme(Theme);
 #[pymethods]
 impl PyTheme {
     #[new]
-    fn default() -> Self {
-        Self(Theme::default())
-    }
+    fn default() -> Self { Self(Theme::default()) }
 
-    fn set_global(&self) {
-        Theme::set_global(self.0.clone());
-    }
+    fn set_global(&self) { Theme::set_global(self.0.clone()); }
 
-    fn set_particle(&mut self, p: String, style: PyPathStyle) {
-        self.0.set_particle(p, style.0);
-    }
+    fn set_particle(&mut self, p: String, style: PyPathStyle) { self.0.set_particle(p, style.0); }
 
-    fn set_vertex(&mut self, v: String, style: PyDecoration) {
-        self.0.set_vertex(v, style.0);
-    }
+    fn set_vertex(&mut self, v: String, style: PyDecoration) { self.0.set_vertex(v, style.0); }
 }
 
 #[pyclass(name = "PathStyle", from_py_object)]
@@ -50,45 +42,25 @@ impl PyPathStyle {
     }
 
     #[getter]
-    fn get_stroke(&self) -> PyStroke {
-        self.0.stroke.clone().into()
-    }
+    fn get_stroke(&self) -> PyStroke { self.0.stroke.clone().into() }
     #[setter]
-    fn set_stroke(&mut self, stroke: PyStroke) {
-        self.0.stroke = stroke.into();
-    }
+    fn set_stroke(&mut self, stroke: PyStroke) { self.0.stroke = stroke.into(); }
     #[getter]
-    fn get_width(&self) -> f64 {
-        self.0.width
-    }
+    fn get_width(&self) -> f64 { self.0.width }
     #[setter]
-    fn set_width(&mut self, width: f64) {
-        self.0.width = width;
-    }
+    fn set_width(&mut self, width: f64) { self.0.width = width; }
     #[getter]
-    fn get_color(&self) -> PyColor {
-        PyColor(self.0.color)
-    }
+    fn get_color(&self) -> PyColor { PyColor(self.0.color) }
     #[setter]
-    fn set_color(&mut self, color: PyColor) {
-        self.0.color = color.0;
-    }
+    fn set_color(&mut self, color: PyColor) { self.0.color = color.0; }
     #[getter]
-    fn get_decoration(&self) -> Option<PyDecoration> {
-        self.0.decoration.clone().map(|d| PyDecoration(d))
-    }
+    fn get_decoration(&self) -> Option<PyDecoration> { self.0.decoration.clone().map(|d| PyDecoration(d)) }
     #[setter]
-    fn set_decoration(&mut self, decoration: PyDecoration) {
-        self.0.decoration = Some(decoration.0);
-    }
+    fn set_decoration(&mut self, decoration: PyDecoration) { self.0.decoration = Some(decoration.0); }
     #[getter]
-    fn get_segments(&self) -> usize {
-        self.0.n_segments
-    }
+    fn get_segments(&self) -> usize { self.0.n_segments }
     #[setter]
-    fn set_segments(&mut self, n_segments: usize) {
-        self.0.n_segments = n_segments;
-    }
+    fn set_segments(&mut self, n_segments: usize) { self.0.n_segments = n_segments; }
 }
 
 #[pyclass(name = "Stroke", from_py_object)]
@@ -123,9 +95,7 @@ impl From<Stroke> for PyStroke {
 #[pymethods]
 impl PyStroke {
     #[new]
-    fn __new__() -> Self {
-        Self::default()
-    }
+    fn __new__() -> Self { Self::default() }
 }
 
 #[pyclass(name = "Decoration", from_py_object)]
@@ -153,45 +123,25 @@ impl PyDecoration {
     }
 
     #[getter]
-    fn get_pos(&self) -> PyResult<f64> {
-        Ok(self.0.pos)
-    }
+    fn get_pos(&self) -> PyResult<f64> { Ok(self.0.pos) }
     #[setter]
-    fn set_pos(&mut self, pos: f64) {
-        self.0.pos = pos;
-    }
+    fn set_pos(&mut self, pos: f64) { self.0.pos = pos; }
     #[getter]
-    fn get_angle(&self) -> PyResult<f64> {
-        Ok(self.0.rotate)
-    }
+    fn get_angle(&self) -> PyResult<f64> { Ok(self.0.rotate) }
     #[setter]
-    fn set_angle(&mut self, angle: f64) {
-        self.0.rotate = angle;
-    }
+    fn set_angle(&mut self, angle: f64) { self.0.rotate = angle; }
     #[getter]
-    fn get_color(&self) -> PyResult<PyColor> {
-        Ok(PyColor(self.0.color))
-    }
+    fn get_color(&self) -> PyResult<PyColor> { Ok(PyColor(self.0.color)) }
     #[setter]
-    fn set_color(&mut self, color: PyColor) {
-        self.0.color = color.0;
-    }
+    fn set_color(&mut self, color: PyColor) { self.0.color = color.0; }
     #[getter]
-    fn get_size(&self) -> PyResult<f64> {
-        Ok(self.0.size)
-    }
+    fn get_size(&self) -> PyResult<f64> { Ok(self.0.size) }
     #[setter]
-    fn set_size(&mut self, size: f64) {
-        self.0.size = size;
-    }
+    fn set_size(&mut self, size: f64) { self.0.size = size; }
     #[getter]
-    fn get_kind(&self) -> PyResult<PyDecorationKind> {
-        Ok(self.0.kind.clone().into())
-    }
+    fn get_kind(&self) -> PyResult<PyDecorationKind> { Ok(self.0.kind.clone().into()) }
     #[setter]
-    fn set_kind(&mut self, kind: PyDecorationKind) {
-        self.0.kind = kind.into();
-    }
+    fn set_kind(&mut self, kind: PyDecorationKind) { self.0.kind = kind.into(); }
 }
 
 #[pyclass(name = "DecorationKind", from_py_object)]
@@ -232,97 +182,53 @@ pub(crate) struct PyColor(Color);
 #[pymethods]
 impl PyColor {
     #[staticmethod]
-    fn rgb(r: u8, g: u8, b: u8) -> Self {
-        Self(Color { r, g, b })
-    }
+    fn rgb(r: u8, g: u8, b: u8) -> Self { Self(Color { r, g, b }) }
 
     #[staticmethod]
-    fn black() -> Self {
-        Self::rgb(0, 0, 0)
-    }
+    fn black() -> Self { Self::rgb(0, 0, 0) }
     #[staticmethod]
-    fn dark_gray() -> Self {
-        Self::rgb(96, 96, 96)
-    }
+    fn dark_gray() -> Self { Self::rgb(96, 96, 96) }
     #[staticmethod]
-    fn gray() -> Self {
-        Self::rgb(160, 160, 160)
-    }
+    fn gray() -> Self { Self::rgb(160, 160, 160) }
     #[staticmethod]
-    fn light_gray() -> Self {
-        Self::rgb(220, 220, 220)
-    }
+    fn light_gray() -> Self { Self::rgb(220, 220, 220) }
     #[staticmethod]
-    fn white() -> Self {
-        Self::rgb(255, 255, 255)
-    }
+    fn white() -> Self { Self::rgb(255, 255, 255) }
 
     #[staticmethod]
-    fn brown() -> Self {
-        Self::rgb(165, 42, 42)
-    }
+    fn brown() -> Self { Self::rgb(165, 42, 42) }
     #[staticmethod]
-    fn dark_red() -> Self {
-        Self::rgb(0x8B, 0, 0)
-    }
+    fn dark_red() -> Self { Self::rgb(0x8B, 0, 0) }
     #[staticmethod]
-    fn red() -> Self {
-        Self::rgb(255, 0, 0)
-    }
+    fn red() -> Self { Self::rgb(255, 0, 0) }
     #[staticmethod]
-    fn light_red() -> Self {
-        Self::rgb(255, 128, 128)
-    }
+    fn light_red() -> Self { Self::rgb(255, 128, 128) }
 
     #[staticmethod]
-    fn cyan() -> Self {
-        Self::rgb(0, 255, 255)
-    }
+    fn cyan() -> Self { Self::rgb(0, 255, 255) }
     #[staticmethod]
-    fn magenta() -> Self {
-        Self::rgb(255, 0, 255)
-    }
+    fn magenta() -> Self { Self::rgb(255, 0, 255) }
     #[staticmethod]
-    fn yellow() -> Self {
-        Self::rgb(255, 255, 0)
-    }
+    fn yellow() -> Self { Self::rgb(255, 255, 0) }
 
     #[staticmethod]
-    fn orange() -> Self {
-        Self::rgb(255, 165, 0)
-    }
+    fn orange() -> Self { Self::rgb(255, 165, 0) }
     #[staticmethod]
-    fn light_yellow() -> Self {
-        Self::rgb(255, 255, 0xE0)
-    }
+    fn light_yellow() -> Self { Self::rgb(255, 255, 0xE0) }
     #[staticmethod]
-    fn khaki() -> Self {
-        Self::rgb(240, 230, 140)
-    }
+    fn khaki() -> Self { Self::rgb(240, 230, 140) }
 
     #[staticmethod]
-    fn dark_green() -> Self {
-        Self::rgb(0, 0x64, 0)
-    }
+    fn dark_green() -> Self { Self::rgb(0, 0x64, 0) }
     #[staticmethod]
-    fn green() -> Self {
-        Self::rgb(0, 255, 0)
-    }
+    fn green() -> Self { Self::rgb(0, 255, 0) }
     #[staticmethod]
-    fn light_green() -> Self {
-        Self::rgb(0x90, 0xEE, 0x90)
-    }
+    fn light_green() -> Self { Self::rgb(0x90, 0xEE, 0x90) }
 
     #[staticmethod]
-    fn dark_blue() -> Self {
-        Self::rgb(0, 0, 0x8B)
-    }
+    fn dark_blue() -> Self { Self::rgb(0, 0, 0x8B) }
     #[staticmethod]
-    fn blue() -> Self {
-        Self::rgb(0, 0, 255)
-    }
+    fn blue() -> Self { Self::rgb(0, 0, 255) }
     #[staticmethod]
-    fn light_blue() -> Self {
-        Self::rgb(0xAD, 0xD8, 0xE6)
-    }
+    fn light_blue() -> Self { Self::rgb(0xAD, 0xD8, 0xE6) }
 }

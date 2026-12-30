@@ -1,8 +1,8 @@
-use crate::topology::Topology;
+use std::{fmt::Formatter, ops::Range, sync::Arc};
+
 use itertools::Itertools;
-use std::fmt::Formatter;
-use std::ops::Range;
-use std::sync::Arc;
+
+use crate::topology::Topology;
 
 /// A struct that decides whether a topology is to be kept or discarded. Only topologies for which
 /// `selector.select(&topology) == true` are kept. Multiple criteria can be added, the selector will
@@ -99,33 +99,23 @@ impl TopologySelector {
     /// selector.select_node_partition(vec![(3, 4), (4, 1)]);
     /// ```
     /// selects only topologies which include _exactly_ three nodes of degree 3 and one node of degree 4.
-    pub fn select_node_partition(&mut self, partition: Vec<(usize, usize)>) {
-        self.node_partition.push(partition);
-    }
+    pub fn select_node_partition(&mut self, partition: Vec<(usize, usize)>) { self.node_partition.push(partition); }
 
     /// Add a criterion to keep only diagrams with `count` one-particle-irreducible components.
-    pub fn select_opi_components(&mut self, count: usize) {
-        self.opi_components.push(count);
-    }
+    pub fn select_opi_components(&mut self, count: usize) { self.opi_components.push(count); }
 
     /// Add a criterion to only keep topologies with `count` self loops. A self-loop is defined as an edge which ends
     /// on the same node it started on.
-    pub fn select_self_loops(&mut self, count: usize) {
-        self.self_loops.push(count);
-    }
+    pub fn select_self_loops(&mut self, count: usize) { self.self_loops.push(count); }
 
     /// Add a criterion to only keep topologies with `count` tadpoles. A tadpole is defined as a subtopology without any
     /// external legs connected to the remaining nodes only by a single edge carrying no momentum.
-    pub fn select_tadpoles(&mut self, count: usize) {
-        self.tadpoles.push(count);
-    }
+    pub fn select_tadpoles(&mut self, count: usize) { self.tadpoles.push(count); }
 
     /// Toggle the on-shell criterion. If true, only topologies with no self-energy insertions on external legs are
     /// kept. This implementation considers internal edges carrying a single external momentum and no loop momentum,
     /// which is equivalent to a self-energy insertion on an external edge.
-    pub fn select_on_shell(&mut self) {
-        self.on_shell = !self.on_shell;
-    }
+    pub fn select_on_shell(&mut self) { self.on_shell = !self.on_shell; }
 
     /// Add a criterion to keep only diagrams for which the given function returns `true`.
     pub fn add_custom_function(&mut self, function: Arc<dyn Fn(&Topology) -> bool + Sync + Send>) {
@@ -228,13 +218,11 @@ impl TopologySelector {
     pub(crate) fn select_partition(&self, partition: Vec<(usize, usize)>) -> bool {
         for selected_partition in &self.node_partition {
             if !selected_partition.iter().all(|(selected_degree, selected_count)| {
-                partition.iter().find_map(|(degree, count)| {
-                    if *degree == *selected_degree {
-                        Some(*count)
-                    } else {
-                        None
-                    }
-                }) == Some(*selected_count)
+                partition.iter().find_map(
+                    |(degree, count)| {
+                        if *degree == *selected_degree { Some(*count) } else { None }
+                    },
+                ) == Some(*selected_count)
             }) {
                 return false;
             }
@@ -243,13 +231,7 @@ impl TopologySelector {
             if !counts.contains(
                 &partition
                     .iter()
-                    .find_map(|(degree, count)| {
-                        if *degree == *selected_degree {
-                            Some(*count)
-                        } else {
-                            None
-                        }
-                    })
+                    .find_map(|(degree, count)| if *degree == *selected_degree { Some(*count) } else { None })
                     .unwrap_or(0),
             ) {
                 return false;
@@ -269,16 +251,11 @@ impl std::fmt::Debug for TopologySelector {
             .field("self_loops", &self.self_loops)
             .field("tadpoles", &self.tadpoles)
             .field("on_shell", &self.on_shell)
-            .field(
-                "custom_functions",
-                &format!("{} custom functions", self.custom_functions.len()),
-            )
+            .field("custom_functions", &format!("{} custom functions", self.custom_functions.len()))
             .finish();
     }
 }
 
 impl Default for TopologySelector {
-    fn default() -> Self {
-        return TopologySelector::new();
-    }
+    fn default() -> Self { return TopologySelector::new(); }
 }

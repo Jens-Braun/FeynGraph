@@ -30,9 +30,7 @@ pub enum ErrorKind {
 
 #[cfg(feature = "cpython")]
 impl From<pyo3::PyErr> for UFOError {
-    fn from(value: pyo3::PyErr) -> Self {
-        Self { kind: ErrorKind::Py(value) }
-    }
+    fn from(value: pyo3::PyErr) -> Self { Self { kind: ErrorKind::Py(value) } }
 }
 
 #[cfg(feature = "cpython")]

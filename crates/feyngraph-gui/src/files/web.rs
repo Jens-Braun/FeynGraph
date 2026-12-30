@@ -38,10 +38,7 @@ pub fn open_qgraf(title: &str) -> Task<QGRAFSource> {
     let file = AsyncFileDialog::new().set_title(title).pick_file();
     Task::future(async move {
         let file = file.await?;
-        Some(QGRAFSource {
-            name: file.file_name(),
-            content: read(&file).await,
-        })
+        Some(QGRAFSource { name: file.file_name(), content: read(&file).await })
     })
     .and_then(Task::done)
 }

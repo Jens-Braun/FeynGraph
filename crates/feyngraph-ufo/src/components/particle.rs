@@ -47,33 +47,19 @@ impl Particle {
 }
 
 impl ParticleBase for Particle {
-    fn name(&self) -> &str {
-        &self.name
-    }
+    fn name(&self) -> &str { &self.name }
 
-    fn anti_name(&self) -> &str {
-        &self.anti_name
-    }
+    fn anti_name(&self) -> &str { &self.anti_name }
 
-    fn id(&self) -> i64 {
-        self.pdg_code
-    }
+    fn id(&self) -> i64 { self.pdg_code }
 
-    fn is_self_anti(&self) -> bool {
-        self.self_anti
-    }
+    fn is_self_anti(&self) -> bool { self.self_anti }
 
-    fn is_fermi(&self) -> bool {
-        self.fermi
-    }
+    fn is_fermi(&self) -> bool { self.fermi }
 }
 
 impl ParticleDraw for Particle {
-    fn display_name(&self) -> &str {
-        &self.texname
-    }
+    fn display_name(&self) -> &str { &self.texname }
 
-    fn linestyle(&self) -> model::LineStyle {
-        self.line
-    }
+    fn linestyle(&self) -> model::LineStyle { self.line }
 }

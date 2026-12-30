@@ -149,7 +149,5 @@ impl<'s> Sep for Token<'s> {
 }
 
 impl<'s> Skip for Token<'s> {
-    fn skip(&self) -> bool {
-        matches!(self, Self::Newline)
-    }
+    fn skip(&self) -> bool { matches!(self, Self::Newline) }
 }

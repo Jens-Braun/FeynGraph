@@ -99,9 +99,10 @@ fn to_atom(head: &str, args: &Vec<Spanned<i64>>) -> LorentzAtom {
 
 #[cfg(test)]
 mod tests {
+    use expression::Expression;
+
     use super::parse_lorentz;
     use crate::components::LorentzAtom;
-    use expression::Expression;
 
     #[test]
     fn parse_basic_lorentz_test() {

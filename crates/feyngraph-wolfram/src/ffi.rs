@@ -13,12 +13,11 @@ use feyngraph_model::{Model, ModelBase, TopologyModel};
 use feyngraph_qgraf::QGRAFModel;
 use feyngraph_ufo::{ParseMethod, UFOModel};
 
+use super::drawing::WolframBackend;
 use crate::{
     ToWolfram,
     feyncalc::{FeynCalcTranslator, to_feyncalc},
 };
-
-use super::drawing::WolframBackend;
 
 type CustomFunction = extern "C" fn(*const c_char) -> c_int;
 

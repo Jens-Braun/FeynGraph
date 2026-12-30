@@ -185,10 +185,7 @@ impl Vec2D {
     pub fn norm(&self) -> f64 { return self.x.hypot(self.y); }
     pub fn normalize(self) -> Self {
         let norm = self.norm();
-        return Self {
-            x: self.x / norm,
-            y: self.y / norm,
-        };
+        return Self { x: self.x / norm, y: self.y / norm };
     }
     pub fn from_polar(r: f64, theta: f64) -> Self {
         let (sin, cos) = theta.sin_cos();
@@ -240,23 +237,13 @@ impl IndexMut<usize> for Vec2D {
 impl Add<Vec2D> for Vec2D {
     type Output = Vec2D;
 
-    fn add(self, rhs: Vec2D) -> Self::Output {
-        Vec2D {
-            x: self.x + rhs.x,
-            y: self.y + rhs.y,
-        }
-    }
+    fn add(self, rhs: Vec2D) -> Self::Output { Vec2D { x: self.x + rhs.x, y: self.y + rhs.y } }
 }
 
 impl Sub<Vec2D> for Vec2D {
     type Output = Vec2D;
 
-    fn sub(self, rhs: Vec2D) -> Self::Output {
-        Vec2D {
-            x: self.x - rhs.x,
-            y: self.y - rhs.y,
-        }
-    }
+    fn sub(self, rhs: Vec2D) -> Self::Output { Vec2D { x: self.x - rhs.x, y: self.y - rhs.y } }
 }
 
 impl Neg for Vec2D {
@@ -274,34 +261,19 @@ impl Mul<Vec2D> for Vec2D {
 impl Mul<f64> for Vec2D {
     type Output = Vec2D;
 
-    fn mul(self, rhs: f64) -> Self::Output {
-        Vec2D {
-            x: rhs * self.x,
-            y: rhs * self.y,
-        }
-    }
+    fn mul(self, rhs: f64) -> Self::Output { Vec2D { x: rhs * self.x, y: rhs * self.y } }
 }
 
 impl Mul<Vec2D> for f64 {
     type Output = Vec2D;
 
-    fn mul(self, rhs: Vec2D) -> Self::Output {
-        Vec2D {
-            x: self * rhs.x,
-            y: self * rhs.y,
-        }
-    }
+    fn mul(self, rhs: Vec2D) -> Self::Output { Vec2D { x: self * rhs.x, y: self * rhs.y } }
 }
 
 impl Div<f64> for Vec2D {
     type Output = Vec2D;
 
-    fn div(self, rhs: f64) -> Self::Output {
-        Vec2D {
-            x: self.x / rhs,
-            y: self.y / rhs,
-        }
-    }
+    fn div(self, rhs: f64) -> Self::Output { Vec2D { x: self.x / rhs, y: self.y / rhs } }
 }
 
 impl<'a> Sum<&'a Vec2D> for Vec2D {

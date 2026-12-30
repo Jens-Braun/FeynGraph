@@ -51,14 +51,10 @@ struct DiagnosticMap(HashMap<String, DiagnosticContext>);
 
 impl Deref for DiagnosticMap {
     type Target = HashMap<String, DiagnosticContext>;
-    fn deref(&self) -> &Self::Target {
-        &self.0
-    }
+    fn deref(&self) -> &Self::Target { &self.0 }
 }
 impl DerefMut for DiagnosticMap {
-    fn deref_mut(&mut self) -> &mut Self::Target {
-        &mut self.0
-    }
+    fn deref_mut(&mut self) -> &mut Self::Target { &mut self.0 }
 }
 
 #[derive(Debug)]
@@ -215,9 +211,7 @@ impl NativeDriver {
         Self::new_impl(move |f| {
             files
                 .get(f)
-                .ok_or(UFOError {
-                    kind: ErrorKind::MissingModule(f.to_owned()),
-                })
+                .ok_or(UFOError { kind: ErrorKind::MissingModule(f.to_owned()) })
                 .map(|s| s.to_owned())
         })
     }
@@ -726,9 +720,7 @@ struct CallArgs<'a> {
 }
 
 impl<'a> CallArgs<'a> {
-    fn new(call: &'a Call, class: &'static str) -> Self {
-        Self { call, class }
-    }
+    fn new(call: &'a Call, class: &'static str) -> Self { Self { call, class } }
 
     fn required<T>(
         &self,
@@ -845,9 +837,7 @@ fn float(atom: &Atom, name: &str, sink: &mut DiagnosticSink) -> Option<f64> {
 }
 fn complex(atom: &Atom, name: &str, sink: &mut DiagnosticSink) -> Option<Complex<f64>> {
     match atom {
-        Atom::Literal(Spanned {
-            inner: Literal::Imaginary(z), ..
-        }) => Some(Complex::new(0., *z)),
+        Atom::Literal(Spanned { inner: Literal::Imaginary(z), .. }) => Some(Complex::new(0., *z)),
         Atom::Literal(Spanned { inner: Literal::Float(z), .. }) => Some(Complex::new(*z, 0.)),
         Atom::Literal(Spanned { inner: Literal::Int(i), .. }) => Some(Complex::new(*i as f64, 0.)),
         _ => {

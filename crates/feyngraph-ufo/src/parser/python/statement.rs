@@ -1,12 +1,13 @@
 use util::parsing::{DiagnosticSink, Spanned, UnexpectedInput};
 
+use super::{
+    consume_until_sep,
+    expression::{Expr, expression},
+    import::{Import, import},
+    lexer::{Lexer, Token},
+    literal::ident,
+};
 use crate::parser::python::consume_line;
-
-use super::consume_until_sep;
-use super::expression::{Expr, expression};
-use super::import::{Import, import};
-use super::lexer::{Lexer, Token};
-use super::literal::ident;
 
 #[derive(Debug, PartialEq)]
 pub(super) enum Statement {
@@ -57,18 +58,18 @@ pub(super) fn statement<'s>(lex: &mut Lexer<'s>, sink: &mut DiagnosticSink) -> O
 
 #[cfg(test)]
 mod tests {
-    use super::super::expression::Expr;
-    use super::statement;
+    use util::{
+        HashMap,
+        parsing::{DiagnosticSink, Spanned},
+    };
+
+    use super::{super::expression::Expr, statement};
     use crate::parser::python::{
         atom::Atom,
         expression::Call,
         lexer::{Lexer, Token},
         literal::Literal,
         statement::Statement::{self, Assignment},
-    };
-    use util::{
-        HashMap,
-        parsing::{DiagnosticSink, Spanned},
     };
 
     #[test]
@@ -142,10 +143,7 @@ mod tests {
                     path: vec![],
                     span: 70..71,
                     ident: "g".into(),
-                    args: vec![Atom::Ident(Spanned {
-                        inner: "var".into(),
-                        span: 72..75
-                    })],
+                    args: vec![Atom::Ident(Spanned { inner: "var".into(), span: 72..75 })],
                     kwargs: HashMap::default()
                 })
             )

@@ -13,15 +13,11 @@ pub struct InputError {
 }
 
 impl InputError {
-    pub(crate) fn new(msg: impl Into<String>) -> Self {
-        return Self { msg: msg.into() };
-    }
+    pub(crate) fn new(msg: impl Into<String>) -> Self { return Self { msg: msg.into() }; }
 }
 
 impl Display for InputError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "Invalid input: {}", self.msg)
-    }
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result { write!(f, "Invalid input: {}", self.msg) }
 }
 
 impl std::error::Error for InputError {}
@@ -40,9 +36,7 @@ pub(crate) fn generate_permutations(partition_sizes: &[usize]) -> impl Iterator<
     .map(|x| x.into_iter().flatten().collect());
 }
 
-pub(crate) fn factorial(n: usize) -> usize {
-    return (2..=n).product();
-}
+pub(crate) fn factorial(n: usize) -> usize { return (2..=n).product(); }
 
 /// Find all choices of $N_\nu$ such that $\sum_{\nu=0}^\infty \nu N_\nu = `sum`$
 pub(crate) fn find_partitions(values: impl Iterator<Item = usize>, sum: usize) -> Vec<Vec<usize>> {
@@ -64,9 +58,11 @@ pub(crate) fn find_partitions(values: impl Iterator<Item = usize>, sum: usize) -
 
 #[cfg(test)]
 mod test {
-    use super::*;
-    use pretty_assertions::assert_eq;
     use std::collections::HashSet;
+
+    use pretty_assertions::assert_eq;
+
+    use super::*;
 
     #[test]
     fn permutation_size_test() {

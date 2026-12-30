@@ -7,36 +7,23 @@ pub struct SplitExpression<K, A: ExpressionAtom> {
 }
 
 impl<K, A: ExpressionAtom> SplitExpression<K, A> {
-    pub fn expression_key(&self, index: usize) -> &K {
-        return &self.unique_keys[self.key_map[index]];
-    }
+    pub fn expression_key(&self, index: usize) -> &K { return &self.unique_keys[self.key_map[index]]; }
 
     pub fn expression_keys(&self) -> impl Iterator<Item = &K> {
         return self.key_map.iter().map(|k| &self.unique_keys[*k]);
     }
 
-    pub fn unique_key(&self, index: usize) -> &K {
-        return &self.unique_keys[index];
-    }
+    pub fn unique_key(&self, index: usize) -> &K { return &self.unique_keys[index]; }
 
-    pub fn unique_keys(&self) -> &[K] {
-        return &self.unique_keys;
-    }
+    pub fn unique_keys(&self) -> &[K] { return &self.unique_keys; }
 
-    pub fn expressions(&self) -> &[Expression<A>] {
-        return &self.expressions;
-    }
+    pub fn expressions(&self) -> &[Expression<A>] { return &self.expressions; }
 
-    pub fn into_expressions(self) -> Vec<Expression<A>> {
-        return self.expressions;
-    }
+    pub fn into_expressions(self) -> Vec<Expression<A>> { return self.expressions; }
 }
 
 impl<A: ExpressionAtom> Expression<A> {
-    pub fn split_by<K: Clone + Ord + PartialEq>(
-        self,
-        f: impl Fn(&Expression<A>) -> Vec<K>,
-    ) -> SplitExpression<K, A> {
+    pub fn split_by<K: Clone + Ord + PartialEq>(self, f: impl Fn(&Expression<A>) -> Vec<K>) -> SplitExpression<K, A> {
         let normalized = self.normalize();
         match normalized {
             expr @ Self::Sum(_) => {
@@ -59,13 +46,11 @@ impl<A: ExpressionAtom> Expression<A> {
                     unique_keys,
                     expressions: expressions
                         .into_iter()
-                        .map(|mut exprs| {
-                            if exprs.len() > 1 {
-                                Self::Sum(exprs)
-                            } else {
-                                exprs.pop().unwrap()
-                            }
-                        })
+                        .map(
+                            |mut exprs| {
+                                if exprs.len() > 1 { Self::Sum(exprs) } else { exprs.pop().unwrap() }
+                            },
+                        )
                         .collect(),
                 };
             }

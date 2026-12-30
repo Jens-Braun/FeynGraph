@@ -1,5 +1,6 @@
-use itertools::Itertools;
 use std::{borrow::Borrow, hash::Hash};
+
+use itertools::Itertools;
 use util::HashMap;
 
 pub trait VertexBase {
@@ -17,9 +18,7 @@ pub trait VertexBase {
         return *self.coupling_orders().get(coupling).unwrap_or(&0);
     }
 
-    fn degree(&self) -> usize {
-        self.particles().len()
-    }
+    fn degree(&self) -> usize { self.particles().len() }
 
     /// Check whether the given particle names match the interaction. "_" can be used as a wildcard to
     /// match all particles.

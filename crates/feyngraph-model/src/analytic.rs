@@ -1,7 +1,7 @@
+use expression::{Expression, ExpressionAtom};
 use itertools::Itertools;
 
 use crate::ModelBase;
-use expression::{Expression, ExpressionAtom};
 
 pub enum Direction {
     Incoming,

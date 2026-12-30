@@ -5,12 +5,12 @@ use util::{
     parsing::{DiagnosticSink, Sep, Spanned, UnexpectedInput},
 };
 
+use super::{
+    consume_line, consume_until_sep, dot_path,
+    lexer::{Lexer, Token},
+    literal::ident,
+};
 use crate::parser::diagnostic::ShadowedImport;
-
-use super::dot_path;
-use super::lexer::{Lexer, Token};
-use super::literal::ident;
-use super::{consume_line, consume_until_sep};
 
 #[derive(Debug, Clone, PartialEq)]
 pub(super) struct Import {

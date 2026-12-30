@@ -280,12 +280,7 @@ impl Program<'_> {
                 *pos = to;
                 Message::Move(*element, self.screen(bounds).invert(to) + *grab)
             }
-            Interaction::Panning {
-                pointer,
-                translation,
-                start,
-                pos,
-            } if *pointer == moved => {
+            Interaction::Panning { pointer, translation, start, pos } if *pointer == moved => {
                 *pos = to;
                 Message::Pan(*translation + (to - *start) / self.screen(bounds).scale)
             }
@@ -399,21 +394,9 @@ impl Program<'_> {
                 let new_pos = relative(position);
                 *state = match *state {
                     Interaction::Hovering(_) => self.press(Pointer::Finger(id), new_pos, bounds),
-                    Interaction::Pressing {
-                        pointer: Pointer::Finger(finger),
-                        start: pos,
-                        ..
-                    }
-                    | Interaction::Dragging {
-                        pointer: Pointer::Finger(finger),
-                        pos,
-                        ..
-                    }
-                    | Interaction::Panning {
-                        pointer: Pointer::Finger(finger),
-                        pos,
-                        ..
-                    } => Interaction::Pinching {
+                    Interaction::Pressing { pointer: Pointer::Finger(finger), start: pos, .. }
+                    | Interaction::Dragging { pointer: Pointer::Finger(finger), pos, .. }
+                    | Interaction::Panning { pointer: Pointer::Finger(finger), pos, .. } => Interaction::Pinching {
                         contacts: [(finger, pos), (id, new_pos)].map(|(finger, pos)| Contact {
                             finger,
                             start: pos,
@@ -595,10 +578,7 @@ impl canvas::Program<Message> for Program<'_> {
     fn mouse_interaction(&self, state: &State, _bounds: Rectangle, _cursor: Cursor) -> mouse::Interaction {
         match state.interaction {
             Interaction::Hovering(Some(Element::Path(_)))
-            | Interaction::Pressing {
-                element: Some(Element::Path(_)),
-                ..
-            } => mouse::Interaction::Pointer,
+            | Interaction::Pressing { element: Some(Element::Path(_)), .. } => mouse::Interaction::Pointer,
             Interaction::Hovering(Some(_)) if self.canvas.attaching => mouse::Interaction::Pointer,
             Interaction::Hovering(Some(_)) => mouse::Interaction::Grab,
             Interaction::Hovering(None) if self.canvas.attaching => mouse::Interaction::Crosshair,

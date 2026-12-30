@@ -1,13 +1,17 @@
-use crate::diagram::components::{AssignPropagator, AssignVertex, VertexClassification};
-use crate::diagram::filter::DiagramSelector;
-use crate::diagram::{Diagram, DiagramContainer};
-use crate::topology::Topology;
-use crate::util::HashMap;
-use crate::util::generate_permutations;
+use std::{cmp::Ordering, sync::Arc};
+
 use itertools::{FoldWhile, Itertools};
 use model::{Model, ModelBase, ParticleBase, VertexBase};
-use std::cmp::Ordering;
-use std::sync::Arc;
+
+use crate::{
+    diagram::{
+        Diagram, DiagramContainer,
+        components::{AssignPropagator, AssignVertex, VertexClassification},
+        filter::DiagramSelector,
+    },
+    topology::Topology,
+    util::{HashMap, generate_permutations},
+};
 
 pub(crate) struct AssignWorkspace<'a, M: ModelBase> {
     pub(crate) topology: &'a Topology,
@@ -567,14 +571,16 @@ impl<'a, M: ModelBase> AssignWorkspace<'a, M> {
 
 #[cfg(test)]
 mod tests {
-    use crate::diagram::filter::DiagramSelector;
-    use crate::diagram::workspace::AssignWorkspace;
-    use crate::topology::filter::TopologySelector;
-    use crate::topology::{Edge, Node, Topology, TopologyGenerator, components::NodeClassification};
+    use std::sync::Arc;
+
     use model::{Model, ModelBase, SimpleModel, TopologyModel};
     use pretty_assertions::assert_eq;
-    use std::sync::Arc;
     use test_log::test;
+
+    use crate::{
+        diagram::{filter::DiagramSelector, workspace::AssignWorkspace},
+        topology::{Edge, Node, Topology, TopologyGenerator, components::NodeClassification, filter::TopologySelector},
+    };
 
     #[test]
     fn assign_qcd_gluon_4point_tree_test() {
@@ -585,26 +591,11 @@ mod tests {
             n_external: 4,
             n_loops: 0,
             nodes: vec![
-                Node {
-                    degree: 1,
-                    adjacent_nodes: vec![4],
-                },
-                Node {
-                    degree: 1,
-                    adjacent_nodes: vec![4],
-                },
-                Node {
-                    degree: 1,
-                    adjacent_nodes: vec![4],
-                },
-                Node {
-                    degree: 1,
-                    adjacent_nodes: vec![4],
-                },
-                Node {
-                    degree: 4,
-                    adjacent_nodes: vec![0, 1, 2, 3],
-                },
+                Node { degree: 1, adjacent_nodes: vec![4] },
+                Node { degree: 1, adjacent_nodes: vec![4] },
+                Node { degree: 1, adjacent_nodes: vec![4] },
+                Node { degree: 1, adjacent_nodes: vec![4] },
+                Node { degree: 4, adjacent_nodes: vec![0, 1, 2, 3] },
             ],
             edges: vec![
                 Edge {
@@ -659,30 +650,12 @@ mod tests {
             n_external: 4,
             n_loops: 0,
             nodes: vec![
-                Node {
-                    degree: 1,
-                    adjacent_nodes: vec![4],
-                },
-                Node {
-                    degree: 1,
-                    adjacent_nodes: vec![4],
-                },
-                Node {
-                    degree: 1,
-                    adjacent_nodes: vec![4],
-                },
-                Node {
-                    degree: 1,
-                    adjacent_nodes: vec![4],
-                },
-                Node {
-                    degree: 3,
-                    adjacent_nodes: vec![0, 1, 5],
-                },
-                Node {
-                    degree: 3,
-                    adjacent_nodes: vec![2, 3, 4],
-                },
+                Node { degree: 1, adjacent_nodes: vec![4] },
+                Node { degree: 1, adjacent_nodes: vec![4] },
+                Node { degree: 1, adjacent_nodes: vec![4] },
+                Node { degree: 1, adjacent_nodes: vec![4] },
+                Node { degree: 3, adjacent_nodes: vec![0, 1, 5] },
+                Node { degree: 3, adjacent_nodes: vec![2, 3, 4] },
             ],
             edges: vec![
                 Edge {

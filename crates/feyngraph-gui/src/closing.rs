@@ -16,9 +16,7 @@ pub enum Message {
 
 pub fn subscription() -> Subscription<Message> {
     event::listen_with(|event, _, _| match event {
-        Event::Keyboard(keyboard::Event::KeyPressed {
-            key: Key::Named(Named::Escape), ..
-        }) => Some(Message::Cancel),
+        Event::Keyboard(keyboard::Event::KeyPressed { key: Key::Named(Named::Escape), .. }) => Some(Message::Cancel),
         _ => None,
     })
 }

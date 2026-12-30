@@ -29,25 +29,15 @@ impl QGRAFVertex {
         }
     }
 
-    pub fn consts(&self) -> &HashMap<String, ConstValue> {
-        &self.constants
-    }
+    pub fn consts(&self) -> &HashMap<String, ConstValue> { &self.constants }
 }
 
 impl VertexBase for QGRAFVertex {
-    fn name(&self) -> &str {
-        &self.name
-    }
+    fn name(&self) -> &str { &self.name }
 
-    fn particles(&self) -> &[impl AsRef<str>] {
-        &self.particles
-    }
+    fn particles(&self) -> &[impl AsRef<str>] { &self.particles }
 
-    fn coupling_orders(&self) -> &HashMap<String, usize> {
-        &self.couplings
-    }
+    fn coupling_orders(&self) -> &HashMap<String, usize> { &self.couplings }
 
-    fn fermi_map(&self, in_ray: usize) -> i64 {
-        self.fermi_map[in_ray]
-    }
+    fn fermi_map(&self, in_ray: usize) -> i64 { self.fermi_map[in_ray] }
 }

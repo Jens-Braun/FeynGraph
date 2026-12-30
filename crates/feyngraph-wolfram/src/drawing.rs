@@ -11,9 +11,7 @@ pub struct WolframBackend {
 }
 
 impl WolframBackend {
-    fn fmt_color(color: &Color) -> String {
-        format!("RGBColor[{:.4},{:.4},{:.4}]", color.r, color.g, color.b)
-    }
+    fn fmt_color(color: &Color) -> String { format!("RGBColor[{:.4},{:.4},{:.4}]", color.r, color.g, color.b) }
 
     fn style(&mut self, style: &PathStyle) {
         write!(self.buf, "Thickness[{:.4}],", 0.7 * style.width / self.scale_x).unwrap();
@@ -43,9 +41,7 @@ impl Backend for WolframBackend {
     const BASE_SIZE_Y: f64 = 10.;
     type Output = String;
 
-    fn label_text(text: &feyngraph_drawing::LabelText) -> &str {
-        &text.name
-    }
+    fn label_text(text: &feyngraph_drawing::LabelText) -> &str { &text.name }
 
     fn init(size_x: f64, _size_y: f64, _theme: &Theme) -> Self {
         Self {

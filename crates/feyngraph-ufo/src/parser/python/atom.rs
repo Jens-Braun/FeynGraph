@@ -1,9 +1,13 @@
-use super::lexer::{Lexer, Token};
-use super::literal::{Literal, literal};
-use super::{consume_until_sep, dot_path};
-use crate::parser::diagnostic::UnclosedList;
 use std::ops::Range;
+
 use util::parsing::{DiagnosticSink, Sep, Spanned, UnexpectedInput};
+
+use super::{
+    consume_until_sep, dot_path,
+    lexer::{Lexer, Token},
+    literal::{Literal, literal},
+};
+use crate::parser::diagnostic::UnclosedList;
 
 #[derive(Debug, PartialEq, Clone)]
 pub(crate) enum Atom {

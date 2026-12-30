@@ -1,7 +1,6 @@
 use std::fmt::Display;
 
 use expression::{Expression, ExpressionAtom, ReplaceIndices, ShiftNegative};
-
 use model::VertexBase;
 use util::{
     HashMap,
@@ -150,19 +149,11 @@ pub struct Vertex {
 }
 
 impl VertexBase for Vertex {
-    fn name(&self) -> &str {
-        &self.name
-    }
+    fn name(&self) -> &str { &self.name }
 
-    fn particles(&self) -> &[impl AsRef<str>] {
-        &self.particles
-    }
+    fn particles(&self) -> &[impl AsRef<str>] { &self.particles }
 
-    fn coupling_orders(&self) -> &util::HashMap<String, usize> {
-        &self.coupling_orders
-    }
+    fn coupling_orders(&self) -> &util::HashMap<String, usize> { &self.coupling_orders }
 
-    fn fermi_map(&self, in_ray: usize) -> i64 {
-        self.fermi_map[in_ray]
-    }
+    fn fermi_map(&self, in_ray: usize) -> i64 { self.fermi_map[in_ray] }
 }

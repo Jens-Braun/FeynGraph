@@ -1,9 +1,10 @@
 use std::ops::Range;
 
-use crate::parser::diagnostic::{InvalidIdent, UnclosedList};
 use expression::{Expression, ExpressionAtom};
 use lexer::{MathLex, Token};
 use util::parsing::{DiagnosticSink, InvalidFloat, InvalidInt, Sep, Spanned, UnexpectedInput};
+
+use crate::parser::diagnostic::{InvalidIdent, UnclosedList};
 
 mod color;
 mod coupling;
@@ -217,10 +218,7 @@ pub(crate) fn int<'s>(lex: &mut MathLex<'s>, sink: &mut DiagnosticSink) -> Optio
             Token::Int(_) => {
                 let Spanned { span, inner } = lex.next().unwrap();
                 if lex.peek_sep() || lex.peek().is_none() {
-                    return Some(Spanned {
-                        span,
-                        inner: inner.unwrap().int(),
-                    });
+                    return Some(Spanned { span, inner: inner.unwrap().int() });
                 } else {
                     let rest = consume_until_sep(lex);
                     sink.push(InvalidInt::new(span.start..rest.end));
@@ -247,10 +245,7 @@ pub(crate) fn float<'s>(lex: &mut MathLex<'s>, sink: &mut DiagnosticSink) -> Opt
             Token::Float(_) => {
                 let Spanned { span, inner } = lex.next().unwrap();
                 if lex.peek_sep() || lex.peek().is_none() {
-                    return Some(Spanned {
-                        span,
-                        inner: inner.unwrap().float(),
-                    });
+                    return Some(Spanned { span, inner: inner.unwrap().float() });
                 } else {
                     return None;
                 }

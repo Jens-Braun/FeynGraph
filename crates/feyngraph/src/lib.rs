@@ -15,11 +15,13 @@ pub mod diagram {
     //!
     //! This module contains the [`DiagramGenerator`], which handles the generation of Feynman diagrams given a
     //! [`Model`](crate::model::Model) and optionally a [`DiagramSelector`] restricting which diagrams are generated.
-    pub use feyngraph_core::diagram::{
-        DiagramContainer, DiagramGenerator, DiagramSelector,
-        view::{DiagramView, LegView, PropagatorView, VertexView},
+    pub use feyngraph_core::{
+        diagram::{
+            DiagramContainer, DiagramGenerator, DiagramSelector,
+            view::{DiagramView, LegView, PropagatorView, VertexView},
+        },
+        generate_diagrams,
     };
-    pub use feyngraph_core::generate_diagrams;
 }
 
 pub mod model {

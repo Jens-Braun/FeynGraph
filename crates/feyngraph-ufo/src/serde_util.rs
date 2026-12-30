@@ -1,6 +1,5 @@
-use util::HashMap;
-
 use serde::{Deserializer, Serializer, de::Visitor, ser::SerializeMap};
+use util::HashMap;
 
 pub(crate) fn serialize_coupling_map<S>(map: &HashMap<(usize, usize), String>, ser: S) -> Result<S::Ok, S::Error>
 where

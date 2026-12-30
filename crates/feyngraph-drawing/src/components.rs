@@ -48,10 +48,7 @@ impl Label {
             Anchor::Right => -theme.external_label_distance,
         };
         Self {
-            pos: LabelPos::Node {
-                node,
-                offset: Vec2D { x, y: 0. },
-            },
+            pos: LabelPos::Node { node, offset: Vec2D { x, y: 0. } },
             text,
             rotate: 0.,
             anchor,
@@ -63,10 +60,7 @@ impl Label {
         Self {
             pos: LabelPos::Path {
                 path,
-                offset: Vec2D {
-                    x: 0.,
-                    y: theme.propagator_label_distance,
-                },
+                offset: Vec2D { x: 0., y: theme.propagator_label_distance },
             },
             text: LabelText {
                 name: particle.name().to_owned(),
@@ -87,14 +81,8 @@ impl Label {
             Anchor::Right => pos.x - width,
         };
         (
-            Vec2D {
-                x: left,
-                y: pos.y - 0.5 * height,
-            },
-            Vec2D {
-                x: left + width,
-                y: pos.y + 0.5 * height,
-            },
+            Vec2D { x: left, y: pos.y - 0.5 * height },
+            Vec2D { x: left + width, y: pos.y + 0.5 * height },
         )
     }
 }

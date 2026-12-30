@@ -58,15 +58,11 @@ impl<A: ExpressionAtom> Neg for Expression<A> {
 
 impl<A: ExpressionAtom> Sub<Expression<A>> for Expression<A> {
     type Output = Expression<A>;
-    fn sub(self, rhs: Expression<A>) -> Self::Output {
-        self + (-rhs)
-    }
+    fn sub(self, rhs: Expression<A>) -> Self::Output { self + (-rhs) }
 }
 
 impl<A: ExpressionAtom> SubAssign for Expression<A> {
-    fn sub_assign(&mut self, rhs: Self) {
-        *self += -rhs;
-    }
+    fn sub_assign(&mut self, rhs: Self) { *self += -rhs; }
 }
 
 impl<A: ExpressionAtom> Mul<Expression<A>> for Expression<A> {
@@ -116,13 +112,9 @@ impl<A: ExpressionAtom> MulAssign for Expression<A> {
 
 impl<A: ExpressionAtom> Div<Expression<A>> for Expression<A> {
     type Output = Expression<A>;
-    fn div(self, rhs: Expression<A>) -> Self::Output {
-        self * Expression::Inverse(Box::new(rhs))
-    }
+    fn div(self, rhs: Expression<A>) -> Self::Output { self * Expression::Inverse(Box::new(rhs)) }
 }
 
 impl<A: ExpressionAtom> DivAssign for Expression<A> {
-    fn div_assign(&mut self, rhs: Self) {
-        *self *= Expression::Inverse(Box::new(rhs));
-    }
+    fn div_assign(&mut self, rhs: Self) { *self *= Expression::Inverse(Box::new(rhs)); }
 }

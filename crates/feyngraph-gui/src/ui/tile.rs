@@ -39,11 +39,7 @@ pub fn tile<'a, Message: Clone + 'a>(
             .background(overlay(theme, 0.04))
             .border(rounded(BORDER_RADIUS))
     });
-    let clicks = canvas(Tile {
-        is_outlined: true,
-        is_selected,
-        on_click,
-    });
+    let clicks = canvas(Tile { is_outlined: true, is_selected, on_click });
     stack![content, clicks]
 }
 
@@ -53,11 +49,7 @@ pub fn list_item<'a, Message: Clone + 'a>(
     on_click: Message,
 ) -> impl Widget<Message> + 'a {
     let content = container(text(label)).width(Fill).padding(ITEM_PADDING);
-    let clicks = canvas(Tile {
-        is_outlined: false,
-        is_selected,
-        on_click,
-    });
+    let clicks = canvas(Tile { is_outlined: false, is_selected, on_click });
     stack![content, clicks]
 }
 
