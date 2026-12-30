@@ -1118,6 +1118,7 @@ dependencies = [
 name = "feyngraph-expression"
 version = "0.0.1"
 dependencies = [
+ "feyngraph-util",
  "pretty_assertions",
  "serde",
 ]
@@ -1221,11 +1222,23 @@ name = "feyngraph-util"
 version = "0.0.1"
 dependencies = [
  "ariadne",
- "feyngraph-expression",
  "indexmap",
  "logos",
  "rustc-hash 2.1.3",
  "unicode-ident",
+]
+
+[[package]]
+name = "feyngraph-wolfram"
+version = "0.1.0"
+dependencies = [
+ "feyngraph-amplitude",
+ "feyngraph-core",
+ "feyngraph-drawing",
+ "feyngraph-expression",
+ "feyngraph-model",
+ "feyngraph-qgraf",
+ "feyngraph-ufo",
 ]
 
 [[package]]

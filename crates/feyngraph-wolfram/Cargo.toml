@@ -1,0 +1,23 @@
+[package]
+name = "feyngraph-wolfram"
+version = "0.1.0"
+authors.workspace = true
+categories.workspace = true
+description.workspace = true
+edition.workspace = true
+keywords.workspace = true
+license.workspace = true
+repository.workspace = true
+exclude = ["tests/FeynCalc"]
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+feyngraph-amplitude = { path = "../feyngraph-amplitude" }
+feyngraph-core = { path = "../feyngraph-core" }
+feyngraph-drawing = { path = "../feyngraph-drawing" }
+feyngraph-expression = { path = "../feyngraph-expression" }
+feyngraph-model = { path = "../feyngraph-model" }
+feyngraph-qgraf = { path = "../feyngraph-qgraf" }
+feyngraph-ufo = { path = "../feyngraph-ufo" }

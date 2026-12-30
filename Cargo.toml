@@ -11,6 +11,7 @@ members = [
     "crates/feyngraph-qgraf",
     "crates/feyngraph-ufo",
     "crates/feyngraph-util",
+    "crates/feyngraph-wolfram",
 ]
 resolver = "3"
 
