@@ -229,10 +229,10 @@ impl<M: ModelBase> DiagramSelector<M> {
             diagram: diag,
         };
         return self.query_opi_components(view.diagram)
-            && self.query_custom_criteria(model.clone(), momentum_labels.clone(), diag)
             && self.query_coupling_powers(&view)
             && self.query_propagator_counts(&view)
-            && self.query_vertex_counts(&view);
+            && self.query_vertex_counts(&view)
+            && self.query_custom_criteria(model.clone(), momentum_labels.clone(), diag);
     }
 
     fn query_opi_components(&self, diag: &Diagram<M>) -> bool {
